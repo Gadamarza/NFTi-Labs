@@ -240,10 +240,10 @@
     var lasBoard = document.getElementById('las-board');
     var lasBadge = document.getElementById('las-badge');
     var lasSteps = [
-      ['review', 'Loan file in review', 'The record is not verified yet.'],
-      ['scan', 'Scanning documents', 'OCR reads the intake documents.'],
+      ['intake', 'Intake document', 'The loan file starts as one intake document.'],
+      ['scan', 'Scanning documents', 'OCR reads the intake document.'],
       ['extract', 'Extracting OCR fields', 'Masked fields lift off the document.'],
-      ['structure', 'Structuring the record', 'Raw lines become structured fields on the loan record.'],
+      ['structure', 'Building the record', 'Extracted fields move onto the checklist and tick off what they fulfill.'],
       ['checks', 'Third-party checks', 'Credit, employment, and asset checks confirm the fields.'],
       ['web3', 'Web3 ID', 'The Web3 ID binds to the file and ties back to the borrower DID.'],
       ['verified', 'Verified', 'The checks are complete. The record is verified.'],
@@ -297,7 +297,7 @@
       if (!token || !from || !to || !record) return;
       var board = lasBoard.getBoundingClientRect();
       var card = record.getBoundingClientRect();
-      var gutter = card.right - board.left - 14;
+      var gutter = card.right - board.left - 18;
       var start = { x: from.x + from.w / 2, y: from.y + from.h / 2 };
       var end = { x: to.x + to.w / 2, y: to.y + to.h / 2 };
       var x;
@@ -328,104 +328,126 @@
       var sealT = phase(index, local, 7);
       var handT = phase(index, local, 8);
       var sealed = sealT > 0.18 || index > 7;
+      var showRecord = index > 3 || (index === 3 && local > 0.08);
+      var showLift = index === 2 || (index === 3 && flyT < 0.92);
+      var showChecks = !sealed && (index > 4 || (index === 4 && checkT > 0.04));
+      var showWeb3 = !sealed && (index > 5 || (index === 5 && idT > 0.04));
       lasBoard.setAttribute('data-step', step);
       lasBoard.classList.toggle('is-sealed', sealed);
       lasBoard.classList.toggle('is-handoff', handT > 0.35 || index > 8);
+      lasBoard.classList.toggle('show-record', showRecord);
+      lasBoard.classList.toggle('show-lift', showLift);
+      lasBoard.classList.toggle('show-checks', showChecks);
+      lasBoard.classList.toggle('show-web3', showWeb3);
+      lasBoard.classList.toggle('is-solo', index < 2);
       var scan = document.getElementById('las-scan');
       var doc = document.getElementById('las-doc');
       if (scan && doc) {
         scan.style.opacity = index === 1 ? '1' : '0';
-        scan.style.top = (22 + scanT * 62) + '%';
+        scan.style.top = (18 + scanT * 68) + '%';
       }
       if (doc) {
-        doc.style.opacity = '1';
+        doc.style.opacity = sealed ? '0' : '1';
         doc.style.transform = 'none';
+        doc.hidden = sealed;
       }
+      void lasBoard.offsetHeight;
+      var groupFly = index === 3 ? Math.max(0, Math.min(1, (flyT - 0.18) / 0.7)) : (index > 3 ? 1 : 0);
       chipNames.forEach(function (name, i) {
         var chip = lasBoard.querySelector('[data-chip="' + name + '"]');
         var lineEl = lasBoard.querySelector('[data-slot="line-' + name + '"]');
         var line = slotBox('line-' + name);
         var lift = slotBox('lift-' + name);
-        var dock = slotBox('dock-' + name);
-        if (!chip || !line || !dock) return;
-        var order = chipNames.length - 1 - i;
-        var liftT = Math.max(0, Math.min(1, (extractT - order * 0.24) / 0.24));
-        var fly = Math.max(0, Math.min(1, (flyT - i * 0.24) / 0.24));
+        var dock = showRecord ? slotBox('dock-' + name) : null;
+        if (!chip || !line) return;
+        var each = 0.2;
+        var liftT = Math.max(0, Math.min(1, (extractT - i * each) / each));
+        var slot = lift && lift.w > 0 ? lift : null;
         var docBox = doc ? doc.getBoundingClientRect() : null;
         var boardBox = lasBoard.getBoundingClientRect();
-        var exit = lift ? {
-          x: lift.x,
-          y: docBox ? docBox.bottom - boardBox.top + 2 : lift.y,
-          w: lift.w,
-          h: lift.h
-        } : dock;
-        var start = lift ? {
-          x: lift.x,
-          y: line.y + (line.h - lift.h) / 2,
-          w: lift.w,
-          h: lift.h
+        var start = slot ? {
+          x: slot.x,
+          y: docBox ? docBox.bottom - boardBox.top + 4 : slot.y,
+          w: slot.w,
+          h: slot.h
         } : line;
-        var box = start;
-        if (index === 2 || (index > 2 && fly <= 0 && !sealed && index < 4)) {
-          box = liftT < 0.55 ? mixBox(start, exit, liftT / 0.55) : mixBox(exit, lift || dock, (liftT - 0.55) / 0.45);
-        }
-        if (fly > 0 && index <= 3) box = mixBox(lift || exit, dock, fly);
-        if (index > 3 || sealed) box = dock;
-        var shown = liftT > 0.08 || index > 2 ? 1 : 0;
-        if (index < 2) shown = 0;
-        if (lineEl) lineEl.style.opacity = shown && index < 4 ? '0.25' : '1';
-        placeBox(chip, box, shown);
-        chip.classList.toggle('is-structured', fly > 0.45 || index > 3);
-        chip.classList.toggle('is-confirmed', checkT > (i + 0.45) / chipNames.length || index > 4);
+        var box = slot || start;
+        if (slot && index === 2) box = mixBox(start, slot, liftT);
+        if (slot && index === 3 && groupFly <= 0) box = slot;
+        if (groupFly > 0 && dock && dock.w > 0 && slot) box = mixBox(slot, dock, groupFly);
+        if (groupFly > 0 && dock && dock.w > 0 && !slot) box = dock;
+        if ((index > 3 || sealed) && dock && dock.w > 0) box = dock;
+        var shown = 0;
+        if (index === 2 && liftT > 0.08) shown = 1;
+        if (index > 2 && !sealed) shown = 1;
+        if (sealed) shown = dock && dock.w > 0 ? 1 : 0;
+        if (lineEl) lineEl.style.opacity = (index === 2 && liftT > 0.2) || index > 2 ? '0.28' : '1';
+        if (index < 2 && lineEl) lineEl.style.opacity = '1';
+        if (shown && box && box.w > 0) placeBox(chip, box, shown);
+        else chip.style.opacity = '0';
+        chip.classList.toggle('is-structured', groupFly > 0.55 || index > 3);
+        chip.classList.toggle('is-confirmed', !sealed && (checkT > (i + 0.55) / chipNames.length || index > 4));
       });
       checkOrder.forEach(function (name, i) {
         var item = lasBoard.querySelector('[data-check="' + name + '"]');
         var on = false;
-        if (name === 'application' || name === 'documents' || name === 'ocrfields') on = flyT > (i + 0.55) / 3;
-        else if (name === 'checks') on = checkT > 0.7;
-        else if (name === 'web3') on = idT > 0.55;
-        if (index > 3 && (name === 'application' || name === 'documents' || name === 'ocrfields')) on = true;
-        if (index > 4 && name === 'checks') on = true;
-        if (index > 5 && name === 'web3') on = true;
-        if (item) item.classList.toggle('is-on', on);
+        if (name === 'application') on = (groupFly >= 1 && flyT > 0.9) || index > 3;
+        if (name === 'documents') on = (groupFly >= 1 && flyT > 0.94) || index > 3;
+        if (name === 'ocrfields') on = (groupFly >= 1 && flyT > 0.98) || index > 3;
+        if (name === 'checks') on = checkT > 0.82 || index > 4;
+        if (name === 'web3') on = idT > 0.82 || index > 5;
+        if (item) item.classList.toggle('is-on', on && showRecord);
       });
+      var statusChecks = lasBoard.querySelector('[data-slot="status-checks"]');
+      var statusWeb3 = lasBoard.querySelector('[data-slot="status-web3"]');
+      if (statusChecks) statusChecks.classList.toggle('is-on', !sealed && (checkT > 0.82 || index > 4));
+      if (statusWeb3) statusWeb3.classList.toggle('is-on', !sealed && (idT > 0.82 || index > 5));
       var sources = document.getElementById('las-sources');
-      if (sources) sources.classList.toggle('is-on', checkT > 0.08 || index > 4);
+      if (sources) sources.classList.toggle('is-on', showChecks);
       ['credit', 'employment', 'asset'].forEach(function (name, i) {
         var token = lasBoard.querySelector('[data-token="' + name + '"]');
-        var t = Math.max(0, Math.min(1, (checkT - i * 0.18) / 0.45));
-        var visible = (index === 4 && t > 0) || index === 5 || index === 6;
-        if (index > 4) t = 1;
-        placeToken(token, 'source-' + name, 'status-checks', t, visible && !sealed);
+        var t = Math.max(0, Math.min(1, (checkT - 0.12 - i * 0.2) / 0.4));
+        var visible = showChecks && index === 4 && t > 0 && t < 0.98;
+        if (index > 4 && index < 7) {
+          t = 1;
+          visible = false;
+        }
+        if (!showChecks) visible = false;
+        placeToken(token, 'source-' + name, 'status-checks', t, visible);
       });
       var id = document.getElementById('las-id');
       if (id) {
-        id.classList.toggle('is-on', idT > 0.2 || index > 5);
+        id.classList.toggle('is-on', showWeb3);
         id.style.transform = 'none';
       }
       var idToken = lasBoard.querySelector('[data-token="web3"]');
-      var idMove = index > 5 ? 1 : idT;
-      placeToken(idToken, 'source-web3', 'status-web3', idMove, (index === 5 || index === 6) && !sealed);
+      var idMove = index > 5 ? 1 : Math.max(0, (idT - 0.12) / 0.7);
+      placeToken(idToken, 'source-web3', 'status-web3', idMove, showWeb3 && index === 5 && idMove < 0.98 && !sealed);
       var verified = index > 6 || (index === 6 && local > 0.2);
       lasBadge.textContent = verified ? 'VERIFIED' : 'IN REVIEW';
       lasBadge.classList.toggle('is-verified', verified);
       document.getElementById('las-title').textContent = sealed ? 'SEALED RECORD' : (verified ? 'VERIFIED RECORD' : 'RECORD');
       var record = document.getElementById('las-record');
       if (record) {
-        record.style.opacity = '1';
-        record.style.transform = handT > 0 ? 'translateY(' + (handT * 4).toFixed(1) + 'px)' : 'none';
+        record.style.opacity = showRecord ? '1' : '0';
+        record.style.transform = 'none';
       }
       var hash = document.getElementById('las-hash');
       var hashFrom = slotBox('hash-origin');
       var hashTo = slotBox('ledger-hash');
       var hashT = Math.max(0, Math.min(1, (sealT - 0.28) / 0.72));
       if (index > 7) hashT = 1;
-      if (hash && hashFrom && hashTo && sealed) {
-        var hashBox = mixBox(hashFrom, hashTo, hashT);
-        hash.style.opacity = String(hashT > 0 ? 1 : 0);
+      if (hash && hashFrom && hashTo && sealed && hashT > 0) {
+        var hashBox = hashT < 1 ? mixBox(hashFrom, hashTo, hashT) : hashTo;
         var hashW = hash.offsetWidth || 64;
         var hashH = hash.offsetHeight || 14;
-        hash.style.transform = 'translate(' + (hashBox.x + Math.max(0, (hashBox.w - hashW) / 2)).toFixed(1) + 'px,' + (hashBox.y + Math.max(0, (hashBox.h - hashH) / 2)).toFixed(1) + 'px)';
+        var hx = hashBox.x + Math.max(0, (hashBox.w - hashW) / 2);
+        var hy = hashBox.y + Math.max(0, (hashBox.h - hashH) / 2);
+        hash.style.opacity = hashT > 0.55 ? '1' : '0';
+        if (hashT > 0.55 && hashT < 0.92 && record) {
+          hy = Math.max(hy, record.getBoundingClientRect().bottom - lasBoard.getBoundingClientRect().top + 4);
+        }
+        hash.style.transform = 'translate(' + hx.toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
       } else if (hash) {
         hash.style.opacity = '0';
       }
@@ -466,10 +488,13 @@
       ['origination', 'Origination', 'The lender-ready application is in the LOS.'],
       ['processing', 'Processing', 'OCR, form fields, and third-party checks stay on the same loan file.'],
       ['underwriting', 'Underwriting', 'Credit, AUS, and the decision stay on the same loan record.'],
+      ['conditions', 'Conditions', 'Underwriting conditions clear on the same loan record.'],
       ['approval', 'Approval', 'The file becomes a traceable, lender-approved asset.'],
+      ['roles', 'Role views', 'Borrower, lender, and processor see the same file.'],
       ['closing', 'Closing and funding', 'e-sign / RON, document control, and disbursement stay on the same record.'],
       ['anchored', 'Sealed and anchored', 'The audit record is updated. The public chain receives a hash only.'],
-      ['funded', 'Funded', 'Disbursement is posted on the same record. The file is complete.']
+      ['funded', 'Funded', 'Disbursement is posted on the same record. The file is complete.'],
+      ['carry', 'Carry forward', 'The borrower DID carries the file to a refinance or the next lender.']
     ];
     var losNarration = losSteps.map(function (step) { return [step[1], step[2]]; });
     var losChecks = ['application', 'processing', 'underwriting', 'approval', 'closing', 'funding'];
@@ -480,22 +505,49 @@
     }
     function renderLos(index, local) {
       losBoard.setAttribute('data-step', losSteps[index][0]);
-      losChecks.forEach(function (name, i) {
+      losBoard.classList.toggle('show-arrive', index === 0 || index >= 10);
+      losBoard.classList.toggle('show-file', index >= 1 && index < 10);
+      losBoard.classList.toggle('show-pipe', index >= 1 && index < 10);
+      losBoard.classList.toggle('show-conditions', index === 4);
+      losBoard.classList.toggle('show-roles', index === 6);
+      losBoard.classList.toggle('show-audit', index >= 8 && index < 10);
+      losBoard.classList.toggle('show-ledger', index === 8 && local > 0.45 || index === 9);
+      losBoard.classList.toggle('show-next', index >= 10);
+      var arriveNote = document.getElementById('los-arrive-note');
+      if (arriveNote) arriveNote.textContent = index >= 10 ? 'Carried by the borrower DID' : 'Arrives from LAS';
+      var checkAt = { application: 1, processing: 2, underwriting: 3, approval: 5, closing: 7, funding: 7 };
+      losChecks.forEach(function (name) {
         var item = losBoard.querySelector('[data-check="' + name + '"]');
-        var stepIndex = i + 1;
-        var on = index > stepIndex || (index === stepIndex && local > 0.4) || (index === 5 && name === 'funding' && local > 0.62);
-        if (name === 'closing') on = index > 5 || (index === 5 && local > 0.28);
-        if (name === 'funding') on = index > 5 || (index === 5 && local > 0.62) || index > 6;
-        if (item) item.classList.toggle('is-on', on);
+        var stepIndex = checkAt[name];
+        var ready = index > stepIndex || (index === stepIndex && local > 0.15);
+        var on = index > stepIndex || (index === stepIndex && local > 0.45);
+        if (name === 'funding') {
+          ready = index > 7 || (index === 7 && local > 0.55);
+          on = index > 7 || (index === 7 && local > 0.72);
+        }
+        if (item) {
+          item.classList.toggle('is-ready', ready && index >= 1 && index < 10);
+          item.classList.toggle('is-on', on);
+        }
       });
-      losChips.forEach(function (name, i) {
+      var chipAt = { origination: 1, processing: 2, underwriting: 3, approval: 5, closing: 7, funding: 7 };
+      losChips.forEach(function (name) {
         var chip = losBoard.querySelector('[data-chip="' + name + '"]');
-        var stepIndex = name === 'funding' ? 5 : i + 1;
-        var on = index > stepIndex || (index === stepIndex && local > 0.25) || (name === 'funding' && index === 5 && local > 0.55) || index >= 6;
-        if (chip) chip.classList.toggle('is-on', on);
-        if (chip) chip.classList.toggle('is-now', index === stepIndex || (name === 'funding' && index === 5 && local > 0.5));
+        var stepIndex = chipAt[name];
+        var on = index > stepIndex || (index === stepIndex && local > 0.25) || (name === 'funding' && index === 7 && local > 0.55) || index > 7;
+        if (chip) chip.classList.toggle('is-on', on && index < 10);
+        if (chip) chip.classList.toggle('is-now', (index === stepIndex || (name === 'funding' && index === 7 && local > 0.5)) && index < 10);
+        if (chip) chip.style.display = index >= 1 && index < 10 && (index > stepIndex || index === stepIndex || (name === 'funding' && index >= 7)) ? '' : 'none';
       });
-      var funded = index > 7 || (index === 7 && local > 0.2);
+      ['income', 'asset', 'title'].forEach(function (name, i) {
+        var item = losBoard.querySelector('[data-cond="' + name + '"]');
+        if (item) item.classList.toggle('is-clear', index > 4 || (index === 4 && local > (i + 1) * 0.25));
+      });
+      ['borrower', 'lender', 'processor'].forEach(function (name, i) {
+        var item = losBoard.querySelector('[data-role="' + name + '"]');
+        if (item) item.classList.toggle('is-on', index > 6 || (index === 6 && local > (i + 1) * 0.22));
+      });
+      var funded = index > 9 || (index === 9 && local > 0.2);
       var moving = index > 0;
       losBadge.textContent = funded ? 'FUNDED' : moving ? 'IN PROGRESS' : 'PENDING';
       losBadge.classList.toggle('is-verified', funded);
@@ -503,18 +555,25 @@
       document.getElementById('los-title').textContent = funded ? 'FUNDED FILE' : 'LOAN FILE';
       var intakeOn = index > 1 || (index === 1 && local > 0.35);
       var decisionOn = index > 3 || (index === 3 && local > 0.45);
-      var closeOn = index > 5 || (index === 5 && local > 0.4);
-      var hashOn = index > 6 || (index === 6 && local > 0.35);
+      var closeOn = index > 7 || (index === 7 && local > 0.4);
+      var hashOn = index > 8 || (index === 8 && local > 0.35);
       [['intake', intakeOn], ['decision', decisionOn], ['close', closeOn], ['hash', hashOn]].forEach(function (pair) {
         var row = losBoard.querySelector('[data-trail="' + pair[0] + '"]');
-        if (row) row.classList.toggle('is-on', pair[1]);
+        if (row) {
+          row.classList.toggle('is-on', pair[1]);
+          row.classList.toggle('is-ready', pair[1]);
+        }
+      });
+      [['arrive', index > 8 || (index === 8 && local > 0.12)], ['decision', decisionOn], ['close', closeOn], ['hash', hashOn]].forEach(function (pair) {
+        var row = losBoard.querySelector('[data-log="' + pair[0] + '"]');
+        if (row) row.classList.toggle('is-on', pair[1] && index >= 8);
       });
       var support = losSteps[index][2];
-      if (index === 5) {
+      if (index === 7) {
         support = local > 0.55
           ? 'Funding posts disbursement on the same record.'
           : 'Closing uses e-sign / RON and document control.';
-      } else if (index === 6) {
+      } else if (index === 8) {
         support = hashOn
           ? 'A hash is anchored to the public ledger. The public chain receives a hash only. PII stays off the chain.'
           : 'Intake, the decision, and the close are recorded on the audit record.';
@@ -544,6 +603,7 @@
     updateLos();
     window.addEventListener('scroll', updateLos, { passive: true });
     window.addEventListener('resize', updateLos);
+    window.addEventListener('orientationchange', updateLos);
   }
 
   if (!stages.length || !label || !bar) {

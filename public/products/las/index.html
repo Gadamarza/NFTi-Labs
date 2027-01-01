@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701010448" />
+  <link rel="stylesheet" href="/css/added.css?v=202701010530" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body class="las-page">
@@ -92,23 +92,26 @@
         <span class="story-count" id="las-count">1/9</span>
         <div class="story-copy">
           <div class="story-slide" id="las-slide-now">
-            <h2>Loan file in review</h2>
-            <p>The record is not verified yet.</p>
+            <h2>Intake document</h2>
+            <p>The loan file starts as one intake document.</p>
           </div>
           <div class="story-slide" id="las-slide-next" aria-hidden="true">
             <h2>Scanning documents</h2>
-            <p>OCR reads the intake documents.</p>
+            <p>OCR reads the intake document.</p>
           </div>
         </div>
       </header>
-      <div class="las-flow" id="las-board" data-step="review">
+      <div class="las-flow" id="las-board" data-step="intake">
         <div class="las-process">
           <div class="las-doc" id="las-doc">
             <span>INTAKE</span>
+            <i class="las-rule" aria-hidden="true"></i>
             <em data-slot="line-borrower">Borrower ••••</em>
             <em data-slot="line-income">Income $•••</em>
             <em data-slot="line-property">Property ••••</em>
             <em data-slot="line-employer">Employer ••••</em>
+            <i class="las-rule" aria-hidden="true"></i>
+            <i class="las-rule las-rule-short" aria-hidden="true"></i>
             <b class="las-scan" id="las-scan"></b>
           </div>
           <div class="las-lift" aria-hidden="true">
@@ -171,8 +174,8 @@
         <b class="las-hash" id="las-hash">7c2a…e91b</b>
       </div>
       <ol class="las-static-steps" id="las-static-steps" hidden>
-        <li>OCR scans the intake documents and lifts masked fields off the page.</li>
-        <li>Those fields become structured values on the application record.</li>
+        <li>One intake document is scanned, then masked fields lift off the page.</li>
+        <li>The application checklist appears, and those fields tick off the items they fulfill.</li>
         <li>Credit, employment, and asset checks confirm the fields. The Web3 ID binds to the file.</li>
         <li>The record is verified and sealed. The public chain receives a hash only. PII stays off the chain.</li>
         <li>The sealed record moves to underwriting in the LOS.</li>
@@ -265,7 +268,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701010448"></script>
+<script src="/js/added.js?v=202701010530"></script>
 <script src="/js/nav.js"></script>
 
 
