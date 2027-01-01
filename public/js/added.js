@@ -196,7 +196,10 @@
       px = 260;
       py = 188 + (84 - 188) * t;
       narrIndex = 0;
-      if (next) next.classList.remove('is-on');
+      if (next) {
+        next.classList.remove('is-on');
+        next.style.opacity = '0';
+      }
       var grantLine = document.getElementById('grant-line');
       if (grantLine) grantLine.style.opacity = t > 0.02 ? '1' : '0';
     } else if (phase === 'next') {
@@ -204,11 +207,17 @@
       px = nodes[7].x;
       py = nodes[7].y;
       narrIndex = 9;
-      if (next) next.classList.add('is-on');
+      var ringT = paperEase(Math.max(0, Math.min(1, (setOrbit.local || travel) - 0.12) / 0.55));
+      if (next) {
+        next.style.opacity = String(ringT);
+        next.style.transform = 'translateY(' + ((1 - ringT) * 14).toFixed(1) + 'px)';
+      }
       var grantDone = document.getElementById('grant-line');
       if (grantDone) grantDone.style.opacity = '1';
       document.querySelectorAll('.next-ring').forEach(function (ring, i) {
-        ring.classList.toggle('is-on', travel > i * 0.28);
+        var on = ringT > 0.2 + i * 0.22;
+        ring.classList.toggle('is-on', on);
+        ring.style.opacity = String(Math.max(0, Math.min(1, (ringT - i * 0.18) / 0.28)));
       });
     } else {
       var index = Math.max(0, Math.min(7, phase));
@@ -219,11 +228,14 @@
       py = prev.y + (dest.y - prev.y) * u;
       litUntil = u > 0.85 ? index : index - 1;
       narrIndex = index + 1;
-      if (next) next.classList.remove('is-on');
+      if (next) {
+        next.classList.remove('is-on');
+        next.style.opacity = '0';
+      }
       var grantKeep = document.getElementById('grant-line');
       if (grantKeep) grantKeep.style.opacity = '1';
     }
-    paintNarration('orbit-slide-now', 'orbit-slide-next', 'orbit-count', orbitNarration, narrIndex, 0);
+    paintNarration('orbit-slide-now', 'orbit-slide-next', 'orbit-count', orbitNarration, narrIndex, setOrbit.local || 0);
     if (actor) actor.textContent = orbitActors[narrIndex];
     nodes.forEach(function (item, i) {
       var on = i <= litUntil || (phase === 'grant' && travel > 0.92 && i === 0);
@@ -277,11 +289,26 @@
         cardH = h * 0.78;
         cardW = cardH * 0.77;
       }
-      lasLayout = { w: w, h: h, cardW: cardW, cardH: cardH };
+      var idW = Math.min(w - 12, w > 800 ? 372 : 328);
+      var idH = idW / 1.586;
+      if (idH > h * 0.46) {
+        idH = h * 0.46;
+        idW = idH * 1.586;
+      }
+      lasLayout = { w: w, h: h, cardW: cardW, cardH: cardH, idW: idW, idH: idH };
       lasBoard.querySelectorAll('.paper-card').forEach(function (card) {
         card.style.width = cardW + 'px';
         card.style.height = cardH + 'px';
       });
+      var idCard = document.getElementById('las-id');
+      if (idCard) {
+        idCard.style.width = idW + 'px';
+        idCard.style.height = idH + 'px';
+      }
+      var off = document.getElementById('las-id-off');
+      if (off) off.style.width = Math.min(w - 16, idW) + 'px';
+      var strip = document.getElementById('las-ledger');
+      if (strip) strip.style.width = Math.min(w - 12, w > 800 ? 420 : w - 12) + 'px';
     }
     function renderLas(index, local) {
       if (!lasLayout || lasLayout.w !== lasBoard.clientWidth || lasLayout.h !== lasBoard.clientHeight) measureLas();
@@ -374,7 +401,7 @@
         }
         var opacity = p < 4.05 + i * 0.28 ? 0 : enter;
         if (stack > 0.85) opacity = 1;
-        if (p > 8.9) opacity = 0;
+        if (stack > 0.96 || p > 4.62) opacity = 0;
         paperPlace(card, x, y, 1, opacity);
         card.querySelectorAll('span, em, i').forEach(function (bit) { bit.style.opacity = stack > 0.7 ? '0' : '1'; });
         card.style.zIndex = String(3 - i);
@@ -385,72 +412,145 @@
       });
 
       var id = document.getElementById('las-id');
-      var idEnter = paperSpan(p, 5.02, 5.2);
-      var idFocus = paperSpan(p, 5.2, 5.36);
-      var idLeave = paperSpan(p, 5.78, 5.96);
+      var off = document.getElementById('las-id-off');
+      var idEnter = paperSpan(p, 5.02, 5.22);
+      var idFocus = paperSpan(p, 5.18, 5.38);
+      var idLeave = paperSpan(p, 5.72, 6.12);
       var focus = idFocus * (1 - idLeave);
-      var fit = Math.min((L.w - 12) / L.cardW, (L.h - 12) / L.cardH, 2.05);
-      var idScale = paperLerp(1, fit, focus);
-      var idX = paperLerp(L.w + 12, leftX, idEnter);
-      var idY = centerY;
-      if (focus > 0) {
-        idX = paperLerp(leftX, (L.w - L.cardW * idScale) / 2, focus);
-        idY = paperLerp(centerY, Math.max(4, (L.h - L.cardH * idScale) / 2), focus);
+      var detailX = (L.w - L.idW) / 2;
+      var detailY = Math.max(4, (L.h - L.idH - 78) / 2);
+      var web3 = record.querySelector('[data-field="web3"]');
+      var tabScale = Math.min(0.3, (L.cardW * 0.56) / L.idW);
+      if (web3) {
+        var room = (record.getBoundingClientRect().bottom - web3.getBoundingClientRect().bottom - 10) / Math.max(1, L.idH);
+        if (room > 0.12) tabScale = Math.min(tabScale, room);
       }
+      var idScale = 1;
+      var idX = paperLerp(L.w + 12, detailX, idEnter);
+      var idY = detailY;
+      var shrink = paperClamp(idLeave / 0.58);
+      var dock = paperClamp((idLeave - 0.58) / 0.42);
       if (idLeave > 0) {
-        idX = paperLerp((L.w - L.cardW * idScale) / 2, stackX + L.cardW * 0.58, idLeave);
-        idY = paperLerp(Math.max(4, (L.h - L.cardH * idScale) / 2), stackY + L.cardH * 0.62, idLeave);
-        idScale = paperLerp(fit, 0.34, idLeave);
+        idScale = paperLerp(1, tabScale, shrink);
+        var holdX = Math.max(6, Math.min(detailX, stackX - L.idW * idScale - 10));
+        var slotX = stackX + L.cardW - L.idW * tabScale - 8;
+        var labelBottom = web3 ? (web3.getBoundingClientRect().bottom - lasBoard.getBoundingClientRect().top) : stackY + L.cardH - 52;
+        var slotY = labelBottom + 4;
+        if (slotY + L.idH * tabScale > stackY + L.cardH - 4) slotY = stackY + L.cardH - L.idH * tabScale - 4;
+        idX = paperLerp(paperLerp(detailX, holdX, shrink), slotX, dock);
+        idY = paperLerp(detailY, slotY, dock);
       }
       paperPlace(id, idX, idY, idScale, p < 5.02 ? 0 : idEnter);
-      id.style.zIndex = '6';
-      var reveal = paperClamp((p - 5.34) / 0.4);
-      id.querySelectorAll('.id-on, .id-off').forEach(function (line) {
-        line.style.opacity = (focus > 0.15 && idLeave < 0.35) || (p > 5.34 && idLeave < 0.35) ? '' : '0';
+      id.style.zIndex = '8';
+      var body = id.querySelector('.id-card-body');
+      var detailFade = 1 - paperClamp((idLeave - 0.15) / 0.55);
+      if (p >= 6.12) detailFade = 0;
+      if (body) {
+        body.querySelectorAll('.id-did, .id-attest, .id-grant, .id-hash, .id-card-top b').forEach(function (bit) {
+          bit.style.opacity = String(detailFade);
+        });
+        var topLabel = body.querySelector('.id-card-top span');
+        if (topLabel) {
+          topLabel.style.opacity = '1';
+          if (idScale < 0.5 || p >= 6.12) {
+            var fit = Math.max(6.5, Math.min(9, (L.idW * Math.min(idScale, tabScale) - 10) / 7.2));
+            topLabel.style.fontSize = (fit / Math.max(0.12, p >= 6.12 ? tabScale : idScale)).toFixed(1) + 'px';
+          } else {
+            topLabel.style.fontSize = '';
+          }
+        }
+      }
+      id.classList.toggle('is-bound', idScale < 0.42 || p >= 6.12);
+      var reveal = paperClamp((p - 5.32) / 0.36);
+      id.querySelectorAll('.id-attest li').forEach(function (line, i) {
+        line.classList.toggle('is-on', reveal > 0.12 + i * 0.14 || p > 6);
       });
-      id.querySelectorAll('.id-on').forEach(function (line, i) {
-        line.classList.toggle('is-on', reveal > i * 0.16 || p > 6);
-      });
-      id.querySelectorAll('.id-off').forEach(function (line, i) {
-        var strike = p > 6 ? 1 : paperClamp((reveal - 0.82 - i * 0.04) / 0.04);
-        line.style.setProperty('--strike', String(strike));
-      });
-      if (focus > 0.05) {
-        paperPlace(record, stackX, stackY, 1, paperLerp(1, 0.12, focus));
-        ['credit', 'employment', 'asset'].forEach(function (name, i) {
-          var card = lasBoard.querySelector('[data-paper="' + name + '"]');
-          paperPlace(card, stackX + 8 + i * 5, stackY + 8 + i * 5, 1, paperLerp(1, 0, focus));
+      if (off) {
+        var offY = detailY + L.idH + 10;
+        paperPlace(off, (L.w - off.offsetWidth) / 2, offY, 1, focus > 0.2 ? paperLerp(0, 1, paperSpan(focus, 0.2, 0.7)) * (1 - paperClamp(idLeave / 0.28)) : 0);
+        off.querySelectorAll('.id-off').forEach(function (line, i) {
+          var strike = p > 6 ? 1 : paperClamp((reveal - 0.42 - i * 0.08) / 0.1);
+          line.style.setProperty('--strike', String(strike));
         });
       }
-      var web3 = record.querySelector('[data-field="web3"]');
-      if (web3) web3.classList.toggle('is-on', idLeave > 0.8 || p > 6);
+      if (focus > 0.05) {
+        var recordBack = dock > 0.72 ? paperLerp(0.12, 1, (dock - 0.72) / 0.28) : 0.12;
+        paperPlace(record, stackX, stackY, 1, paperLerp(1, recordBack, focus));
+      }
+      if (web3) web3.classList.toggle('is-on', idLeave > 0.82 || p > 6.05);
       var seal = document.getElementById('las-seal');
-      if (seal) seal.style.opacity = idLeave > 0.85 || p > 6 ? '1' : '0';
+      if (seal) seal.style.opacity = '0';
 
-      var verified = p > 6.15;
-      lasBadge.textContent = verified ? 'VERIFIED' : 'IN REVIEW';
-      lasBadge.classList.toggle('is-verified', verified);
-      document.getElementById('las-title').textContent = p > 7.3 ? 'SEALED RECORD' : (verified ? 'VERIFIED RECORD' : 'RECORD');
+      var verifiedT = paperSpan(p, 6.08, 6.42);
+      var reviewBadge = lasBadge.querySelector('.badge-review');
+      var verifiedBadge = lasBadge.querySelector('.badge-verified');
+      if (reviewBadge) reviewBadge.style.opacity = String(1 - verifiedT);
+      if (verifiedBadge) {
+        verifiedBadge.style.opacity = String(verifiedT);
+        verifiedBadge.style.transform = 'scale(' + paperLerp(0.92, 1, verifiedT).toFixed(3) + ')';
+      }
+      lasBadge.classList.toggle('is-verified', verifiedT > 0.55);
+      lasBadge.style.borderColor = 'color-mix(in srgb, #2DA8FF ' + Math.round((1 - verifiedT) * 100) + '%, #39FF7A)';
+      lasBadge.style.color = 'color-mix(in srgb, #2DA8FF ' + Math.round((1 - verifiedT) * 100) + '%, #39FF7A)';
+      document.getElementById('las-title').textContent = p > 7.15 ? 'SEALED' : 'RECORD';
+
+      var end = paperSpan(p, 7.05, 7.4);
+      var recordEndX = (L.w - L.cardW) / 2;
+      var recordEndY = 4;
+      var ledgerH = 34;
+      var gap = 10;
+      var recordScale = Math.min(1, (L.h - ledgerH - gap * 2 - 8) / (L.cardH * 2));
+      if (end > 0) {
+        stackX = paperLerp(stackX, recordEndX, end);
+        stackY = paperLerp(stackY, recordEndY, end);
+        paperPlace(record, stackX, stackY, paperLerp(1, recordScale, end), 1);
+        record.style.zIndex = '5';
+      }
+      var shownScale = end > 0 ? paperLerp(1, recordScale, end) : 1;
+      if (p >= 6.12) {
+        var boundRoom = (record.getBoundingClientRect().bottom - web3.getBoundingClientRect().bottom - 10) / Math.max(1, L.idH);
+        if (boundRoom > 0.12) tabScale = Math.min(tabScale, boundRoom);
+        var boundLabel = web3.getBoundingClientRect().bottom - lasBoard.getBoundingClientRect().top;
+        var boundY = boundLabel + 3;
+        if (boundY + L.idH * tabScale > stackY + L.cardH * shownScale - 4) boundY = stackY + L.cardH * shownScale - L.idH * tabScale - 4;
+        paperPlace(id, stackX + L.cardW * shownScale - L.idW * tabScale - 8, boundY, tabScale, 1);
+        id.style.zIndex = '8';
+      }
 
       var ledger = document.getElementById('las-ledger');
-      var ledgerIn = paperSpan(p, 7.15, 7.55);
-      var ledgerY = Math.min(L.h - L.cardH - 4, centerY + 18);
-      paperPlace(ledger, leftX, ledgerY, 1, p > 8.2 ? paperLerp(ledgerIn, 0, paperSpan(p, 8.2, 8.6)) : ledgerIn);
+      var ledgerIn = paperSpan(p, 7.28, 7.58);
+      var ledgerW = ledger.offsetWidth || Math.min(L.w - 12, 420);
+      var ledgerX = (L.w - ledgerW) / 2;
+      var shownRecordH = L.cardH * shownScale;
+      var ledgerY = recordEndY + shownRecordH + gap;
+      var ledgerOpacity = p < 7.28 ? 0 : ledgerIn;
+      paperPlace(ledger, ledgerX, ledgerY, 1, ledgerOpacity);
+      ledger.style.zIndex = '6';
       var hash = document.getElementById('las-hash');
-      var hashT = paperSpan(p, 7.45, 8.05);
-      paperPlace(hash, paperLerp(stackX + 18, leftX + 16, hashT), paperLerp(stackY + L.cardH - 28, ledgerY + 52, hashT), 1, hashT > 0.04 && hashT < 0.96 ? 1 : 0);
+      var hashT = paperSpan(p, 7.48, 7.92);
+      paperPlace(hash, paperLerp(stackX + 16, ledgerX + ledgerW - 78, hashT), paperLerp(stackY + shownRecordH - 26, ledgerY + 8, hashT), 1, hashT > 0.02 && hashT < 0.92 ? 1 : 0);
+      hash.style.zIndex = '9';
+      var tick = document.getElementById('las-ledger-tick');
+      if (tick) tick.style.opacity = String(paperSpan(p, 7.9, 8.08));
 
       var under = document.getElementById('las-underwrite');
-      var underIn = paperSpan(p, 8.05, 8.4);
-      paperPlace(under, rightX, centerY, 1, underIn);
-      if (p > 8.55) {
-        var land = paperSpan(p, 8.55, 8.95);
-        paperPlace(record, paperLerp(stackX, leftX, land), centerY, 1, 1);
-        ['credit', 'employment', 'asset'].forEach(function (name, i) {
-          var card = lasBoard.querySelector('[data-paper="' + name + '"]');
-          paperPlace(card, paperLerp(stackX + 8 + i * 5, leftX + 8 + i * 5, land), centerY + 8 + i * 5, 1, 1);
-        });
-        paperPlace(id, leftX + L.cardW * 0.58, centerY + L.cardH * 0.62, 0.34, 1 - land);
+      var underIn = paperSpan(p, 8.12, 8.42);
+      var underScale = recordScale;
+      var underX = (L.w - L.cardW * underScale) / 2;
+      var underY = ledgerY + ledgerH + gap;
+      if (underY + L.cardH * underScale > L.h - 2) underY = Math.max(ledgerY + ledgerH + 6, L.h - L.cardH * underScale - 2);
+      paperPlace(under, underX, underY, underScale, underIn);
+      under.style.zIndex = '7';
+      if (p > 8.42) {
+        var land = paperSpan(p, 8.42, 8.9);
+        var landY = paperLerp(recordEndY, Math.max(recordEndY, ledgerY - L.cardH * recordScale - 8), land);
+        paperPlace(record, recordEndX, landY, recordScale, 1);
+        record.style.zIndex = '5';
+        var landLabel = web3.getBoundingClientRect().bottom - lasBoard.getBoundingClientRect().top;
+        var landTabY = landLabel + 3;
+        if (landTabY + L.idH * tabScale > landY + L.cardH * recordScale - 4) landTabY = landY + L.cardH * recordScale - L.idH * tabScale - 4;
+        paperPlace(id, recordEndX + L.cardW * recordScale - L.idW * tabScale - 8, landTabY, tabScale, 1);
+        id.style.zIndex = '8';
       }
 
       paintNarration('las-slide-now', 'las-slide-next', 'las-count', lasNarration, index, local);
@@ -512,11 +612,24 @@
         cardH = h * 0.72;
         cardW = cardH * 0.77;
       }
-      losLayout = { w: w, h: h, cardW: cardW, cardH: cardH };
+      var idW = Math.min(w - 12, w > 800 ? 372 : 328);
+      var idH = idW / 1.586;
+      if (idH > h * 0.5) {
+        idH = h * 0.5;
+        idW = idH * 1.586;
+      }
+      losLayout = { w: w, h: h, cardW: cardW, cardH: cardH, idW: idW, idH: idH };
       losBoard.querySelectorAll('.paper-card').forEach(function (card) {
         card.style.width = cardW + 'px';
         card.style.height = cardH + 'px';
       });
+      var nextCard = document.getElementById('los-next');
+      if (nextCard) {
+        nextCard.style.width = idW + 'px';
+        nextCard.style.height = idH + 'px';
+      }
+      var strip = document.getElementById('los-ledger');
+      if (strip) strip.style.width = Math.min(w - 12, w > 800 ? 420 : w - 12) + 'px';
     }
     function losCard(name) {
       return losBoard.querySelector('[data-paper="' + name + '"]');
@@ -536,7 +649,7 @@
       var arriveIn = p < 1 ? 1 : 1 - paperSpan(p, 1.0, 1.35);
       var arriveY = paperLerp(-L.cardH - 8, centerY, paperSpan(p, 0, 0.45));
       if (p >= 1) arriveY = centerY;
-      paperPlace(arrive, p >= 10 ? leftX : centerX, p >= 10 ? centerY : arriveY, 1, p >= 10 ? 1 : arriveIn);
+      paperPlace(arrive, p >= 10 ? leftX : centerX, p >= 10 ? centerY : arriveY, 1, p >= 10 ? 1 - paperSpan(p, 10.05, 10.4) : arriveIn);
       var fileIn = paperSpan(p, 1.0, 1.4);
       var fileX = paperLerp(L.w + 8, rightX, fileIn);
       var fileOpacity = p < 1 ? 0 : (p > 10 ? 1 - paperSpan(p, 10, 10.3) : fileIn);
@@ -586,10 +699,15 @@
       });
       var ledger = document.getElementById('los-ledger');
       var ledgerIn = paperSpan(p, 8.45, 8.8);
-      paperPlace(ledger, rightX, centerY, 1, p < 8.45 ? 0 : (p > 10 ? 0 : ledgerIn));
+      var ledgerW = ledger.offsetWidth || Math.min(L.w - 12, 420);
+      var ledgerX = (L.w - ledgerW) / 2;
+      var ledgerY = Math.min(L.h - 40, centerY + L.cardH + 10);
+      paperPlace(ledger, ledgerX, ledgerY, 1, p < 8.45 ? 0 : (p > 10 ? 0 : ledgerIn));
       var hash = document.getElementById('los-hash');
       var hashT = paperSpan(p, 8.55, 8.95);
-      paperPlace(hash, paperLerp(leftX + 16, rightX + 16, hashT), paperLerp(centerY + L.cardH - 30, centerY + 54, hashT), 1, hashT > 0.05 && hashT < 0.95 ? 1 : 0);
+      paperPlace(hash, paperLerp(leftX + 16, ledgerX + 18, hashT), paperLerp(centerY + L.cardH - 30, ledgerY + 8, hashT), 1, hashT > 0.05 && hashT < 0.95 ? 1 : 0);
+      var losTick = document.getElementById('los-ledger-tick');
+      if (losTick) losTick.style.opacity = String(p > 8.95 && p < 10 ? 1 : 0);
 
       var funded = p > 9.2;
       losBadge.textContent = funded ? 'FUNDED' : (p > 1 ? 'IN PROGRESS' : 'PENDING');
@@ -599,7 +717,8 @@
 
       var next = document.getElementById('los-next');
       var nextIn = paperSpan(p, 10.05, 10.45);
-      paperPlace(next, rightX, centerY, 1, p < 10 ? 0 : nextIn);
+      paperPlace(next, (L.w - L.idW) / 2, Math.max(6, (L.h - L.idH) / 2), 1, p < 10 ? 0 : nextIn);
+      next.style.zIndex = '6';
       var note = document.getElementById('los-arrive-note');
       if (note) note.textContent = p >= 10 ? 'Carried by the borrower DID' : 'Arrives from LAS';
 
@@ -654,52 +773,119 @@
     return node ? { x: node.x, y: node.y } : { x: 260, y: 196 };
   }
 
-  function applyCamera(index, zoom) {
+  var orbitGeom = null;
+  function measureOrbit() {
     var cam = document.getElementById('orbit-camera');
     var svg = document.getElementById('did-orbit');
+    var frame = document.getElementById('orbit-frame');
+    if (!cam || !svg || !frame) return;
+    var prev = cam.style.transform;
+    cam.style.transform = 'none';
+    var frameRect = frame.getBoundingClientRect();
+    var camRect = cam.getBoundingClientRect();
+    var svgRect = svg.getBoundingClientRect();
+    cam.style.transform = prev || 'translate(0px, 0px) scale(1)';
+    orbitGeom = {
+      frameW: frameRect.width,
+      frameH: frameRect.height,
+      camW: camRect.width,
+      camH: camRect.height,
+      svgW: svgRect.width,
+      svgH: svgRect.height,
+      svgLeft: svgRect.left - camRect.left,
+      svgTop: svgRect.top - camRect.top
+    };
+  }
+
+  function slotHitsLabels() {
+    var scene = document.querySelector('.orbit-scene[data-scene="' + (slotHitsLabels.index || 0) + '"]') || document.getElementById('orbit-slot');
+    if (!scene) return false;
+    var card = scene.getBoundingClientRect();
+    var pad = 8;
+    var labels = document.querySelectorAll('.orbit-node-label, #orbit-next text');
+    for (var i = 0; i < labels.length; i++) {
+      var box = labels[i].getBoundingClientRect();
+      if (box.width < 2 || box.height < 2) continue;
+      if (getComputedStyle(labels[i].parentNode).opacity === '0') continue;
+      var hit = !(box.right < card.left - pad || box.left > card.right + pad || box.bottom < card.top - pad || box.top > card.bottom + pad);
+      if (hit) return true;
+    }
+    return false;
+  }
+
+  function applyCamera(index, zoom, clearSlot) {
+    var cam = document.getElementById('orbit-camera');
+    var svg = document.getElementById('did-orbit');
+    var slot = document.getElementById('orbit-slot');
     if (!cam || !svg) return;
-    if (reduced || zoom <= 0.001) {
+    if (!orbitGeom) measureOrbit();
+    if (reduced || zoom <= 0.001 || !orbitGeom) {
       cam.style.transform = 'translate(0px, 0px) scale(1)';
+      cam.style.opacity = '1';
       return;
     }
     var focus = zoneFocus(index);
-    var prev = cam.style.transform;
-    cam.style.transform = 'none';
-    var camRect = cam.getBoundingClientRect();
-    var svgRect = svg.getBoundingClientRect();
-    cam.style.transform = prev;
-    var camW = camRect.width;
-    var camH = camRect.height;
-    var svgW = svgRect.width;
-    var svgH = svgRect.height;
-    var svgLeft = svgRect.left - camRect.left;
-    var svgTop = svgRect.top - camRect.top;
-    var px = svgLeft + (focus.x / 520) * svgW;
-    var py = svgTop + (focus.y / 452) * svgH;
-    var scale = 1 + (window.innerWidth < 800 ? 1.15 : 1.35) * zoom;
-    var tx = -scale * (px - camW / 2) * zoom;
-    var ty = -scale * (py - camH / 2) * zoom;
+    var g = orbitGeom;
+    var px = g.svgLeft + (focus.x / 520) * g.svgW;
+    var py = g.svgTop + (focus.y / 452) * g.svgH;
+    var scale = 1 + (window.innerWidth < 800 ? 0.42 : 0.55) * zoom;
+    var targetX = g.camW / 2;
+    var targetY = g.camH / 2;
+    if (clearSlot && slot) {
+      slot.style.transform = 'translate(-50%, calc(-50% + ' + (zoom * 54).toFixed(1) + 'px))';
+      var slotRect = slot.getBoundingClientRect();
+      var camRect = cam.getBoundingClientRect();
+      targetY = Math.max(36, slotRect.top - camRect.top - 36);
+    } else if (slot) {
+      slot.style.transform = 'translate(-50%, -50%)';
+    }
+    var tx = (targetX - px) * scale * zoom;
+    var ty = (targetY - py) * scale * zoom;
     cam.style.transform = 'translate(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
+    if (clearSlot) {
+      slotHitsLabels.index = index;
+      var guard = 0;
+      var lift = 0;
+      var maxLift = Math.min(72, g.frameH * 0.12);
+      while (guard < 8 && slotHitsLabels() && lift < maxLift) {
+        lift += 12;
+        cam.style.transform = 'translate(' + tx.toFixed(1) + 'px, ' + (ty - lift).toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
+        guard += 1;
+      }
+    }
   }
 
   function paintScene(index, sceneT, zoom) {
-    var cam = document.getElementById('orbit-camera');
     var scenes = document.querySelectorAll('.orbit-scene');
     scenes.forEach(function (scene) {
-      var on = Number(scene.getAttribute('data-scene')) === index && sceneT > 0.02;
-      scene.classList.toggle('is-on', on);
-      scene.style.opacity = on ? String(Math.min(1, sceneT * 1.4)) : '0';
-      if (!on) return;
+      var mine = Number(scene.getAttribute('data-scene')) === index;
+      var shown = mine ? sceneT : 0;
+      scene.style.opacity = String(shown > 0.92 ? 1 : shown);
+      scene.style.transform = scene.classList.contains('id-scene')
+        ? 'translateY(calc(-50% + ' + ((1 - shown) * 12).toFixed(1) + 'px))'
+        : 'translateY(' + ((1 - shown) * 12).toFixed(1) + 'px)';
+      scene.style.pointerEvents = shown > 0.6 ? 'auto' : 'none';
+      if (!mine) return;
       scene.querySelectorAll('[data-beat]').forEach(function (el) {
         var beat = Number(el.getAttribute('data-beat'));
-        el.classList.toggle('is-on', sceneT > beat * 0.22);
+        var t = paperClamp((sceneT - (beat - 1) * 0.18) / 0.22);
+        el.style.opacity = String(t);
+        el.style.transform = 'translateY(' + ((1 - t) * 8).toFixed(1) + 'px)';
+        if (el.classList.contains('pov-stroke')) el.style.setProperty('--draw', String(t));
+        if (el.matches('li')) el.classList.toggle('is-on', t > 0.85);
       });
     });
+    var core = document.querySelector('.did-core');
+    if (core) {
+      core.style.opacity = String(1 - sceneT);
+      core.style.transform = 'scale(' + (1 - 0.28 * sceneT).toFixed(3) + ')';
+    }
     var stage = document.querySelector('.orbit-stage');
-    if (stage) stage.classList.toggle('is-scene', sceneT > 0.08 && (reduced || zoom > 0.55));
+    if (stage) stage.classList.toggle('is-scene', sceneT > 0.08 && (reduced || zoom > 0.2));
   }
 
-  function driveOrbit(phaseAttr, travel) {
+  function driveOrbit(phaseAttr, travel, local) {
+    setOrbit.local = local;
     if (phaseAttr === 'grant') setOrbit('grant', travel);
     else if (phaseAttr === 'next') setOrbit('next', travel);
     else setOrbit(parseInt(phaseAttr, 10) || 0, travel);
@@ -744,18 +930,27 @@
       zoom = 1 - ease((local - 0.78) / 0.22);
       sceneT = 1 - ease((local - 0.78) / 0.16);
     }
-    if (current === stages.length - 1 && local > 0.78) {
-      zoom = 1;
-      sceneT = 1;
+    if (current === stages.length - 1 && local > 0.72) {
+      var leave = ease((local - 0.72) / 0.26);
+      zoom = 1 - leave;
+      sceneT = 1 - leave;
     }
     var active = stages[current];
     showStage(active, current);
-    driveOrbit(active.getAttribute('data-phase'), travel);
-    applyCamera(current, reduced ? 0 : zoom);
+    driveOrbit(active.getAttribute('data-phase'), travel, local);
+    applyCamera(current, reduced ? 0 : zoom, sceneT > 0.15);
     paintScene(current, sceneT, reduced ? 1 : zoom);
-    if (reduced) applyCamera(current, 0);
+    if (reduced) applyCamera(current, 0, false);
+    var pinEl = document.getElementById('orbit-pin');
+    if (pinEl && track) {
+      var rect2 = track.getBoundingClientRect();
+      var scrollable2 = Math.max(1, track.offsetHeight - hold.offsetHeight);
+      var progress2 = Math.max(0, Math.min(1, -rect2.top / scrollable2));
+      pinEl.style.opacity = progress2 > 0.985 ? String(1 - (progress2 - 0.985) / 0.015 * 0.35) : '1';
+    }
   }
+  measureOrbit();
   update();
   window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update);
+  window.addEventListener('resize', function () { measureOrbit(); update(); });
 })();

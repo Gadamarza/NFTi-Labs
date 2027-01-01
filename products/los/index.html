@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701010800" />
+  <link rel="stylesheet" href="/css/added.css?v=202701011040" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body class="los-page">
@@ -115,7 +115,7 @@
           <span>SEALED RECORD</span>
           <i class="paper-rule"></i>
           <em id="los-arrive-note">Arrives from LAS</em>
-          <em>Borrower DID</em>
+          <em>Web3 ID bound</em>
           <i class="paper-rule paper-rule-short"></i>
         </article>
         <article class="paper-card" id="los-file">
@@ -137,8 +137,21 @@
         <article class="paper-card" data-paper="processor"><span>PROCESSOR</span><i class="paper-rule"></i><em>Same loan file</em><i class="paper-rule paper-rule-short"></i></article>
         <article class="paper-card" data-paper="closing"><span>CLOSING</span><i class="paper-rule"></i><em>e-sign / RON</em><em>Document control</em></article>
         <article class="paper-card" id="los-audit"><span>AUDIT LOG</span><i class="paper-rule"></i><em data-log="arrive">Sealed record received</em><em data-log="decision">Decision recorded</em><em data-log="close">Close recorded</em><em data-log="hash">Hash anchored</em></article>
-        <article class="paper-card" id="los-ledger"><span>PUBLIC LEDGER</span><i class="paper-rule"></i><em>hash only</em><b>7c2a…e91b</b><em>PII stays off-chain</em></article>
-        <article class="paper-card" id="los-next"><span>BORROWER DID</span><i class="paper-rule"></i><em>Refinance</em><em>Next lender</em><i class="paper-rule paper-rule-short"></i></article>
+        <div class="ledger-strip" id="los-ledger"><span>PUBLIC LEDGER</span><b>hash only · 7c2a…e91b</b><i class="ledger-tick" id="los-ledger-tick"></i></div>
+        <article class="id-card" id="los-next">
+          <div class="id-card-body">
+            <div class="id-card-top"><span>WEB3 ID</span><b>Borrower</b></div>
+            <p class="id-did"><em>DID</em><b>did:nfti:7c2a…e91b</b></p>
+            <ul class="id-attest">
+              <li class="is-on"><i></i><span>Identity</span><em>Issuer · 2027</em></li>
+              <li class="is-on"><i></i><span>Income</span><em>Issuer · 2027</em></li>
+              <li class="is-on"><i></i><span>Employment</span><em>Issuer · 2027</em></li>
+              <li class="is-on"><i></i><span>Assets</span><em>Issuer · 2027</em></li>
+            </ul>
+            <p class="id-grant"><em>Access</em><b>What, how long, revocable</b></p>
+            <p class="id-hash"><em>Record hash</em><b>7c2a…e91b</b></p>
+          </div>
+        </article>
         <b class="paper-hash" id="los-hash">7c2a…e91b</b>
       </div>
       <ol class="las-static-steps" id="los-static-steps" hidden>
@@ -242,7 +255,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701010800"></script>
+<script src="/js/added.js?v=202701011040"></script>
 <script src="/js/nav.js"></script>
 
 

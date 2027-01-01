@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701010800" />
+  <link rel="stylesheet" href="/css/added.css?v=202701011040" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body class="how-page">
@@ -108,6 +108,7 @@
           <em class="story-actor" id="flow-actor">Borrower DID · Institution</em>
           <div class="flow-bar" id="flow-pin"><i id="flow-bar"></i></div>
         </header>
+        <div class="orbit-frame" id="orbit-frame">
         <div class="orbit-camera" id="orbit-camera">
         <svg id="did-orbit" viewBox="0 0 520 452" role="img" aria-label="Borrower DID granting access to an institution, then reuse across refinance, a new purchase, and another lender in the network">
           <circle class="orbit-ring" cx="260" cy="196" r="112" fill="none" stroke="rgba(126,144,140,.4)"/>
@@ -135,73 +136,111 @@
           </g>
         </svg>
         </div>
+        <div class="orbit-slot" id="orbit-slot">
         <div class="orbit-scenes" id="orbit-scenes" aria-hidden="true">
           <article class="orbit-scene" data-scene="0">
-            <div class="pov-you"><i></i><b>You</b></div>
-            <div class="pov-folder"><span>Your data</span><em class="pov-lock"></em></div>
-            <div class="pov-key" data-beat="1">Access</div>
-            <div class="pov-lender" data-beat="2">Lender</div>
+            <span>Access grant</span>
+            <div class="pov-stack">
+              <div class="pov-you"><i></i><b>You</b></div>
+              <div class="pov-folder" data-beat="1"><em>Your data</em><i class="pov-lock"></i></div>
+              <div class="pov-row" data-beat="2">Access granted</div>
+              <div class="pov-row" data-beat="3">Lender can view</div>
+            </div>
           </article>
-          <article class="orbit-scene" data-scene="1">
-            <div class="pov-you"><i></i><b>You</b></div>
-            <div class="pov-papers">
-              <span data-beat="1">ID</span>
-              <span data-beat="2">Income</span>
-              <span data-beat="3">Home</span>
+          <article class="orbit-scene id-scene" data-scene="1">
+            <div class="id-card">
+              <div class="id-card-body">
+                <div class="id-card-top"><span>WEB3 ID</span><b>Borrower</b></div>
+                <p class="id-did"><em>DID</em><b>did:nfti:7c2a…e91b</b></p>
+                <ul class="id-attest">
+                  <li data-beat="1"><i></i><span>Identity</span><em>Issuer · 2027</em></li>
+                  <li data-beat="2"><i></i><span>Income</span><em>Issuer · 2027</em></li>
+                  <li data-beat="3"><i></i><span>Employment</span><em>Issuer · 2027</em></li>
+                  <li data-beat="3"><i></i><span>Assets</span><em>Issuer · 2027</em></li>
+                </ul>
+                <p class="id-grant"><em>Access</em><b>Revocable</b></p>
+                <p class="id-hash"><em>Hash</em><b>7c2a…e91b</b></p>
+              </div>
             </div>
             <a class="pov-link" href="/products/las/">LAS sequence</a>
           </article>
           <article class="orbit-scene" data-scene="2">
-            <div class="pov-you"><i></i><b>You</b></div>
-            <div class="pov-receipt" data-beat="1"><span>Received</span><b>Your file</b></div>
+            <span>Origination</span>
+            <div class="pov-stack">
+              <div class="pov-you"><i></i><b>You</b></div>
+              <div class="pov-folder" data-beat="1"><em>Received</em><b>Your file</b></div>
+            </div>
             <a class="pov-link" href="/products/los/">LOS sequence</a>
           </article>
           <article class="orbit-scene" data-scene="3">
-            <div class="pov-you"><i></i><b>You</b></div>
-            <div class="pov-docs">
-              <span data-beat="1">ID checked</span>
-              <span data-beat="2">Income checked</span>
-              <span data-beat="3">Home checked</span>
+            <span>Processing</span>
+            <div class="pov-stack">
+              <div class="pov-row" data-beat="1">ID checked</div>
+              <div class="pov-row" data-beat="2">Income checked</div>
+              <div class="pov-row" data-beat="3">Home checked</div>
             </div>
             <a class="pov-link" href="/products/las/">LAS sequence</a>
           </article>
           <article class="orbit-scene" data-scene="4">
-            <div class="pov-you"><i></i><b>You</b></div>
-            <div class="pov-decision"><span>Your file</span><b data-beat="1">In review</b><b data-beat="2">Decision</b></div>
+            <span>Underwriting</span>
+            <div class="pov-stack">
+              <div class="pov-folder"><em>Your file</em></div>
+              <div class="pov-row" data-beat="1">In review</div>
+              <div class="pov-row pov-done" data-beat="2">Decision</div>
+            </div>
             <a class="pov-link" href="/products/los/">LOS sequence</a>
           </article>
           <article class="orbit-scene" data-scene="5">
-            <div class="pov-you"><i></i><b>You</b></div>
-            <div class="pov-letter" data-beat="1"><span>Approval</span><b>Your loan</b></div>
+            <span>Approval</span>
+            <div class="pov-stack">
+              <div class="pov-you"><i></i><b>You</b></div>
+              <div class="pov-folder" data-beat="1"><em>Approval</em><b>Your loan</b></div>
+            </div>
             <a class="pov-link" href="/products/los/">LOS sequence</a>
           </article>
           <article class="orbit-scene" data-scene="6">
-            <div class="pov-you"><i></i><b>You</b></div>
-            <div class="pov-sign">
-              <span>Closing papers</span>
-              <i class="pov-stroke" data-beat="1"></i>
-              <b data-beat="2">Signed</b>
+            <span>Closing</span>
+            <div class="pov-stack">
+              <div class="pov-folder"><em>Closing papers</em><i class="pov-stroke" data-beat="1"></i></div>
+              <div class="pov-row pov-done" data-beat="2">Signed</div>
             </div>
             <a class="pov-link" href="/products/los/">LOS sequence</a>
           </article>
           <article class="orbit-scene" data-scene="7">
-            <div class="pov-you"><i></i><b>You</b></div>
-            <div class="pov-funds" data-beat="1"><span>Funds</span><b>$•••</b></div>
-            <div class="pov-home" data-beat="2"></div>
+            <span>Funding</span>
+            <div class="pov-stack">
+              <div class="pov-folder" data-beat="1"><em>Funds</em><b>$•••</b></div>
+              <i class="pov-arrow" data-beat="2" aria-hidden="true"></i>
+              <div class="pov-row" data-beat="3">Home</div>
+            </div>
             <a class="pov-link" href="/products/los/">LOS sequence</a>
           </article>
           <article class="orbit-scene" data-scene="8">
-            <div class="pov-you"><i></i><b>You</b></div>
-            <div class="pov-statement" data-beat="1"><span>Servicing</span><b>Your loan</b></div>
-            <div class="pov-folder" data-beat="2"><span>Your data</span><em class="pov-lock"></em></div>
-          </article>
-          <article class="orbit-scene" data-scene="9">
-            <div class="pov-did" data-beat="1">Your DID</div>
-            <div class="pov-carry">
-              <span data-beat="2">Refinance</span>
-              <span data-beat="3">New lender</span>
+            <span>Post-close</span>
+            <div class="pov-stack">
+              <div class="pov-you"><i></i><b>You</b></div>
+              <div class="pov-folder" data-beat="1"><em>Your data</em><i class="pov-lock"></i></div>
+              <div class="pov-row" data-beat="2">Servicing</div>
             </div>
           </article>
+          <article class="orbit-scene id-scene" data-scene="9">
+            <div class="id-card">
+              <div class="id-card-body">
+                <div class="id-card-top"><span>WEB3 ID</span><b>Borrower</b></div>
+                <p class="id-did"><em>DID</em><b>did:nfti:7c2a…e91b</b></p>
+                <ul class="id-attest">
+                  <li class="is-on"><i></i><span>Identity</span><em>Issuer · 2027</em></li>
+                  <li class="is-on"><i></i><span>Income</span><em>Issuer · 2027</em></li>
+                  <li class="is-on"><i></i><span>Employment</span><em>Issuer · 2027</em></li>
+                  <li class="is-on"><i></i><span>Assets</span><em>Issuer · 2027</em></li>
+                </ul>
+                <p class="id-grant" data-beat="1"><em>Access</em><b>Re-granted</b></p>
+                <p class="id-hash" data-beat="2"><em>Next</em><b>Refinance · new lender</b></p>
+              </div>
+            </div>
+          </article>
+        </div>
+        </div>
         </div>
       </div>
     </div>
@@ -384,7 +423,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701010800"></script>
+<script src="/js/added.js?v=202701011040"></script>
 <script src="/js/nav.js"></script>
 
 

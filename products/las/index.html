@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701010800" />
+  <link rel="stylesheet" href="/css/added.css?v=202701011040" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body class="las-page">
@@ -114,7 +114,7 @@
           <b class="paper-scan" id="las-scan"></b>
         </article>
         <article class="paper-card" id="las-record">
-          <div class="paper-top"><span id="las-title">RECORD</span><b class="paper-badge" id="las-badge">IN REVIEW</b></div>
+          <div class="paper-top"><span id="las-title">RECORD</span><b class="paper-badge" id="las-badge"><span class="badge-review">IN REVIEW</span><span class="badge-verified">VERIFIED</span></b></div>
           <em data-field="borrower">borrower: ••••</em>
           <em data-field="income">income: $•••</em>
           <em data-field="property">property: ••••</em>
@@ -128,19 +128,27 @@
         <article class="paper-card" data-paper="credit"><span>CREDIT REPORT</span><i class="paper-rule"></i><em>Score •••</em><em>Tradelines ••••</em><i class="paper-rule paper-rule-short"></i></article>
         <article class="paper-card" data-paper="employment"><span>EMPLOYMENT</span><i class="paper-rule"></i><em>Employer ••••</em><em>VOE ••••</em><i class="paper-rule paper-rule-short"></i></article>
         <article class="paper-card" data-paper="asset"><span>ASSET / APPRAISAL</span><i class="paper-rule"></i><em>Property ••••</em><em>Value $•••</em><i class="paper-rule paper-rule-short"></i></article>
-        <article class="paper-card" id="las-id">
-          <span>WEB3 ID</span>
-          <em class="id-on" data-id="0">Borrower DID · portable verification</em>
-          <em class="id-on" data-id="1">Identity verified · issuer · date</em>
-          <em class="id-on" data-id="2">Income, employment, assets verified</em>
-          <em class="id-on" data-id="3">Consent · what, how long, revocable</em>
-          <em class="id-on" data-id="4">Record hash · audit proof · reuse</em>
-          <em class="id-off"><b>SSN</b><i></i><span>Not on card</span></em>
-          <em class="id-off"><b>Raw income figures</b><i></i><span>Private record</span></em>
-          <em class="id-off"><b>Statements or documents</b><i></i><span>Private record</span></em>
-          <em class="id-off"><b>PII on-chain</b><i></i><span>Not on card</span></em>
+        <article class="id-card" id="las-id">
+          <div class="id-card-body">
+            <div class="id-card-top"><span>WEB3 ID</span><b>Borrower</b></div>
+            <p class="id-did"><em>DID</em><b>did:nfti:7c2a…e91b</b></p>
+            <ul class="id-attest">
+              <li data-id="0"><i></i><span>Identity</span><em>Issuer · 2027</em></li>
+              <li data-id="1"><i></i><span>Income</span><em>Issuer · 2027</em></li>
+              <li data-id="2"><i></i><span>Employment</span><em>Issuer · 2027</em></li>
+              <li data-id="3"><i></i><span>Assets</span><em>Issuer · 2027</em></li>
+            </ul>
+            <p class="id-grant"><em>Access</em><b>What, how long, revocable</b></p>
+            <p class="id-hash"><em>Record hash</em><b>7c2a…e91b</b></p>
+          </div>
         </article>
-        <article class="paper-card" id="las-ledger"><span>PUBLIC LEDGER</span><i class="paper-rule"></i><em>hash only</em><b id="las-ledger-hash">7c2a…e91b</b><em>PII stays off-chain</em></article>
+        <div class="id-offlist" id="las-id-off">
+          <em class="id-off"><b>SSN</b><i></i><span>Not on the Web3 ID</span></em>
+          <em class="id-off"><b>Raw income figures</b><i></i><span>Stays in the private record</span></em>
+          <em class="id-off"><b>Bank statements or documents</b><i></i><span>Stays in the private record</span></em>
+          <em class="id-off"><b>PII on-chain</b><i></i><span>Not on the Web3 ID</span></em>
+        </div>
+        <div class="ledger-strip" id="las-ledger"><span>PUBLIC LEDGER</span><b>hash only · 7c2a…e91b</b><i class="ledger-tick" id="las-ledger-tick"></i></div>
         <article class="paper-card" id="las-underwrite"><span>UNDERWRITING</span><i class="paper-rule"></i><em>LOS</em><em>Same loan file</em><i class="paper-rule paper-rule-short"></i></article>
         <b class="paper-chip" data-chip="borrower">Borrower ••••</b>
         <b class="paper-chip" data-chip="income">Income $•••</b>
@@ -246,7 +254,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701010800"></script>
+<script src="/js/added.js?v=202701011040"></script>
 <script src="/js/nav.js"></script>
 
 
