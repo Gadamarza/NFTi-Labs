@@ -164,7 +164,7 @@
     if (!now || !count) return;
     var startBlend = blendAt == null ? 0.68 : blendAt;
     var blend = 0;
-    if (!reduced && index < steps.length - 1 && local > startBlend) {
+    if (!reduced && !storyRest && index < steps.length - 1 && local > startBlend) {
       blend = Math.max(0, Math.min(1, (local - startBlend) / Math.max(0.08, 1 - startBlend)));
     }
     var fadeOut = blend < 0.5 ? blend * 2 : 1;
@@ -261,6 +261,20 @@
     el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
   }
   function paperSpan(p, a, b) { return paperEase(paperClamp((p - a) / Math.max(0.001, b - a))); }
+  var storyRest = false;
+  function storyPace(progress, count) {
+    if (progress >= 1) {
+      storyRest = false;
+      return { index: count - 1, local: 1 };
+    }
+    var scaled = Math.max(0, Math.min(1, progress)) * count;
+    var index = Math.min(count - 1, Math.floor(scaled));
+    var raw = scaled - index;
+    var play = 0.64;
+    storyRest = raw >= play;
+    var local = storyRest ? 1 : raw / play;
+    return { index: index, local: local };
+  }
 
   var lasStory = document.getElementById('las-story');
   if (lasStory) {
@@ -297,6 +311,7 @@
       }
       lasLayout = { w: w, h: h, cardW: cardW, cardH: cardH, idW: idW, idH: idH };
       lasBoard.querySelectorAll('.paper-card').forEach(function (card) {
+        if (card.classList.contains('las-type-card')) return;
         card.style.width = cardW + 'px';
         card.style.height = cardH + 'px';
       });
@@ -331,16 +346,63 @@
       var branch = document.getElementById('las-branch');
       var accountOn = p < 1.08 ? 1 : 1 - paperSpan(p, 1.02, 1.16);
       var docsOn = paperSpan(p, 1.18, 1.36) * (1 - paperSpan(p, 1.85, 2.1));
-      paperPlace(account, centerX, centerY, 1, p < 0.02 ? 1 : accountOn);
-      if (account) account.style.zIndex = '4';
-      if (types) {
-        types.style.width = Math.min(L.w - 8, 320) + 'px';
-        paperPlace(types, (L.w - Math.min(L.w - 8, 320)) / 2, Math.min(L.h - 54, centerY + L.cardH + 10), 1, accountOn);
-        types.querySelectorAll('span').forEach(function (item, i) {
-          item.classList.toggle('is-on', p > 0.18 + i * 0.12);
+      var desktopTypes = L.w > 800;
+      var typeCards = Array.prototype.slice.call(lasBoard.querySelectorAll('.las-type-card'));
+      var chosenLoan = 0;
+      var typeCarry = paperSpan(p, 1.02, 1.28) * (1 - paperSpan(p, 1.55, 1.78));
+      if (desktopTypes) {
+        paperPlace(account, centerX, centerY, 1, 0);
+        if (types) paperPlace(types, 0, 0, 1, 0);
+        var typeW = Math.min(128, (L.w - 36) / 4.35);
+        var typeH = typeW / 0.77;
+        if (typeH > L.h * 0.62) {
+          typeH = L.h * 0.62;
+          typeW = typeH * 0.77;
+        }
+        var fan = Math.min(L.w - typeW - 10, typeW * 3.2);
+        var fanX = (L.w - fan - typeW) / 2;
+        var fanY = Math.max(10, (L.h - typeH) / 2);
+        typeCards.forEach(function (card, i) {
+          card.style.width = typeW + 'px';
+          card.style.height = typeH + 'px';
+          var lit = p > 0.16 + i * 0.1;
+          var chosen = i === chosenLoan && p > 0.62;
+          card.classList.toggle('is-on', lit);
+          card.classList.toggle('is-chosen', chosen);
+          var x = fanX + (fan / 3) * i;
+          var y = fanY + Math.abs(i - 1.5) * 8;
+          var rot = (i - 1.5) * 5;
+          var op = accountOn;
+          if (p >= 1) {
+            op = i === chosenLoan ? Math.max(typeCarry, 0) : 0;
+            x = paperLerp(x, Math.max(8, leftX), paperSpan(p, 1.02, 1.28));
+            y = paperLerp(y, centerY, paperSpan(p, 1.02, 1.28));
+            rot = paperLerp(rot, 0, paperSpan(p, 1.02, 1.28));
+          }
+          card.style.opacity = String(paperClamp(op));
+          card.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + (chosen ? 1.04 : 1) + ')';
+          card.style.zIndex = chosen ? '6' : String(3 + i);
         });
+      } else {
+        typeCards.forEach(function (card) {
+          card.style.opacity = '0';
+          card.classList.remove('is-chosen', 'is-on');
+        });
+        var typesW = Math.min(L.w - 8, 320);
+        var typesY = Math.max(4, centerY - 56);
+        var mobileCardY = Math.min(L.h - L.cardH - 4, typesY + 50);
+        paperPlace(account, centerX, mobileCardY, 1, p < 0.02 ? 1 : accountOn);
+        if (account) account.style.zIndex = '4';
+        if (types) {
+          types.style.width = typesW + 'px';
+          paperPlace(types, (L.w - typesW) / 2, typesY, 1, accountOn);
+          types.querySelectorAll('span').forEach(function (item, i) {
+            item.classList.toggle('is-on', p > 0.18 + i * 0.12);
+          });
+        }
       }
-      paperPlace(docsCard, centerX, centerY, 1, docsOn);
+      if (account && desktopTypes) account.style.zIndex = '4';
+      paperPlace(docsCard, desktopTypes && p < 1.7 ? rightX : centerX, centerY, 1, docsOn);
       if (docsCard) {
         docsCard.style.zIndex = '4';
         docsCard.querySelectorAll('[data-doc]').forEach(function (item, i) {
@@ -602,14 +664,8 @@
       var rect = lasStory.getBoundingClientRect();
       var scrollable = Math.max(1, lasStory.offsetHeight - lasPin.offsetHeight);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var scaled = progress * lasSteps.length;
-      var index = Math.min(lasSteps.length - 1, Math.floor(scaled));
-      var local = scaled - index;
-      if (progress >= 1) {
-        index = lasSteps.length - 1;
-        local = 1;
-      }
-      renderLas(index, local);
+      var paced = storyPace(progress, lasSteps.length);
+      renderLas(paced.index, paced.local);
     }
     measureLas();
     updateLas();
@@ -817,14 +873,8 @@
       var rect = losStory.getBoundingClientRect();
       var scrollable = Math.max(1, losStory.offsetHeight - losPin.offsetHeight);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var scaled = progress * losSteps.length;
-      var index = Math.min(losSteps.length - 1, Math.floor(scaled));
-      var local = scaled - index;
-      if (progress >= 1) {
-        index = losSteps.length - 1;
-        local = 1;
-      }
-      renderLos(index, local);
+      var paced = storyPace(progress, losSteps.length);
+      renderLos(paced.index, paced.local);
     }
     measureLos();
     updateLos();
@@ -983,13 +1033,9 @@
       var rect = track.getBoundingClientRect();
       var scrollable = Math.max(1, track.offsetHeight - hold.offsetHeight);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var scaled = progress * stages.length;
-      current = Math.min(stages.length - 1, Math.floor(scaled));
-      local = scaled - current;
-      if (progress >= 1) {
-        current = stages.length - 1;
-        local = 1;
-      }
+      var paced = storyPace(progress, stages.length);
+      current = paced.index;
+      local = paced.local;
     }
     var travel = 0;
     var zoom = 0;
@@ -1254,14 +1300,8 @@
       var rect = tokStory.getBoundingClientRect();
       var scrollable = Math.max(1, tokStory.offsetHeight - tokPin.offsetHeight);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var scaled = progress * tokSteps.length;
-      var index = Math.min(tokSteps.length - 1, Math.floor(scaled));
-      var local = scaled - index;
-      if (progress >= 1) {
-        index = tokSteps.length - 1;
-        local = 1;
-      }
-      renderTok(index, local);
+      var paced = storyPace(progress, tokSteps.length);
+      renderTok(paced.index, paced.local);
     }
     measureTok();
     updateTok();
@@ -1344,14 +1384,8 @@
       var rect = rockyStory.getBoundingClientRect();
       var scrollable = Math.max(1, rockyStory.offsetHeight - rockyPin.offsetHeight);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var scaled = progress * rockySteps.length;
-      var index = Math.min(rockySteps.length - 1, Math.floor(scaled));
-      var local = scaled - index;
-      if (progress >= 1) {
-        index = rockySteps.length - 1;
-        local = 1;
-      }
-      renderRocky(index, local);
+      var paced = storyPace(progress, rockySteps.length);
+      renderRocky(paced.index, paced.local);
     }
     measureRocky();
     updateRocky();
@@ -1629,19 +1663,50 @@
       var rect = docsStory.getBoundingClientRect();
       var scrollable = Math.max(1, docsStory.offsetHeight - docsPin.offsetHeight);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var scaled = progress * docsSteps.length;
-      var index = Math.min(docsSteps.length - 1, Math.floor(scaled));
-      var local = scaled - index;
-      if (progress >= 1) {
-        index = docsSteps.length - 1;
-        local = 1;
-      }
-      renderDocs(index, local);
+      var paced = storyPace(progress, docsSteps.length);
+      renderDocs(paced.index, paced.local);
     }
     measureDocs();
     updateDocs();
     window.addEventListener('scroll', updateDocs, { passive: true });
     window.addEventListener('resize', function () { measureDocs(); updateDocs(); });
     window.addEventListener('orientationchange', function () { measureDocs(); updateDocs(); });
+  }
+
+  var storySkip = document.getElementById('story-skip');
+  var storySections = Array.prototype.slice.call(document.querySelectorAll('#las-story, #los-story, #orbit-story, #tok-story, #docs-story, #rocky-story'));
+  if (storySkip && storySections.length) {
+    var activeStory = null;
+    function storyInView(story) {
+      var rect = story.getBoundingClientRect();
+      var next = story.nextElementSibling;
+      var nextTop = next ? next.getBoundingClientRect().top : rect.bottom;
+      var pin = story.querySelector('[id$="-pin"]');
+      var pinned = pin && getComputedStyle(pin).position !== 'static';
+      if (pinned) return rect.top <= 96 && nextTop > window.innerHeight * 0.42 && rect.bottom > 80;
+      return rect.top < window.innerHeight * 0.78 && rect.bottom > 96 && nextTop > 88;
+    }
+    function updateStorySkip() {
+      activeStory = null;
+      for (var i = 0; i < storySections.length; i++) {
+        if (storyInView(storySections[i])) {
+          activeStory = storySections[i];
+          break;
+        }
+      }
+      var menuOpen = document.getElementById('nav-sheet') && document.getElementById('nav-sheet').classList.contains('open');
+      storySkip.hidden = !activeStory || menuOpen;
+    }
+    storySkip.addEventListener('click', function () {
+      if (!activeStory) return;
+      var next = activeStory.nextElementSibling;
+      if (!next) return;
+      var top = next.getBoundingClientRect().top + window.scrollY - 56;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
+    });
+    updateStorySkip();
+    window.addEventListener('scroll', updateStorySkip, { passive: true });
+    window.addEventListener('resize', updateStorySkip);
+    document.addEventListener('click', function () { setTimeout(updateStorySkip, 0); });
   }
 })();
