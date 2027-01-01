@@ -100,7 +100,15 @@
   0%, 12% { opacity: 1; }
   20%, 100% { opacity: .4; }
 }
-.orbit-pulse { filter: drop-shadow(0 0 6px rgba(45,168,255,.8)); }
+.orbit-pulse { filter: drop-shadow(0 0 6px rgba(57,255,122,.85)); }
+.orbit-node { fill: #1C2120; stroke: #2DA8FF; }
+.orbit-node.is-lit { stroke: #39FF7A; fill: #163024; }
+.orbit-node-label { fill: #C9D3D0; font-size: 11px; font-family: 'Space Grotesk', sans-serif; }
+.orbit-node-label.is-lit { fill: #fff; }
+.next-ring.is-on { stroke: #39FF7A; }
+#orbit-next.is-on { opacity: 1; }
+.how-page .hero-how { min-height: 0; }
+.how-page .hero-visual { min-height: 0; }
 .sec-hash { animation: sec-hash 7s ease-in-out infinite; }
 @keyframes sec-hash {
   0% { transform: translateX(0); opacity: 0; }
@@ -142,10 +150,43 @@
 .diagram { width: 100%; height: auto; display: block; }
 .pulse { animation: added-pulse 1.8s ease-in-out infinite; }
 @keyframes added-pulse { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
-.flow-shell { display: grid; grid-template-columns: 180px minmax(0,1fr); gap: 1.5rem; margin-top: 2rem; }
-.flow-progress { position: sticky; top: 5.5rem; align-self: start; border: 1px solid rgba(126,144,140,.28); padding: 1rem; background: rgba(12,15,14,.8); }
-.flow-progress b { display: block; color: #fff; font-size: 1.4rem; }
+.flow-shell { display: grid; grid-template-columns: 210px minmax(0,1fr); gap: 1.5rem; margin-top: 2rem; }
+.flow-progress {
+  position: -webkit-sticky;
+  position: sticky;
+  top: calc(3.5rem + 0.65rem);
+  align-self: start;
+  z-index: 20;
+  border: 1px solid rgba(126,144,140,.28);
+  padding: 1rem;
+  background: #101413;
+}
+.flow-progress::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 100vw;
+  height: 1.15rem;
+  bottom: 100%;
+  transform: translateX(-50%);
+  background: #1C2120;
+  pointer-events: none;
+}
+.flow-progress b { display: block; color: #fff; font-size: 1.15rem; line-height: 1.2; }
 .flow-progress span { color: #7E908C; font-family: 'JetBrains Mono', monospace; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; }
+.flow-progress em { display: block; margin-top: .3rem; color: #A8B8B4; font-style: normal; font-size: .82rem; line-height: 1.35; }
+.how-page,
+.how-page #site,
+.how-page .page-body,
+.how-page .page-body > div,
+.how-page .flow-shell,
+.how-page .flow-steps {
+  overflow: visible;
+}
+html:has(body.how-page),
+body.how-page {
+  overflow: visible;
+}
 .flow-bar { height: 4px; background: rgba(126,144,140,.25); margin-top: .8rem; }
 .flow-bar i { display: block; height: 100%; width: 0; background: #2DA8FF; box-shadow: 0 0 12px rgba(45,168,255,.7); transition: width .3s ease; }
 .stage { position: relative; display: grid; grid-template-columns: 56px minmax(0,1fr); gap: 1rem; padding: 0 0 1.6rem; }
@@ -170,7 +211,15 @@
 .metric span { display: block; color: #7E908C; font-size: .82rem; margin-top: .3rem; }
 @media (max-width: 800px) {
   .flow-shell, .split-visual { grid-template-columns: 1fr; }
-  .flow-progress { position: sticky; top: 7.2rem; z-index: 5; }
+  .how-page .flow-shell { display: block; }
+  .flow-progress {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 4.65rem;
+    z-index: 20;
+    margin-bottom: 1rem;
+  }
+  .orbit-node-label { font-size: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal-step { opacity: 1; transform: none; transition: none; }
@@ -181,4 +230,5 @@
   .las-line, .las-stamp { opacity: 1; transform: none; }
   .los-stage { opacity: 1; }
   .orbit-motion { display: none; }
+  #orbit-pulse { display: none; }
 }
