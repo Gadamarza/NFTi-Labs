@@ -258,7 +258,17 @@ html.story-cursor-hidden:not(:has(#cursor-block)) label {
     overflow: hidden;
     border-bottom-color: rgba(126, 144, 140, .1);
     pointer-events: auto;
-    transition: max-height .32s ease, padding .32s ease, border-color .28s ease;
+    transition: max-height .32s ease, padding .32s ease, border-color .28s ease, opacity .2s ease, filter .2s ease;
+  }
+  .nav-sheet:has(.nav-item:hover) .nav-item:not(:hover),
+  .nav-sheet:has(.nav-item:focus) .nav-item:not(:focus) {
+    opacity: .38;
+    filter: saturate(.35);
+  }
+  .nav-sheet:has(.nav-item:hover) .nav-item:hover,
+  .nav-sheet:has(.nav-item:focus) .nav-item:focus {
+    opacity: 1;
+    filter: none;
   }
   .nav-group .nav-item strong {
     font-size: .72rem;
@@ -309,7 +319,8 @@ html.story-cursor-hidden:not(:has(#cursor-block)) label {
   .nav-group h2,
   .nav-group .nav-item,
   .nav-group .nav-item strong,
-  .nav-group .nav-desc-desktop { transition: none; }
+  .nav-group .nav-desc-desktop,
+  .nav-item { transition: none; }
   html.story-cursor-hidden:not(:has(#cursor-block)),
   html.story-cursor-hidden:not(:has(#cursor-block)) body,
   html.story-cursor-hidden:not(:has(#cursor-block)) a,
