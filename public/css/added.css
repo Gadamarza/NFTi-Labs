@@ -1355,13 +1355,14 @@ body.los-page {
   overflow: hidden;
   opacity: 0;
   transform-origin: center center;
+  will-change: transform, opacity;
 }
 .los-doc-card.is-top { border-color: #39FF7A; color: #fff; }
 .los-doc-card.is-requested { border-color: #2DA8FF; color: #2DA8FF; }
 .los-doc-complete {
   position: absolute;
   left: 50%;
-  top: 1.35rem;
+  top: 48%;
   z-index: 7;
   padding: 0.45rem 0.7rem;
   border: 1px solid #39FF7A;
@@ -1371,15 +1372,18 @@ body.los-page {
   font-size: 0.92rem;
   opacity: 0;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 .los-doc-tile header em {
-  display: none;
+  display: inline-block;
+  margin-left: 0.2rem;
   color: #39FF7A;
   font-style: normal;
   font-size: 0.62rem;
+  opacity: 0;
 }
 .los-doc-tile.is-done { box-shadow: 0 0 0 1px rgba(57,255,122,.55), 0 0 18px rgba(57,255,122,.22); }
-.los-doc-tile.is-done header em { display: inline-block; margin-left: 0.2rem; }
+.los-doc-tile.is-done header em { opacity: 1; }
 .los-doc-chips i { opacity: 0; }
 .los-doc-tile {
   position: absolute;
@@ -1419,11 +1423,20 @@ body.los-page {
   line-height: 1.2;
   padding: 0.08rem 0.2rem;
 }
+.los-doc-chips i { position: relative; will-change: transform, opacity; }
 .los-doc-chips i.is-current { border-color: #2DA8FF; color: #fff; }
 .los-doc-chips i.is-requested { border-color: #2DA8FF; color: #2DA8FF; }
-.los-doc-chips i.is-requested::after { content: ' · Requested'; }
 .los-doc-chips i.is-received { border-color: #39FF7A; color: #E4EEEA; }
-.los-doc-chips i.is-received::after { content: ' ✓'; color: #39FF7A; }
+.los-doc-flag {
+  margin-left: 0.18rem;
+  color: #2DA8FF;
+  font-style: normal;
+  white-space: nowrap;
+  opacity: 0;
+}
+.los-doc-chips i.is-requested .los-doc-flag,
+.los-doc-chips i.is-received .los-doc-flag { opacity: 1; }
+.los-doc-chips i.is-received .los-doc-flag { color: #39FF7A; }
 .los-doc-rocky {
   position: absolute;
   left: 0;
@@ -2763,8 +2776,9 @@ html.story-stacked .rocky-pin {
 @media (max-width: 720px) {
   .los-doc-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 0.08rem 0.12rem; margin-top: 0.12rem; }
   .los-doc-chips i { font-size: 0.36rem; padding: 0.02rem 0; border: 0; line-height: 1.2; }
+  .los-doc-flag { margin-left: 0.12rem; }
   .los-doc-card { font-size: 0.42rem; }
-  .los-doc-complete { font-size: 0.78rem; }
+  .los-doc-complete { top: 11%; font-size: 0.78rem; }
   .story-play-orb { width: 6.4rem; height: 6.4rem; }
   .los-doc-rocky { padding: 0.04rem 0.16rem 0.04rem 0.06rem; }
   .los-doc-rocky img { width: 1.05rem; }

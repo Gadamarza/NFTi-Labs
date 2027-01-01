@@ -346,16 +346,16 @@
     var local = storyRest ? 1 : raw / play;
     return { index: index, local: local };
   }
+  var stageAnimTable = {
+    'las-story': { 1: 1900, 2: 1700, 3: 1600, 5: 1800 },
+    'los-story': { 1: 9800, 2: 2400 },
+    'orbit-story': { 3: 1800, 4: 1800 },
+    'tok-story': { 4: 1700 },
+    'docs-story': { 0: 2800, 1: 2000 },
+    'rocky-story': { 2: 1900, 4: 1600 }
+  };
   function stageAnimMs(storyId, index) {
-    var table = {
-      'las-story': { 1: 1900, 2: 1700, 3: 1600, 5: 1800 },
-      'los-story': { 1: 9800, 2: 2400 },
-      'orbit-story': { 3: 1800, 4: 1800 },
-      'tok-story': { 4: 1700 },
-      'docs-story': { 0: 2800, 1: 2000 },
-      'rocky-story': { 2: 1900, 4: 1600 }
-    };
-    return (table[storyId] && table[storyId][index]) || 1300;
+    return (stageAnimTable[storyId] && stageAnimTable[storyId][index]) || 1300;
   }
   function renderStoryProgress(p, count, render) {
     if (p <= 0) {
@@ -411,7 +411,8 @@
       anim = { toP: toP };
       function frame(now) {
         var t = Math.min(1, (now - start) / duration);
-        var eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        var linear = story.id === 'los-story' && duration >= 8000;
+        var eased = linear ? t : (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
         p = from + (toP - from) * eased;
         renderStoryProgress(p, count, render);
         if (t < 1) raf = requestAnimationFrame(frame);
@@ -478,7 +479,14 @@
     function release() {
       held = false;
       stopAnim();
-      syncFromScroll();
+      started = true;
+      var rect = story.getBoundingClientRect();
+      var scrollable = lockedScrollable(story, pin);
+      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      var next = Math.max(0, Math.min(count - 1, Math.floor(progress * count)));
+      target = next;
+      p = next;
+      goTo(next);
     }
     function jumpTo(value) {
       stopAnim();
@@ -1045,6 +1053,9 @@
         section[1].forEach(function (name, i) {
           var chip = document.createElement('i');
           chip.textContent = name;
+          var flag = document.createElement('em');
+          flag.className = 'los-doc-flag';
+          chip.appendChild(flag);
           chip.setAttribute('data-doc', section[0]);
           list.appendChild(chip);
           losDocChips.push({
@@ -1068,12 +1079,13 @@
         var dur = 600;
         if (order >= 6) {
           var t = (order - 6) / 74;
-          dur = 40 + (120 - 40) * Math.pow(1 - t, 1.3);
+          dur = 40 + (100 - 40) * Math.pow(1 - t, 1.25);
         }
         losPeelAt.push(losPeelTotal);
         losPeelDur.push(dur);
         losPeelTotal += dur;
       });
+      stageAnimTable['los-story'][1] = Math.round(losPeelTotal / 0.86);
       losDocGrid.appendChild(stack);
       var rockyMark = document.createElement('div');
       rockyMark.className = 'los-doc-rocky';
@@ -1194,7 +1206,7 @@
         var cols = mobileDocs ? 2 : 4;
         var rows = mobileDocs ? 4 : 2;
         var gap = 6;
-        var stackBand = mobileDocs ? Math.min(88, L.h * 0.2) : 0;
+        var stackBand = mobileDocs ? Math.min(108, L.h * 0.24) : 0;
         var gridTop = stackBand + 16;
         var gridH = Math.max(120, L.h - gridTop - 4);
         var tileW = (L.w - gap * (cols - 1)) / cols;
@@ -1228,12 +1240,19 @@
             order += i;
             var item = losDocChips[order];
             var landed = item.fly >= 1;
-            var requesting = item.chase && item.fly > 0.55 && item.fly < 1.18;
-            var received = landed && (!item.chase || item.fly >= 1.18 || peelT >= 1);
-            chip.style.opacity = landed ? '1' : '0';
-            chip.classList.toggle('is-requested', requesting && !received);
+            if (landed && !item.landedAt) item.landedAt = performance.now();
+            if (!landed) item.landedAt = 0;
+            var requesting = item.chase && landed && peelT < 1 && item.landedAt && (performance.now() - item.landedAt < 780);
+            var received = landed && (!item.chase || !requesting);
+            var pulsing = requesting && !received;
+            var pulse = 0.62 + 0.38 * (0.5 + 0.5 * Math.sin(performance.now() / 130));
+            chip.style.opacity = landed ? String(pulsing ? pulse : 1) : '0';
+            chip.style.transform = pulsing ? 'scale(' + (1.04 + 0.04 * Math.sin(performance.now() / 130)).toFixed(3) + ')' : 'none';
+            chip.classList.toggle('is-requested', pulsing);
             chip.classList.toggle('is-received', received);
             chip.classList.toggle('is-current', order === flying);
+            var flag = chip.querySelector('.los-doc-flag');
+            if (flag) flag.textContent = pulsing ? '· Requested' : (received ? '✓' : '');
             if (received) got += 1;
           });
           var counter = tile.querySelector('header span');
@@ -1243,16 +1262,16 @@
           tile.classList.toggle('is-done', sectionDone);
         });
         var stackX = L.w / 2;
-        var stackY = mobileDocs ? stackBand * 0.48 : L.h * 0.46;
-        var cardW = mobileDocs ? Math.min(132, L.w * 0.42) : 168;
-        var cardH = mobileDocs ? 22 : 28;
+        var stackY = mobileDocs ? stackBand * 0.5 : L.h * 0.48;
+        var cardW = mobileDocs ? Math.min(138, L.w * 0.44) : 176;
+        var cardH = mobileDocs ? 22 : 30;
+        var remaining = Math.max(0, losDocCards.length - landedCount);
         losDocCards.forEach(function (card, order) {
           var item = losDocChips[order];
           var depth = order - landedCount;
-          var restX = stackX - cardW / 2 + ((order * 17) % 9 - 4) * 3.4;
-          var restY = stackY - cardH / 2 + ((order * 13) % 7 - 3) * 2.1 - Math.max(0, Math.min(depth, 12)) * 0.7;
-          var rot = ((order * 11) % 11 - 5) * 2.4;
-          var shown = appear * (order >= landedCount && order < landedCount + 16 ? 1 : 0);
+          var restX = stackX - cardW / 2 + ((order * 17) % 9 - 4) * (mobileDocs ? 2.6 : 3.8);
+          var restY = stackY - cardH / 2 + ((order * 13) % 7 - 3) * (mobileDocs ? 1.5 : 2.2) + Math.max(0, depth) * (mobileDocs ? 0.42 : 0.58);
+          var rot = ((order * 11) % 13 - 6) * 2.6;
           if (order === flying) {
             var chip = item.el;
             var gridBox = losDocGrid.getBoundingClientRect();
@@ -1264,23 +1283,28 @@
             var x = paperLerp(restX, destX, ease);
             var y = paperLerp(restY, destY, ease);
             var scale = paperLerp(1, Math.max(0.55, chipBox.width / cardW), ease);
+            var chasePulse = item.chase && fly > 0.55 ? 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(performance.now() / 130)) : 1;
             card.style.width = cardW + 'px';
             card.style.height = cardH + 'px';
-            card.style.opacity = String(docPhase * appear);
-            card.style.zIndex = '6';
+            card.style.opacity = String(docPhase * appear * chasePulse);
+            card.style.zIndex = '96';
             card.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (rot * (1 - ease)).toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
             card.classList.toggle('is-requested', item.chase && fly > 0.55);
             card.classList.toggle('is-top', true);
-          } else if (order >= landedCount && shown > 0) {
+            card.textContent = item.chase && fly > 0.55 ? item.el.childNodes[0].textContent + ' · Requested' : item.el.childNodes[0].textContent;
+          } else if (order >= landedCount && depth < remaining && appear > 0) {
+            var pileOpacity = depth === 0 ? 1 : Math.max(0.18, 0.92 - depth * 0.018);
             card.style.width = cardW + 'px';
             card.style.height = cardH + 'px';
-            card.style.opacity = String(docPhase * shown * (order === landedCount ? 1 : 0.72));
-            card.style.zIndex = String(2 + (order - landedCount));
+            card.style.opacity = String(docPhase * appear * pileOpacity);
+            card.style.zIndex = String(90 - depth);
             card.style.transform = 'translate(' + restX.toFixed(1) + 'px,' + restY.toFixed(1) + 'px) rotate(' + rot.toFixed(2) + 'deg)';
             card.classList.toggle('is-requested', false);
-            card.classList.toggle('is-top', order === landedCount);
+            card.classList.toggle('is-top', depth === 0);
+            card.textContent = item.el.childNodes[0].textContent;
           } else {
             card.style.opacity = '0';
+            card.style.zIndex = '0';
             card.classList.remove('is-top');
           }
         });
@@ -1299,7 +1323,7 @@
         var complete = losDocGrid.querySelector('.los-doc-complete');
         if (complete) {
           complete.style.opacity = String(finish);
-          complete.style.transform = 'translate(-50%, 0) scale(' + paperLerp(0.92, 1, finish).toFixed(3) + ')';
+          complete.style.transform = 'translate(-50%, -50%) scale(' + paperLerp(0.92, 1, finish).toFixed(3) + ')';
         }
       }
       var roles = document.getElementById('los-roles');
