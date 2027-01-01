@@ -7,6 +7,26 @@ const nextConfig = {
       {
         source: "/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
+      },
+      {
+        source: "/css/:path*",
+        headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }]
+      },
+      {
+        source: "/js/:path*",
+        headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }]
+      },
+      {
+        source: "/",
+        headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }]
+      },
+      {
+        source: "/:path*/",
+        headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }]
+      },
+      {
+        source: "/:path*.html",
+        headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }]
       }
     ];
   },
