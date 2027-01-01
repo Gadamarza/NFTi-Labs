@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
+  <link rel="stylesheet" href="/css/added.css" />
 </head>
 <body>
 <div id="site">
@@ -18,9 +19,7 @@
     <div class="max-w-7xl mx-auto px-6 flex items-center justify-between h-14">
       <a href="/" class="font-grotesk font-bold text-sage tracking-widest text-sm uppercase nav-brand">
         <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>
-        <span class="nav-emblem-wrap" aria-hidden="true">
-          <img class="nav-emblem-base" src="/NFTi Emblem.png" alt="">
-        </span>
+        <span class="nav-emblem-wrap" aria-hidden="true"><img class="nav-emblem-base" src="/NFTi Emblem.png" alt=""></span>
       </a>
       <div class="flex items-center gap-4 sm:gap-6 text-[10px] sm:text-xs tracking-widest uppercase text-sage/60 font-grotesk font-medium">
         <a href="/" class="hover:text-sage transition-colors duration-200">Home</a>
@@ -39,25 +38,99 @@
   </nav>
 
 
-  <section class="about-grid-bg pt-28 pb-24">
+  <section class="about-grid-bg added-hero">
     <div class="max-w-7xl mx-auto px-6">
-      <span class="tag tag-sage">How it works</span>
-      <h1 class="font-grotesk font-bold text-white mt-7" style="font-size:clamp(2.2rem,5vw,4.2rem);letter-spacing:-.02em;">From application to post-close.</h1>
-      <p class="status-line" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
-      <div class="grid md:grid-cols-2 gap-6 mt-12">
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">01 Application</div><p class="text-sage/70 text-sm mt-3">Structured intake, documents, Web3 ID.</p></article>
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">02 Origination</div><p class="text-sage/70 text-sm mt-3">Lender-ready application in the LOS.</p></article>
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">03 Processing</div><p class="text-sage/70 text-sm mt-3">OCR, form fields, third-party checks.</p></article>
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">04 Underwriting</div><p class="text-sage/70 text-sm mt-3">Credit, AUS, decision control.</p></article>
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">05 Approval</div><p class="text-sage/70 text-sm mt-3">Traceable, lender-approved asset.</p></article>
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">06 Closing</div><p class="text-sage/70 text-sm mt-3">e-sign / RON, document control.</p></article>
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">07 Funding</div><p class="text-sage/70 text-sm mt-3">Disbursement on the same record.</p></article>
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">08 Post-close</div><p class="text-sage/70 text-sm mt-3">Tracking, audit, tokenized liquidity.</p></article>
-      </div>
-      <div class="grid md:grid-cols-3 gap-6 mt-8">
-        <article class="about-card"><h3 class="font-grotesk text-white text-xl">LAS</h3><p class="text-sage/70 text-sm mt-3">January 2027 target. Structured intake, documents, Web3 ID.</p></article>
-        <article class="about-card"><h3 class="font-grotesk text-white text-xl">LOS</h3><p class="text-sage/70 text-sm mt-3">January 2027 target. Origination through closing.</p></article>
-        <article class="about-card"><h3 class="font-grotesk text-white text-xl">UNA + UNO</h3><p class="text-sage/70 text-sm mt-3">In development. Closing and post-close. The public ledger holds a hash key only — no PII.</p></article>
+      <div class="added-kicker">How it works</div>
+      <h1 class="added-title">From application to post-close.</h1>
+      <p class="added-lead">LAS covers intake and processing. LOS carries origination through closing. The audit record builds on the same loan file. The public ledger receives a hash only.</p>
+      <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
+      <div class="flow-shell">
+        <aside class="flow-progress clip">
+          <span>Lifecycle</span>
+          <b id="flow-now">01 Application</b>
+          <div class="flow-bar"><i id="flow-bar"></i></div>
+        </aside>
+        <div>
+          
+      <article class="stage reveal-step" data-stage="01 Application">
+        <div class="stage-dot"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></div>
+        <span class="connector-pulse" aria-hidden="true"></span>
+        <div class="stage-card clip">
+          <div class="stage-meta">01 · LAS</div>
+          <h3>Application</h3>
+          <p>Structured intake, documents, Web3 ID.</p>
+        </div>
+      </article>
+      <article class="stage reveal-step" data-stage="02 Origination">
+        <div class="stage-dot"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h12"/><path d="M13 8l4 4-4 4"/></svg></div>
+        <span class="connector-pulse" aria-hidden="true"></span>
+        <div class="stage-card clip">
+          <div class="stage-meta">02 · LOS</div>
+          <h3>Origination</h3>
+          <p>Lender-ready application in the LOS.</p>
+        </div>
+      </article>
+      <article class="stage reveal-step" data-stage="03 Processing">
+        <div class="stage-dot"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="6" width="16" height="12"/><path d="M4 12h16"/></svg></div>
+        <span class="connector-pulse" aria-hidden="true"></span>
+        <div class="stage-card clip">
+          <div class="stage-meta">03 · LAS</div>
+          <h3>Processing</h3>
+          <p>OCR, form fields, third-party checks.</p>
+        </div>
+      </article>
+      <article class="stage reveal-step" data-stage="04 Underwriting">
+        <div class="stage-dot"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12l4 4 10-10"/></svg></div>
+        <span class="connector-pulse" aria-hidden="true"></span>
+        <div class="stage-card clip">
+          <div class="stage-meta">04 · LOS</div>
+          <h3>Underwriting</h3>
+          <p>Credit, AUS, decision control.</p>
+        </div>
+      </article>
+      <article class="stage reveal-step" data-stage="05 Approval">
+        <div class="stage-dot"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12l4 4 10-10"/></svg></div>
+        <span class="connector-pulse" aria-hidden="true"></span>
+        <div class="stage-card clip">
+          <div class="stage-meta">05 · LOS</div>
+          <h3>Approval</h3>
+          <p>Traceable, lender-approved asset.</p>
+        </div>
+      </article>
+      <article class="stage reveal-step" data-stage="06 Closing">
+        <div class="stage-dot"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></div>
+        <span class="connector-pulse" aria-hidden="true"></span>
+        <div class="stage-card clip">
+          <div class="stage-meta">06 · LOS</div>
+          <h3>Closing</h3>
+          <p>e-sign / RON, document control.</p>
+        </div>
+      </article>
+      <article class="stage reveal-step" data-stage="07 Funding">
+        <div class="stage-dot"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h12"/><path d="M13 8l4 4-4 4"/></svg></div>
+        <span class="connector-pulse" aria-hidden="true"></span>
+        <div class="stage-card clip">
+          <div class="stage-meta">07 · LOS</div>
+          <h3>Funding</h3>
+          <p>Disbursement on the same record.</p>
+        </div>
+      </article>
+      <article class="stage reveal-step" data-stage="08 Post-close">
+        <div class="stage-dot"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/></svg></div>
+        <span class="connector-pulse" aria-hidden="true"></span>
+        <div class="stage-card clip">
+          <div class="stage-meta">08 · UNA + UNO</div>
+          <h3>Post-close</h3>
+          <p>Tracking, audit, tokenized liquidity.</p>
+        </div>
+      </article>
+          <div class="record clip reveal-step">
+            <div class="added-kicker">Audit record</div>
+            <div class="record-row"><span>Private loan file</span><span>Documents and PII stay off the public chain</span></div>
+            <div class="record-row"><span>Public XRPL ledger</span><span>Hash and Web3 ID only</span></div>
+            <div class="record-row"><span>UNA + UNO</span><span>In development · closing and post-close</span></div>
+          </div>
+        </div>
       </div>
       <p class="text-sage/70 text-sm mt-8">NFTi targets fulfillment, quality and post-close cost. It does not claim to remove the full $11,615.</p>
     </div>
@@ -71,9 +144,7 @@
           <div class="font-grotesk font-bold text-sage text-2xl tracking-widest uppercase mb-4"><span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span></div>
           <p class="text-sage/50 text-sm leading-relaxed max-w-xs">Institutional PropTech &amp; FinTech infrastructure for a tokenized + agentic future.</p>
           <div class="mt-8 flex gap-4">
-            <a href="mailto:agarza@nftilabs.com" class="w-9 h-9 border border-sage/30 flex items-center justify-center hover:border-sage transition-colors duration-200">
-              <i data-lucide="mail" class="w-4 h-4 text-sage/60"></i>
-            </a>
+            <a href="mailto:agarza@nftilabs.com" class="w-9 h-9 border border-sage/30 flex items-center justify-center hover:border-sage transition-colors duration-200"><i data-lucide="mail" class="w-4 h-4 text-sage/60"></i></a>
           </div>
         </div>
         <div>
@@ -93,13 +164,8 @@
                 <option style="background:#1C2120;">General Inquiry</option>
               </select>
             </div>
-            <div>
-              <textarea name="message" aria-label="Project description" class="footer-input resize-none" rows="3" placeholder="Brief description of your project or goal"></textarea>
-            </div>
-            <button type="submit" class="inline-flex items-center gap-3 bg-sage text-charcoal font-grotesk font-semibold text-sm tracking-widest uppercase px-8 py-3 hover:bg-sage-light transition-colors duration-200">
-              Submit Brief
-              <i data-lucide="send" class="w-4 h-4"></i>
-            </button>
+            <div><textarea name="message" aria-label="Project description" class="footer-input resize-none" rows="3" placeholder="Brief description of your project or goal"></textarea></div>
+            <button type="submit" class="inline-flex items-center gap-3 bg-sage text-charcoal font-grotesk font-semibold text-sm tracking-widest uppercase px-8 py-3 hover:bg-sage-light transition-colors duration-200">Submit Brief <i data-lucide="send" class="w-4 h-4"></i></button>
           </form>
         </div>
       </div>
@@ -113,9 +179,7 @@
       </div>
       <div class="border-t border-sage/10 pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="text-sage/30 text-xs font-mono tracking-wide">© 2024 <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>. All rights reserved.</div>
-        <div class="text-sage/30 text-xs font-mono tracking-wide">
-          <a href="mailto:agarza@nftilabs.com" class="hover:text-sage transition-colors duration-200">agarza@nftilabs.com</a>
-        </div>
+        <div class="text-sage/30 text-xs font-mono tracking-wide"><a href="mailto:agarza@nftilabs.com" class="hover:text-sage transition-colors duration-200">agarza@nftilabs.com</a></div>
       </div>
     </div>
   </footer>
@@ -140,6 +204,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
+<script src="/js/added.js"></script>
 
 
 </body>

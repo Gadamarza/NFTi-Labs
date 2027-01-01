@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
+  <link rel="stylesheet" href="/css/added.css" />
 </head>
 <body>
 <div id="site">
@@ -18,9 +19,7 @@
     <div class="max-w-7xl mx-auto px-6 flex items-center justify-between h-14">
       <a href="/" class="font-grotesk font-bold text-sage tracking-widest text-sm uppercase nav-brand">
         <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>
-        <span class="nav-emblem-wrap" aria-hidden="true">
-          <img class="nav-emblem-base" src="/NFTi Emblem.png" alt="">
-        </span>
+        <span class="nav-emblem-wrap" aria-hidden="true"><img class="nav-emblem-base" src="/NFTi Emblem.png" alt=""></span>
       </a>
       <div class="flex items-center gap-4 sm:gap-6 text-[10px] sm:text-xs tracking-widest uppercase text-sage/60 font-grotesk font-medium">
         <a href="/" class="hover:text-sage transition-colors duration-200">Home</a>
@@ -39,18 +38,41 @@
   </nav>
 
 
-  <section class="about-grid-bg pt-28 pb-24">
+  <section class="about-grid-bg added-hero">
     <div class="max-w-7xl mx-auto px-6">
-      <span class="tag tag-sage">Security and audit trail</span>
-      <h1 class="font-grotesk font-bold text-white mt-7" style="font-size:clamp(2.2rem,5vw,4.2rem);letter-spacing:-.02em;">PII never goes on the public chain.</h1>
-      <p class="mt-6 max-w-3xl text-sage/75 leading-relaxed">Three ledgers and an off-chain warehouse. The public XRPL ledger holds a referenceable hash key and Web3 ID only. No PII, no loan documents, no URLA.</p>
-      <div class="grid md:grid-cols-2 gap-6 mt-12">
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">User wallet</div><h3 class="font-grotesk text-white text-2xl mt-3">NFTi side</h3><p class="text-sage/70 text-sm mt-4">Holds personal data, documents, and the client's wallet. Web3 ID is created from name, phone, and email.</p></article>
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">Public ledger</div><h3 class="font-grotesk text-white text-2xl mt-3">Hash / Web3 ID only</h3><p class="text-sage/70 text-sm mt-4">Holds a referenceable hash key and Web3 ID only. Anchored on the XRP Ledger.</p></article>
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">Bank ledger</div><h3 class="font-grotesk text-white text-2xl mt-3">Private</h3><p class="text-sage/70 text-sm mt-4">Holds loan-level data, documents, and MBS records. PII stays here, not on the public chain.</p></article>
-        <article class="about-card"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">NFTi private ledger</div><h3 class="font-grotesk text-white text-2xl mt-3">Platform ledger</h3><p class="text-sage/70 text-sm mt-4">Holds NFTi’s loan records, documents, and MBS records. PII stays here, not on the public chain.</p></article>
+      <div class="added-kicker">Security and audit trail</div>
+      <h1 class="added-title">PII never goes on the public chain.</h1>
+      <p class="added-lead">Three ledgers and an off-chain warehouse. The public XRPL ledger holds a referenceable hash key and Web3 ID only. No PII, no loan documents, no URLA.</p>
+      <div class="glow-card clip reveal-step" style="margin-top:1.5rem;">
+        <svg class="diagram" viewBox="0 0 680 280" role="img" aria-label="Private data stays off the public ledger">
+          <rect x="20" y="30" width="180" height="100" fill="none" stroke="#7E908C"/>
+          <text x="36" y="70" fill="#fff" font-size="14" font-family="Space Grotesk">User wallet</text>
+          <text x="36" y="94" fill="#A8B8B4" font-size="12" font-family="Space Grotesk">PII and documents</text>
+          <rect x="20" y="150" width="180" height="100" fill="none" stroke="#7E908C"/>
+          <text x="36" y="190" fill="#fff" font-size="14" font-family="Space Grotesk">Private ledgers</text>
+          <text x="36" y="214" fill="#A8B8B4" font-size="12" font-family="Space Grotesk">Loan file stays here</text>
+          <path d="M200 80 H300 M200 200 H300" stroke="#7E908C"/>
+          <rect x="300" y="90" width="160" height="100" fill="none" stroke="#2DA8FF"/>
+          <text x="322" y="135" fill="#2DA8FF" font-size="13" font-family="JetBrains Mono">HASH ONLY</text>
+          <text x="322" y="158" fill="#fff" font-size="13" font-family="Space Grotesk">Web3 ID</text>
+          <path d="M460 140 H520" stroke="#39FF7A"/>
+          <circle class="pulse" cx="490" cy="140" r="4" fill="#39FF7A"/>
+          <rect x="520" y="90" width="140" height="100" fill="none" stroke="#39FF7A"/>
+          <text x="538" y="135" fill="#fff" font-size="14" font-family="Space Grotesk">Public XRPL</text>
+          <text x="538" y="158" fill="#A8B8B4" font-size="12" font-family="Space Grotesk">No PII</text>
+        </svg>
       </div>
-      <article class="about-card mt-6"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">Off-chain warehouse</div><p class="text-sage/70 text-sm mt-4">Carbon-copy backup. Hash and Web3 ID on the public chain; loan data, documents, and PII only on the private ledgers, the user wallet, and this backup.</p></article>
+      <div class="grid md:grid-cols-2 gap-6 mt-10">
+        <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="11" width="12" height="9"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg></div><h3 class="text-white text-xl mt-4">Stays private</h3><p class="text-sage/70 text-sm mt-2">Personal data, documents, loan-level data, and MBS records stay in the user wallet, the private ledgers, and the off-chain warehouse.</p></article>
+        <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/></svg></div><h3 class="text-white text-xl mt-4">Goes on-chain</h3><p class="text-sage/70 text-sm mt-2">A referenceable hash key and Web3 ID only. No PII, no loan documents, no URLA.</p></article>
+      </div>
+      <div class="record clip" style="margin-top:1.5rem;">
+        <div class="added-kicker">Audit trail</div>
+        <div class="record-row reveal-step"><span>01 Intake recorded</span><span>Same loan record</span></div>
+        <div class="record-row reveal-step"><span>02 Decision recorded</span><span>Credit, AUS, decision control</span></div>
+        <div class="record-row reveal-step"><span>03 Close recorded</span><span>Document control</span></div>
+        <div class="record-row reveal-step"><span>04 Hash anchored</span><span>Public ledger holds the hash only</span></div>
+      </div>
     </div>
   </section>
 
@@ -62,9 +84,7 @@
           <div class="font-grotesk font-bold text-sage text-2xl tracking-widest uppercase mb-4"><span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span></div>
           <p class="text-sage/50 text-sm leading-relaxed max-w-xs">Institutional PropTech &amp; FinTech infrastructure for a tokenized + agentic future.</p>
           <div class="mt-8 flex gap-4">
-            <a href="mailto:agarza@nftilabs.com" class="w-9 h-9 border border-sage/30 flex items-center justify-center hover:border-sage transition-colors duration-200">
-              <i data-lucide="mail" class="w-4 h-4 text-sage/60"></i>
-            </a>
+            <a href="mailto:agarza@nftilabs.com" class="w-9 h-9 border border-sage/30 flex items-center justify-center hover:border-sage transition-colors duration-200"><i data-lucide="mail" class="w-4 h-4 text-sage/60"></i></a>
           </div>
         </div>
         <div>
@@ -84,13 +104,8 @@
                 <option style="background:#1C2120;">General Inquiry</option>
               </select>
             </div>
-            <div>
-              <textarea name="message" aria-label="Project description" class="footer-input resize-none" rows="3" placeholder="Brief description of your project or goal"></textarea>
-            </div>
-            <button type="submit" class="inline-flex items-center gap-3 bg-sage text-charcoal font-grotesk font-semibold text-sm tracking-widest uppercase px-8 py-3 hover:bg-sage-light transition-colors duration-200">
-              Submit Brief
-              <i data-lucide="send" class="w-4 h-4"></i>
-            </button>
+            <div><textarea name="message" aria-label="Project description" class="footer-input resize-none" rows="3" placeholder="Brief description of your project or goal"></textarea></div>
+            <button type="submit" class="inline-flex items-center gap-3 bg-sage text-charcoal font-grotesk font-semibold text-sm tracking-widest uppercase px-8 py-3 hover:bg-sage-light transition-colors duration-200">Submit Brief <i data-lucide="send" class="w-4 h-4"></i></button>
           </form>
         </div>
       </div>
@@ -104,9 +119,7 @@
       </div>
       <div class="border-t border-sage/10 pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="text-sage/30 text-xs font-mono tracking-wide">© 2024 <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>. All rights reserved.</div>
-        <div class="text-sage/30 text-xs font-mono tracking-wide">
-          <a href="mailto:agarza@nftilabs.com" class="hover:text-sage transition-colors duration-200">agarza@nftilabs.com</a>
-        </div>
+        <div class="text-sage/30 text-xs font-mono tracking-wide"><a href="mailto:agarza@nftilabs.com" class="hover:text-sage transition-colors duration-200">agarza@nftilabs.com</a></div>
       </div>
     </div>
   </footer>
@@ -131,6 +144,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
+<script src="/js/added.js"></script>
 
 
 </body>

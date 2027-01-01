@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
+  <link rel="stylesheet" href="/css/added.css" />
 </head>
 <body>
 <div id="site">
@@ -18,9 +19,7 @@
     <div class="max-w-7xl mx-auto px-6 flex items-center justify-between h-14">
       <a href="/" class="font-grotesk font-bold text-sage tracking-widest text-sm uppercase nav-brand">
         <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>
-        <span class="nav-emblem-wrap" aria-hidden="true">
-          <img class="nav-emblem-base" src="/NFTi Emblem.png" alt="">
-        </span>
+        <span class="nav-emblem-wrap" aria-hidden="true"><img class="nav-emblem-base" src="/NFTi Emblem.png" alt=""></span>
       </a>
       <div class="flex items-center gap-4 sm:gap-6 text-[10px] sm:text-xs tracking-widest uppercase text-sage/60 font-grotesk font-medium">
         <a href="/" class="hover:text-sage transition-colors duration-200">Home</a>
@@ -39,19 +38,33 @@
   </nav>
 
 
-  <section class="about-grid-bg pt-28 pb-24">
-    <div class="max-w-7xl mx-auto px-6">
-      <span class="tag tag-sage">Investor deck</span>
-      <h1 class="font-grotesk font-bold text-white mt-7" style="font-size:clamp(2.2rem,5vw,4.2rem);letter-spacing:-.02em;">NFTi Labs investor presentation</h1>
-      <p class="mt-6 max-w-3xl text-sage/75 leading-relaxed">Digital financial rails that move a loan from application to tokenized liquidity. The presentation is available to approved viewers. Request access below and we'll review your request.</p>
-      <form id="access-form" class="about-card mt-10 space-y-6" style="max-width:36rem;">
+  <section class="about-grid-bg added-hero">
+    <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-10 items-start">
+      <div>
+        <div class="added-kicker">Investor deck</div>
+        <h1 class="added-title">NFTi Labs investor presentation</h1>
+        <p class="added-lead">Digital financial rails that move a loan from application to tokenized liquidity. The presentation is available to approved viewers. Request access below and we'll review your request.</p>
+        <div class="glow-card clip reveal-step" style="margin-top:1.5rem;">
+          <svg class="diagram" viewBox="0 0 420 180" role="img" aria-label="Four products on one loan record">
+            <rect x="16" y="28" width="88" height="56" fill="none" stroke="#2DA8FF"/><text x="46" y="62" fill="#fff" font-size="14" font-family="Space Grotesk">LAS</text>
+            <rect x="116" y="28" width="88" height="56" fill="none" stroke="#2DA8FF"/><text x="146" y="62" fill="#fff" font-size="14" font-family="Space Grotesk">LOS</text>
+            <rect x="216" y="28" width="88" height="56" fill="none" stroke="#7E908C"/><text x="242" y="62" fill="#fff" font-size="14" font-family="Space Grotesk">UNA</text>
+            <rect x="316" y="28" width="88" height="56" fill="none" stroke="#7E908C"/><text x="342" y="62" fill="#fff" font-size="14" font-family="Space Grotesk">UNO</text>
+            <path d="M60 100 H360" stroke="#2DA8FF"/>
+            <text x="70" y="132" fill="#A8B8B4" font-size="12" font-family="JetBrains Mono">ONE LOAN RECORD · HASH ONLY ON THE PUBLIC CHAIN</text>
+          </svg>
+        </div>
+        <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
+      </div>
+      <form id="access-form" class="glow-card clip space-y-6">
+        <div class="added-kicker">Request access</div>
         <div><input class="footer-input" name="name" placeholder="Full name" required /></div>
         <div><input class="footer-input" name="email" type="email" placeholder="Email" required /></div>
         <div><input class="footer-input" name="company" placeholder="Company" required /></div>
         <div><input class="footer-input" name="role" placeholder="Role / title (optional)" /></div>
         <div><textarea class="footer-input" name="reason" rows="3" placeholder="Reason for request" required></textarea></div>
         <label class="text-sage/70 text-sm flex gap-3 items-start"><input type="checkbox" name="confidential" required /> I agree to keep the presentation confidential.</label>
-        <button class="inline-flex items-center gap-3 bg-sage text-charcoal font-grotesk font-semibold text-sm tracking-widest uppercase px-8 py-3" type="submit">Request access</button>
+        <button class="inline-flex items-center gap-3 bg-sage text-charcoal font-grotesk font-semibold text-sm tracking-widest uppercase px-8 py-3 clip" type="submit">Request access</button>
         <p id="access-status" class="text-sage/70 text-sm" role="status"></p>
         <p class="text-sage/50 text-xs">We use these details only to review and manage access to the presentation.</p>
       </form>
@@ -66,9 +79,7 @@
           <div class="font-grotesk font-bold text-sage text-2xl tracking-widest uppercase mb-4"><span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span></div>
           <p class="text-sage/50 text-sm leading-relaxed max-w-xs">Institutional PropTech &amp; FinTech infrastructure for a tokenized + agentic future.</p>
           <div class="mt-8 flex gap-4">
-            <a href="mailto:agarza@nftilabs.com" class="w-9 h-9 border border-sage/30 flex items-center justify-center hover:border-sage transition-colors duration-200">
-              <i data-lucide="mail" class="w-4 h-4 text-sage/60"></i>
-            </a>
+            <a href="mailto:agarza@nftilabs.com" class="w-9 h-9 border border-sage/30 flex items-center justify-center hover:border-sage transition-colors duration-200"><i data-lucide="mail" class="w-4 h-4 text-sage/60"></i></a>
           </div>
         </div>
         <div>
@@ -88,13 +99,8 @@
                 <option style="background:#1C2120;">General Inquiry</option>
               </select>
             </div>
-            <div>
-              <textarea name="message" aria-label="Project description" class="footer-input resize-none" rows="3" placeholder="Brief description of your project or goal"></textarea>
-            </div>
-            <button type="submit" class="inline-flex items-center gap-3 bg-sage text-charcoal font-grotesk font-semibold text-sm tracking-widest uppercase px-8 py-3 hover:bg-sage-light transition-colors duration-200">
-              Submit Brief
-              <i data-lucide="send" class="w-4 h-4"></i>
-            </button>
+            <div><textarea name="message" aria-label="Project description" class="footer-input resize-none" rows="3" placeholder="Brief description of your project or goal"></textarea></div>
+            <button type="submit" class="inline-flex items-center gap-3 bg-sage text-charcoal font-grotesk font-semibold text-sm tracking-widest uppercase px-8 py-3 hover:bg-sage-light transition-colors duration-200">Submit Brief <i data-lucide="send" class="w-4 h-4"></i></button>
           </form>
         </div>
       </div>
@@ -108,9 +114,7 @@
       </div>
       <div class="border-t border-sage/10 pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="text-sage/30 text-xs font-mono tracking-wide">© 2024 <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>. All rights reserved.</div>
-        <div class="text-sage/30 text-xs font-mono tracking-wide">
-          <a href="mailto:agarza@nftilabs.com" class="hover:text-sage transition-colors duration-200">agarza@nftilabs.com</a>
-        </div>
+        <div class="text-sage/30 text-xs font-mono tracking-wide"><a href="mailto:agarza@nftilabs.com" class="hover:text-sage transition-colors duration-200">agarza@nftilabs.com</a></div>
       </div>
     </div>
   </footer>
@@ -135,10 +139,9 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-
+<script src="/js/added.js"></script>
 
 <script src="/js/config.js"></script>
 <script src="/js/investors.js"></script>
-
 </body>
 </html>

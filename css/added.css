@@ -1,0 +1,52 @@
+/* Visual system for the added pages only. Original homepage styles are untouched. */
+.added-hero { padding: 7.5rem 0 3.5rem; }
+@media (max-width: 900px) {
+  .added-hero { padding-top: 11.5rem; }
+}
+.added-kicker { font-family: 'JetBrains Mono', monospace; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: #2DA8FF; }
+.added-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #fff; letter-spacing: -.03em; line-height: .98; font-size: clamp(2.2rem, 5vw, 4.4rem); margin-top: 1rem; }
+.added-lead { margin-top: 1.2rem; max-width: 40rem; color: #C9D3D0; line-height: 1.6; }
+.clip { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+.glow-card { border: 1px solid rgba(126,144,140,.28); background: rgba(12,15,14,.72); padding: 1.2rem; }
+.glow-card:hover { border-color: rgba(45,168,255,.7); box-shadow: 0 0 24px rgba(45,168,255,.16); }
+.icon-box { width: 44px; height: 44px; border: 1px solid rgba(45,168,255,.55); display: grid; place-items: center; color: #2DA8FF; box-shadow: 0 0 16px rgba(45,168,255,.18); }
+.reveal-step { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s ease; }
+.reveal-step.is-in { opacity: 1; transform: none; }
+.diagram { width: 100%; height: auto; display: block; }
+.pulse { animation: added-pulse 1.8s ease-in-out infinite; }
+@keyframes added-pulse { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+.flow-shell { display: grid; grid-template-columns: 180px minmax(0,1fr); gap: 1.5rem; margin-top: 2rem; }
+.flow-progress { position: sticky; top: 5.5rem; align-self: start; border: 1px solid rgba(126,144,140,.28); padding: 1rem; background: rgba(12,15,14,.8); }
+.flow-progress b { display: block; color: #fff; font-size: 1.4rem; }
+.flow-progress span { color: #7E908C; font-family: 'JetBrains Mono', monospace; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; }
+.flow-bar { height: 4px; background: rgba(126,144,140,.25); margin-top: .8rem; }
+.flow-bar i { display: block; height: 100%; width: 0; background: #2DA8FF; box-shadow: 0 0 12px rgba(45,168,255,.7); transition: width .3s ease; }
+.stage { position: relative; display: grid; grid-template-columns: 56px minmax(0,1fr); gap: 1rem; padding: 0 0 1.6rem; }
+.stage:before { content: ""; position: absolute; left: 27px; top: 52px; bottom: 0; width: 1px; background: rgba(126,144,140,.35); }
+.stage:last-child:before { display: none; }
+.stage-dot { width: 56px; height: 56px; border: 1px solid rgba(45,168,255,.5); display: grid; place-items: center; background: #1C2120; color: #2DA8FF; }
+.stage.is-in .stage-dot { border-color: #39FF7A; color: #39FF7A; box-shadow: 0 0 18px rgba(57,255,122,.28); }
+.stage-card { border: 1px solid rgba(126,144,140,.28); background: rgba(12,15,14,.72); padding: 1rem 1.1rem; }
+.stage-card h3 { color: #fff; font-size: 1.15rem; }
+.stage-card p { color: #A8B8B4; margin-top: .35rem; font-size: .92rem; line-height: 1.5; }
+.stage-meta { margin-top: .55rem; font-family: 'JetBrains Mono', monospace; font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: #2DA8FF; }
+.connector-pulse { position: absolute; left: 24px; width: 7px; height: 7px; background: #2DA8FF; box-shadow: 0 0 10px rgba(45,168,255,.8); animation: travel 2.4s linear infinite; }
+@keyframes travel { from { top: 52px; opacity: 0; } 15% { opacity: 1; } to { top: calc(100% - 8px); opacity: 0; } }
+.record { margin-top: 2rem; border: 1px solid rgba(45,168,255,.35); padding: 1rem; }
+.record-row { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid rgba(126,144,140,.16); color: #C9D3D0; font-size: .88rem; }
+@media (max-width: 640px) {
+  .record-row { flex-direction: column; gap: .15rem; }
+}
+.record-row:last-child { border-bottom: 0; }
+.split-visual { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+.metric { font-size: 2rem; color: #fff; letter-spacing: -.03em; }
+.metric span { display: block; color: #7E908C; font-size: .82rem; margin-top: .3rem; }
+@media (max-width: 800px) {
+  .flow-shell, .split-visual { grid-template-columns: 1fr; }
+  .flow-progress { position: sticky; top: 7.2rem; z-index: 5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-step { opacity: 1; transform: none; transition: none; }
+  .pulse, .connector-pulse { animation: none; }
+  .connector-pulse { display: none; }
+}
