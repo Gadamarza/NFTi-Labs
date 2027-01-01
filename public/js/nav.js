@@ -42,7 +42,8 @@
     var view = item.view && onHome ? ' data-view-link="' + item.view + '"' : '';
     var cls = home ? 'nav-home' : 'nav-item';
     var short = item.short ? '<span class="nav-desc-desktop">' + item.short + '</span>' : '';
-    return '<a class="' + cls + '" href="' + itemHref(item) + '"' + view + '><strong>' + item.label + '</strong><span>' + item.desc + '</span>' + short + '</a>';
+    var icon = home ? '<svg class="nav-home-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11.2 L12 4.4 L20 11.2"/><path d="M6.4 10.2 V19.2 H17.6 V10.2"/></svg>' : '';
+    return '<a class="' + cls + '" href="' + itemHref(item) + '"' + view + '><strong>' + icon + item.label + '</strong><span>' + item.desc + '</span>' + short + '</a>';
   }
 
   function buildMenu() {
