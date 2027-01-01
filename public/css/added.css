@@ -238,8 +238,174 @@
   overflow: visible;
 }
 html:has(body.how-page),
-body.how-page {
+body.how-page,
+html:has(body.las-page),
+body.las-page {
   overflow: visible;
+}
+.las-page,
+.las-page #site,
+.las-page .page-body,
+.las-page .las-story,
+.las-page .las-pin,
+.las-page .las-board {
+  overflow: visible;
+}
+.las-page .hero-las { min-height: 0; padding-bottom: 2rem; }
+.las-page .hero-las .page-hero-inner { grid-template-columns: 1fr; }
+.las-story {
+  position: relative;
+  height: calc(100svh + 504svh);
+  height: calc(100dvh + 504dvh);
+  background: #1C2120;
+}
+.las-pin {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4.7rem 1.1rem 1rem;
+  background: #1C2120;
+  z-index: 15;
+}
+.las-board {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 1rem;
+  width: min(100%, 52rem);
+  margin: 0 auto;
+  align-items: center;
+}
+.las-docs { position: relative; min-height: 210px; margin-bottom: .4rem; }
+.las-doc {
+  position: absolute;
+  width: 78%;
+  height: 156px;
+  padding: .8rem .9rem;
+  background: #121716;
+  border: 1px solid #7E908C;
+  color: #A8B8B4;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .68rem;
+  letter-spacing: .12em;
+  opacity: .28;
+  transform: translate(-12px, 16px);
+  transition: transform .35s ease, opacity .35s ease;
+}
+.las-doc-b { left: 14%; top: 28px; border-color: #A8B8B4; }
+.las-board.docs-in .las-doc { opacity: 1; transform: none; transition: transform .35s ease, opacity .35s ease; }
+.las-doc i, .las-field {
+  display: block;
+  height: 1px;
+  margin-top: .7rem;
+  background: rgba(168,184,180,.45);
+}
+.las-field { width: 0; background: #2DA8FF; }
+.las-scan {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 28%;
+  height: 2px;
+  background: #2DA8FF;
+  box-shadow: 0 0 10px rgba(45,168,255,.8);
+  opacity: 0;
+}
+.las-record {
+  border: 1px solid rgba(45,168,255,.55);
+  background: #101413;
+  padding: 1rem 1rem .9rem;
+}
+.las-record-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .7rem;
+}
+#las-title {
+  color: #2DA8FF;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .72rem;
+  letter-spacing: .14em;
+}
+.las-badge {
+  border: 1px solid #C4A46A;
+  color: #C4A46A;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .64rem;
+  letter-spacing: .12em;
+  padding: .28rem .45rem;
+}
+.las-badge.is-verified {
+  border-color: #39FF7A;
+  color: #39FF7A;
+}
+.las-checks { list-style: none; margin: 0; padding: 0; }
+.las-checks li {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  color: #8A9793;
+  font-size: .92rem;
+  padding: .28rem 0;
+  border-bottom: 1px solid rgba(126,144,140,.18);
+}
+.las-checks li span {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #7E908C;
+  flex: 0 0 auto;
+}
+.las-checks li.is-on { color: #E4EEEA; }
+.las-checks li.is-on span {
+  border-color: #A8B8B4;
+  color: #E4EEEA;
+  font-size: 11px;
+  line-height: 12px;
+  text-align: center;
+}
+.las-checks li.is-on span::after { content: "✓"; }
+.las-trail { margin-top: .7rem; min-height: 3.6rem; }
+.las-trail p {
+  margin: .2rem 0 0;
+  color: #7E908C;
+  font-size: .78rem;
+  opacity: .25;
+}
+.las-trail p.is-on { opacity: 1; color: #C9D3D0; }
+.las-caption {
+  width: min(100%, 36rem);
+  margin: .85rem auto 0;
+  color: #D5E0DC;
+  text-align: center;
+  font-size: .92rem;
+  line-height: 1.4;
+  min-height: 2.8em;
+}
+.las-static-steps {
+  width: min(100%, 36rem);
+  margin: .8rem auto 0;
+  padding-left: 1.2rem;
+  color: #A8B8B4;
+  font-size: .86rem;
+  line-height: 1.45;
+}
+@media (max-width: 800px) {
+  .las-board { grid-template-columns: 1fr; gap: .7rem; }
+  .las-docs { min-height: 148px; }
+  .las-doc { height: 112px; width: 72%; }
+  .las-doc-b { top: 22px; }
+  .las-caption { font-size: .84rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .las-story { height: auto; }
+  .las-pin { position: static; height: auto; }
+  .las-static-steps { display: block; }
 }
 .flow-bar { height: 4px; background: rgba(126,144,140,.25); margin-top: .8rem; }
 .flow-bar i { display: block; height: 100%; width: 0; background: #2DA8FF; box-shadow: 0 0 12px rgba(45,168,255,.7); transition: width .3s ease; }

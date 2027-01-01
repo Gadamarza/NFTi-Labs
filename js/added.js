@@ -177,6 +177,86 @@
     }
   }
 
+  var lasStory = document.getElementById('las-story');
+  if (lasStory) {
+    var lasPin = document.getElementById('las-pin');
+    var lasBoard = document.getElementById('las-board');
+    var lasBadge = document.getElementById('las-badge');
+    var lasCaption = document.getElementById('las-caption');
+    var lasSteps = [
+      ['review', 'The loan file is in review. The record is not verified yet.'],
+      ['docs', 'Borrower documents feed into the application file.'],
+      ['ocr', 'OCR reads the documents and fills the form fields.'],
+      ['application', 'Structured intake is recorded on the loan file.'],
+      ['documents', 'Documents are attached to the same loan file.'],
+      ['ocrfields', 'OCR form fields are added to the record.'],
+      ['checks', 'Third-party checks are recorded on the file.'],
+      ['web3', 'The Web3 ID is attached to the record.'],
+      ['verified', 'The checks are complete. The record is verified.'],
+      ['seal', 'The verified record is sealed into the loan audit record.'],
+      ['hash', 'A hash is anchored to the public ledger. The public chain receives a hash only. PII stays off the chain.'],
+      ['handoff', 'The record moves to underwriting in the LOS.']
+    ];
+    var checkOrder = ['application', 'documents', 'ocrfields', 'checks', 'web3'];
+    function lasEase(t) {
+      t = Math.max(0, Math.min(1, t));
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+    function renderLas(index, local) {
+      var step = lasSteps[index][0];
+      var docsOn = index > 1 || (index === 1 && local > 0.15);
+      var ocrOn = index > 2 || (index === 2 && local > 0.2);
+      lasBoard.setAttribute('data-step', step);
+      lasBoard.classList.toggle('docs-in', docsOn);
+      lasBoard.classList.toggle('ocr-on', ocrOn);
+      var scan = lasBoard.querySelector('.las-scan');
+      var field = lasBoard.querySelector('.las-field');
+      if (scan) {
+        scan.style.opacity = index === 2 ? '1' : '0';
+        scan.style.top = (22 + local * 52) + '%';
+      }
+      if (field) field.style.width = (index > 2 ? 100 : index === 2 ? Math.round(local * 100) : 0) + '%';
+      checkOrder.forEach(function (name, i) {
+        var item = lasBoard.querySelector('[data-check="' + name + '"]');
+        var checkIndex = 3 + i;
+        var on = index > checkIndex || (index === checkIndex && local > 0.45);
+        if (item) item.classList.toggle('is-on', on);
+      });
+      var verified = index > 8 || (index === 8 && local > 0.35);
+      lasBadge.textContent = verified ? 'VERIFIED' : 'IN REVIEW';
+      lasBadge.classList.toggle('is-verified', verified);
+      document.getElementById('las-title').textContent = verified ? 'VERIFIED RECORD' : 'RECORD';
+      ['seal', 'hash', 'handoff'].forEach(function (name, i) {
+        var row = lasBoard.querySelector('[data-trail="' + name + '"]');
+        var trailIndex = 9 + i;
+        if (row) row.classList.toggle('is-on', index > trailIndex || (index === trailIndex && local > 0.3));
+      });
+      lasCaption.textContent = lasSteps[index][1];
+    }
+    function updateLas() {
+      if (reduced) {
+        renderLas(lasSteps.length - 1, 1);
+        var list = document.getElementById('las-static-steps');
+        if (list) list.hidden = false;
+        return;
+      }
+      var rect = lasStory.getBoundingClientRect();
+      var scrollable = Math.max(1, lasStory.offsetHeight - lasPin.offsetHeight);
+      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      var scaled = progress * lasSteps.length;
+      var index = Math.min(lasSteps.length - 1, Math.floor(scaled));
+      var local = scaled - index;
+      if (progress >= 1) {
+        index = lasSteps.length - 1;
+        local = 1;
+      }
+      renderLas(index, lasEase(local));
+    }
+    updateLas();
+    window.addEventListener('scroll', updateLas, { passive: true });
+    window.addEventListener('resize', updateLas);
+  }
+
   if (!stages.length || !label || !bar) {
     if (orbit) setOrbit(reduced ? 'next' : 'grant', reduced ? 1 : 0.35);
     return;

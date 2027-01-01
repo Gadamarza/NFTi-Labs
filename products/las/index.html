@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/css/added.css" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
-<body>
+<body class="las-page">
 <div id="site">
 
   <nav class="fixed top-0 left-0 right-0 z-50 bg-charcoal/95 backdrop-blur-sm">
@@ -84,35 +84,42 @@
         <p class="added-lead">OCR data capture removes manual entry. LAS covers application, the handoff into origination, and processing.</p>
         <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
       </div>
-      <div class="hero-visual">
-<svg viewBox="0 0 480 360" role="img" aria-label="Audit documents assembling into a verified record">
-  <rect x="18" y="18" width="444" height="324" fill="none" stroke="rgba(126,144,140,.28)"/>
-  <g class="las-sheet las-sheet-a">
-    <rect x="42" y="78" width="132" height="176" fill="#151a19" stroke="#7E908C"/>
-    <text x="56" y="104" fill="#7E908C" font-size="11" font-family="JetBrains Mono">INTAKE</text>
-    <path d="M56 128 H150 M56 148 H140 M56 168 H146" stroke="#7E908C"/>
-  </g>
-  <g class="las-sheet las-sheet-b">
-    <rect x="58" y="98" width="132" height="176" fill="#121716" stroke="#A8B8B4"/>
-    <text x="72" y="124" fill="#A8B8B4" font-size="11" font-family="JetBrains Mono">OCR</text>
-    <path d="M72 148 H166 M72 168 H154 M72 188 H160" stroke="#A8B8B4"/>
-  </g>
-  <path d="M198 176 H236" stroke="#2DA8FF"/>
-  <rect x="236" y="62" width="204" height="236" fill="#101413" stroke="#2DA8FF"/>
-  <text x="254" y="92" fill="#2DA8FF" font-size="11" font-family="JetBrains Mono">VERIFIED RECORD</text>
-  <g class="las-line" fill="#C9D3D0" font-size="13" font-family="Space Grotesk">
-    <text x="254" y="128">Application</text>
-    <text x="254" y="156">Documents</text>
-    <text x="254" y="184">OCR fields</text>
-    <text x="254" y="212">Web3 ID</text>
-    <path d="M254 140 H420 M254 168 H420 M254 196 H420 M254 224 H420" stroke="rgba(126,144,140,.35)"/>
-  </g>
-  <g class="las-stamp">
-    <rect x="332" y="248" width="88" height="28" fill="none" stroke="#39FF7A"/>
-    <text x="344" y="267" fill="#39FF7A" font-size="11" font-family="JetBrains Mono">VERIFIED</text>
-  </g>
-</svg>
-</div>
+    </div>
+  </section>
+  <section class="las-story" id="las-story">
+    <div class="las-pin" id="las-pin">
+      <div class="las-board" id="las-board" data-step="review">
+        <div class="las-docs" aria-hidden="true">
+          <div class="las-doc las-doc-a"><span>INTAKE</span><i></i><i></i><i></i></div>
+          <div class="las-doc las-doc-b"><span>OCR</span><i></i><i></i><i class="las-field"></i><b class="las-scan"></b></div>
+        </div>
+        <div class="las-record">
+          <div class="las-record-top">
+            <span id="las-title">RECORD</span>
+            <span class="las-badge" id="las-badge">IN REVIEW</span>
+          </div>
+          <ul class="las-checks">
+            <li data-check="application"><span></span>Application</li>
+            <li data-check="documents"><span></span>Documents</li>
+            <li data-check="ocrfields"><span></span>OCR fields</li>
+            <li data-check="checks"><span></span>Third-party checks</li>
+            <li data-check="web3"><span></span>Web3 ID</li>
+          </ul>
+          <div class="las-trail" id="las-trail">
+            <p data-trail="seal">Sealed into the loan audit record</p>
+            <p data-trail="hash">Hash anchored · public ledger · hash only</p>
+            <p data-trail="handoff">Handed to underwriting in the LOS</p>
+          </div>
+        </div>
+      </div>
+      <p class="las-caption" id="las-caption">The loan file is in review. The record is not verified yet.</p>
+      <ol class="las-static-steps" id="las-static-steps" hidden>
+        <li>Documents feed into the application file.</li>
+        <li>OCR reads the documents and fills the form fields.</li>
+        <li>Application, documents, OCR fields, third-party checks, and Web3 ID are checked.</li>
+        <li>The record is verified, sealed into the audit record, and a hash is anchored. The public chain receives a hash only.</li>
+        <li>The record moves to underwriting in the LOS.</li>
+      </ol>
     </div>
   </section>
   <section class="page-body">
