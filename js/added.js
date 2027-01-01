@@ -263,10 +263,63 @@
       t = Math.max(0, Math.min(1, t));
       return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     }
+    function slotBox(name) {
+      var slot = lasBoard.querySelector('[data-slot="' + name + '"]');
+      if (!slot) return null;
+      var board = lasBoard.getBoundingClientRect();
+      var rect = slot.getBoundingClientRect();
+      return {
+        x: rect.left - board.left,
+        y: rect.top - board.top,
+        w: rect.width,
+        h: rect.height
+      };
+    }
+    function placeBox(el, box, opacity) {
+      if (!el || !box) return;
+      el.style.width = Math.max(0, box.w) + 'px';
+      el.style.height = Math.max(0, box.h) + 'px';
+      el.style.transform = 'translate(' + box.x.toFixed(1) + 'px,' + box.y.toFixed(1) + 'px)';
+      el.style.opacity = String(opacity);
+    }
+    function mixBox(a, b, t) {
+      return {
+        x: lerp(a.x, b.x, t),
+        y: lerp(a.y, b.y, t),
+        w: lerp(a.w, b.w, t),
+        h: lerp(a.h, b.h, t)
+      };
+    }
+    function placeToken(token, fromName, toName, t, visible) {
+      var from = slotBox(fromName);
+      var to = slotBox(toName);
+      var record = document.getElementById('las-record');
+      if (!token || !from || !to || !record) return;
+      var board = lasBoard.getBoundingClientRect();
+      var card = record.getBoundingClientRect();
+      var gutter = card.right - board.left - 14;
+      var start = { x: from.x + from.w / 2, y: from.y + from.h / 2 };
+      var end = { x: to.x + to.w / 2, y: to.y + to.h / 2 };
+      var x;
+      var y;
+      if (t < 0.28) {
+        var u = t / 0.28;
+        x = lerp(start.x, gutter, u);
+        y = start.y;
+      } else if (t < 0.82) {
+        var v = (t - 0.28) / 0.54;
+        x = gutter;
+        y = lerp(start.y, end.y, v);
+      } else {
+        var w = (t - 0.82) / 0.18;
+        x = lerp(gutter, end.x, w);
+        y = end.y;
+      }
+      token.style.transform = 'translate(' + (x - 4).toFixed(1) + 'px,' + (y - 4).toFixed(1) + 'px)';
+      token.style.opacity = visible ? String(Math.min(1, t * 1.6 + 0.15)) : '0';
+    }
     function renderLas(index, local) {
       var step = lasSteps[index][0];
-      var narrow = window.innerWidth < 801;
-      lasBoard.setAttribute('data-step', step);
       var scanT = phase(index, local, 1);
       var extractT = phase(index, local, 2);
       var flyT = phase(index, local, 3);
@@ -274,38 +327,56 @@
       var idT = phase(index, local, 5);
       var sealT = phase(index, local, 7);
       var handT = phase(index, local, 8);
+      var sealed = sealT > 0.18 || index > 7;
+      lasBoard.setAttribute('data-step', step);
+      lasBoard.classList.toggle('is-sealed', sealed);
+      lasBoard.classList.toggle('is-handoff', handT > 0.35 || index > 8);
       var scan = document.getElementById('las-scan');
-      if (scan) {
-        scan.style.opacity = index === 1 ? '1' : '0';
-        scan.style.top = (18 + scanT * 62) + '%';
-      }
       var doc = document.getElementById('las-doc');
+      if (scan && doc) {
+        scan.style.opacity = index === 1 ? '1' : '0';
+        scan.style.top = (22 + scanT * 62) + '%';
+      }
       if (doc) {
-        doc.style.transform = 'scale(' + lerp(1, 0.86, Math.max(sealT, handT * 0.2)) + ')';
-        doc.style.opacity = String(lerp(1, 0.72, sealT));
+        doc.style.opacity = '1';
+        doc.style.transform = 'none';
       }
       chipNames.forEach(function (name, i) {
         var chip = lasBoard.querySelector('[data-chip="' + name + '"]');
-        if (!chip) return;
-        var lift = Math.max(0, Math.min(1, (extractT - i * 0.12) / 0.55));
-        var fly = Math.max(0, Math.min(1, (flyT - i * 0.08) / 0.7));
-        var pack = sealT;
-        var startX = narrow ? 6 : 4;
-        var startY = narrow ? 6 + i * 4.2 : 8 + i * 5;
-        var liftX = narrow ? 4 + (i % 2) * 48 : 4 + (i % 2) * 20;
-        var liftY = narrow ? 24 + Math.floor(i / 2) * 6 : 40 + Math.floor(i / 2) * 8;
-        var flyX = narrow ? 46 : 70;
-        var flyY = narrow ? 42 + i * 5.4 : 24 + i * 7;
-        var packX = narrow ? 4 + (i % 2) * 24 : 14 + (i % 2) * 14;
-        var packY = narrow ? 74 + Math.floor(i / 2) * 3.2 : 62 + Math.floor(i / 2) * 4;
-        var x = lerp(lerp(lerp(startX, liftX, lift), flyX, fly), packX, pack) + (narrow ? 4 : 18) * handT;
-        var y = lerp(lerp(lerp(startY, liftY, lift), flyY, fly), packY, pack);
-        chip.style.opacity = String(lift * lerp(1, 0.9, pack));
-        chip.style.left = x + '%';
-        chip.style.top = y + '%';
-        chip.style.transform = 'scale(' + lerp(1, 0.62, pack) + ')';
-        chip.classList.toggle('is-structured', fly > 0.55);
-        chip.classList.toggle('is-confirmed', checkT > (i + 0.45) / chipNames.length);
+        var lineEl = lasBoard.querySelector('[data-slot="line-' + name + '"]');
+        var line = slotBox('line-' + name);
+        var lift = slotBox('lift-' + name);
+        var dock = slotBox('dock-' + name);
+        if (!chip || !line || !dock) return;
+        var order = chipNames.length - 1 - i;
+        var liftT = Math.max(0, Math.min(1, (extractT - order * 0.24) / 0.24));
+        var fly = Math.max(0, Math.min(1, (flyT - i * 0.24) / 0.24));
+        var docBox = doc ? doc.getBoundingClientRect() : null;
+        var boardBox = lasBoard.getBoundingClientRect();
+        var exit = lift ? {
+          x: lift.x,
+          y: docBox ? docBox.bottom - boardBox.top + 2 : lift.y,
+          w: lift.w,
+          h: lift.h
+        } : dock;
+        var start = lift ? {
+          x: lift.x,
+          y: line.y + (line.h - lift.h) / 2,
+          w: lift.w,
+          h: lift.h
+        } : line;
+        var box = start;
+        if (index === 2 || (index > 2 && fly <= 0 && !sealed && index < 4)) {
+          box = liftT < 0.55 ? mixBox(start, exit, liftT / 0.55) : mixBox(exit, lift || dock, (liftT - 0.55) / 0.45);
+        }
+        if (fly > 0 && index <= 3) box = mixBox(lift || exit, dock, fly);
+        if (index > 3 || sealed) box = dock;
+        var shown = liftT > 0.08 || index > 2 ? 1 : 0;
+        if (index < 2) shown = 0;
+        if (lineEl) lineEl.style.opacity = shown && index < 4 ? '0.25' : '1';
+        placeBox(chip, box, shown);
+        chip.classList.toggle('is-structured', fly > 0.45 || index > 3);
+        chip.classList.toggle('is-confirmed', checkT > (i + 0.45) / chipNames.length || index > 4);
       });
       checkOrder.forEach(function (name, i) {
         var item = lasBoard.querySelector('[data-check="' + name + '"]');
@@ -322,42 +393,42 @@
       if (sources) sources.classList.toggle('is-on', checkT > 0.08 || index > 4);
       ['credit', 'employment', 'asset'].forEach(function (name, i) {
         var token = lasBoard.querySelector('[data-token="' + name + '"]');
-        if (!token) return;
         var t = Math.max(0, Math.min(1, (checkT - i * 0.18) / 0.45));
-        token.style.opacity = String(t > 0 && sealT < 1 ? Math.min(1, t * 1.4) : (sealT >= 1 ? 0.0 : 0));
-        token.style.left = lerp(narrow ? 12 + i * 28 : 58 + i * 10, narrow ? 18 : 62, t) + '%';
-        token.style.top = lerp(narrow ? 36 : 18, narrow ? 52 + i * 5 : 36 + i * 6, t) + '%';
+        var visible = (index === 4 && t > 0) || index === 5 || index === 6;
+        if (index > 4) t = 1;
+        placeToken(token, 'source-' + name, 'status-checks', t, visible && !sealed);
       });
       var id = document.getElementById('las-id');
       if (id) {
         id.classList.toggle('is-on', idT > 0.2 || index > 5);
-        id.style.transform = 'translateY(' + lerp(8, 0, idT) + 'px)';
+        id.style.transform = 'none';
       }
+      var idToken = lasBoard.querySelector('[data-token="web3"]');
+      var idMove = index > 5 ? 1 : idT;
+      placeToken(idToken, 'source-web3', 'status-web3', idMove, (index === 5 || index === 6) && !sealed);
       var verified = index > 6 || (index === 6 && local > 0.2);
       lasBadge.textContent = verified ? 'VERIFIED' : 'IN REVIEW';
       lasBadge.classList.toggle('is-verified', verified);
-      document.getElementById('las-title').textContent = verified ? 'VERIFIED RECORD' : 'RECORD';
+      document.getElementById('las-title').textContent = sealed ? 'SEALED RECORD' : (verified ? 'VERIFIED RECORD' : 'RECORD');
       var record = document.getElementById('las-record');
       if (record) {
-        record.style.opacity = String(lerp(1, 0, sealT));
-        record.style.transform = 'scale(' + lerp(1, 0.94, sealT) + ')';
-      }
-      var sealed = document.getElementById('las-sealed');
-      if (sealed) {
-        sealed.style.opacity = String(sealT);
-        sealed.style.transform = 'translate(' + lerp(0, narrow ? 8 : 46, handT) + '%, ' + lerp(12, 0, sealT) + 'px)';
+        record.style.opacity = '1';
+        record.style.transform = handT > 0 ? 'translateY(' + (handT * 4).toFixed(1) + 'px)' : 'none';
       }
       var hash = document.getElementById('las-hash');
-      var hashT = Math.max(0, Math.min(1, (sealT - 0.35) / 0.65));
-      if (hash) {
-        hash.style.opacity = String(hashT);
-        hash.style.left = lerp(narrow ? 10 : 24, narrow ? 72 : 76, hashT) + '%';
-        hash.style.top = lerp(narrow ? 90 : 82, narrow ? 86 : 80, hashT) + '%';
+      var hashFrom = slotBox('hash-origin');
+      var hashTo = slotBox('ledger-hash');
+      var hashT = Math.max(0, Math.min(1, (sealT - 0.28) / 0.72));
+      if (index > 7) hashT = 1;
+      if (hash && hashFrom && hashTo && sealed) {
+        var hashBox = mixBox(hashFrom, hashTo, hashT);
+        hash.style.opacity = String(hashT > 0 ? 1 : 0);
+        var hashW = hash.offsetWidth || 64;
+        var hashH = hash.offsetHeight || 14;
+        hash.style.transform = 'translate(' + (hashBox.x + Math.max(0, (hashBox.w - hashW) / 2)).toFixed(1) + 'px,' + (hashBox.y + Math.max(0, (hashBox.h - hashH) / 2)).toFixed(1) + 'px)';
+      } else if (hash) {
+        hash.style.opacity = '0';
       }
-      var ledger = document.getElementById('las-ledger');
-      if (ledger) ledger.style.opacity = String(Math.max(0, (sealT - 0.2) / 0.5));
-      var under = document.getElementById('las-underwrite');
-      if (under) under.style.opacity = String(Math.max(handT, sealT > 0.8 ? 0.45 : 0));
       paintNarration('las-slide-now', 'las-slide-next', 'las-count', lasNarration, index, local);
     }
     function updateLas() {
@@ -382,6 +453,7 @@
     updateLas();
     window.addEventListener('scroll', updateLas, { passive: true });
     window.addEventListener('resize', updateLas);
+    window.addEventListener('orientationchange', updateLas);
   }
 
   var losStory = document.getElementById('los-story');
