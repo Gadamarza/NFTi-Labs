@@ -345,6 +345,127 @@
     var local = storyRest ? 1 : raw / play;
     return { index: index, local: local };
   }
+  function stageAnimMs(storyId, index) {
+    var table = {
+      'las-story': { 1: 1900, 2: 1700, 3: 1600, 5: 1800 },
+      'los-story': { 1: 3400, 2: 2400 },
+      'orbit-story': { 3: 1800, 4: 1800 },
+      'tok-story': { 4: 1700 },
+      'docs-story': { 0: 2800, 1: 2000 },
+      'rocky-story': { 2: 1900, 4: 1600 }
+    };
+    return (table[storyId] && table[storyId][index]) || 1300;
+  }
+  function renderStoryProgress(p, count, render) {
+    if (p <= 0) {
+      render(0, 0);
+      return;
+    }
+    if (p >= count) {
+      render(count - 1, 1);
+      return;
+    }
+    var index = Math.floor(p);
+    var local = p - index;
+    if (local <= 0.0001 && index > 0) render(index - 1, 1);
+    else render(Math.min(count - 1, index), local);
+  }
+  function createStagePlayer(story, pin, count, render) {
+    var p = 0;
+    var target = 0;
+    var raf = 0;
+    var anim = null;
+    var started = false;
+    function scrollTarget() {
+      var rect = story.getBoundingClientRect();
+      var scrollable = lockedScrollable(story, pin);
+      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      var x = Math.max(0, Math.min(count - 0.001, progress * count));
+      var hyst = 0.045;
+      if (x >= target + 1 + hyst) return Math.min(count - 1, Math.floor(x));
+      if (x < target - hyst) return Math.max(0, Math.floor(x));
+      return target;
+    }
+    function stageOf(value) {
+      if (value <= 0) return 0;
+      return Math.min(count - 1, Math.max(0, Math.ceil(value - 0.0001) - 1));
+    }
+    function stopAnim() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      anim = null;
+    }
+    function playTo(toP, duration, done) {
+      stopAnim();
+      if (reduced || duration <= 0 || Math.abs(toP - p) < 0.001) {
+        p = toP;
+        renderStoryProgress(p, count, render);
+        if (done) done();
+        return;
+      }
+      var from = p;
+      var start = performance.now();
+      anim = { toP: toP };
+      function frame(now) {
+        var t = Math.min(1, (now - start) / duration);
+        var eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        p = from + (toP - from) * eased;
+        renderStoryProgress(p, count, render);
+        if (t < 1) raf = requestAnimationFrame(frame);
+        else {
+          raf = 0;
+          anim = null;
+          p = toP;
+          renderStoryProgress(p, count, render);
+          if (done) done();
+        }
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    function goTo(nextTarget) {
+      var currentStage = stageOf(p);
+      target = nextTarget;
+      if (reduced) {
+        stopAnim();
+        p = nextTarget + 1;
+        renderStoryProgress(p, count, render);
+        return;
+      }
+      var jump = Math.abs(nextTarget - currentStage) > 1;
+      if (nextTarget > currentStage) {
+        var afterCatch = function () {
+          if (target !== nextTarget) return;
+          p = nextTarget;
+          playTo(nextTarget + 1, stageAnimMs(story.id, nextTarget));
+        };
+        if (jump) playTo(currentStage + 1, 250, afterCatch);
+        else if (p < nextTarget) playTo(nextTarget, 250, afterCatch);
+        else afterCatch();
+      } else if (nextTarget < currentStage) {
+        var settle = nextTarget + 1;
+        if (jump) playTo(settle, 250);
+        else playTo(settle, stageAnimMs(story.id, currentStage));
+      } else if (p < nextTarget + 1 && !anim) {
+        playTo(nextTarget + 1, stageAnimMs(story.id, nextTarget));
+      }
+    }
+    function syncFromScroll() {
+      var next = scrollTarget();
+      if (!started) {
+        started = true;
+        target = next;
+        p = next;
+        goTo(next);
+        return;
+      }
+      if (next !== target) goTo(next);
+      else if (!anim) renderStoryProgress(p, count, render);
+    }
+    function redraw() {
+      renderStoryProgress(p, count, render);
+    }
+    return { syncFromScroll: syncFromScroll, redraw: redraw };
+  }
 
   function stackCard(kicker, title, lines) {
     return '<div class="story-stack-card"><span>' + kicker + '</span><b>' + title + '</b>' +
@@ -781,6 +902,7 @@
 
       paintNarration('las-slide-now', 'las-slide-next', 'las-count', lasNarration, index, local);
     }
+    var lasPlayer = null;
     function updateLas() {
       if (reduced) {
         measureLas();
@@ -789,16 +911,13 @@
         if (list) list.hidden = false;
         return;
       }
-      var rect = lasStory.getBoundingClientRect();
-      var scrollable = lockedScrollable(lasStory, lasPin);
-      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var paced = storyPace(progress, lasSteps.length);
-      renderLas(paced.index, paced.local);
+      if (!lasPlayer) lasPlayer = createStagePlayer(lasStory, lasPin, lasSteps.length, renderLas);
+      lasPlayer.syncFromScroll();
     }
     measureLas();
     updateLas();
     rafScroll(updateLas);
-    window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureLas(); updateLas(); });
+    window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureLas(); if (lasPlayer) lasPlayer.redraw(); else updateLas(); });
     window.addEventListener('orientationchange', function () { measureLas(); updateLas(); });
     }
   }
@@ -1030,6 +1149,7 @@
       }
       paintNarration('los-slide-now', 'los-slide-next', 'los-count', losNarration, index, local, index === 1 || index === 2 ? 0.88 : 0.68);
     }
+    var losPlayer = null;
     function updateLos() {
       if (reduced) {
         measureLos();
@@ -1038,11 +1158,8 @@
         if (list) list.hidden = false;
         return;
       }
-      var rect = losStory.getBoundingClientRect();
-      var scrollable = lockedScrollable(losStory, losPin);
-      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var paced = storyPace(progress, losSteps.length);
-      renderLos(paced.index, paced.local);
+      if (!losPlayer) losPlayer = createStagePlayer(losStory, losPin, losSteps.length, renderLos);
+      losPlayer.syncFromScroll();
     }
     measureLos();
     updateLos();
@@ -1192,20 +1309,8 @@
     return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   }
 
-  function update() {
+  function renderOrbit(current, local) {
     if (!stages.length || !label || !bar) return;
-    var track = document.getElementById('orbit-story');
-    var hold = document.getElementById('orbit-pin');
-    var current = 0;
-    var local = 0;
-    if (track && hold) {
-      var rect = track.getBoundingClientRect();
-      var scrollable = lockedScrollable(track, hold);
-      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var paced = storyPace(progress, stages.length);
-      current = paced.index;
-      local = paced.local;
-    }
     var travel = 0;
     var zoom = 0;
     var sceneT = 0;
@@ -1234,12 +1339,25 @@
     applyCamera(current, reduced ? 0 : zoom, sceneT > 0.15);
     paintScene(current, sceneT, reduced ? 1 : zoom);
     if (reduced) applyCamera(current, 0, false);
-    var pinEl = document.getElementById('orbit-pin');
-    if (pinEl && track) {
+  }
+  var orbitPlayer = null;
+  function update() {
+    if (!stages.length || !label || !bar) return;
+    var track = document.getElementById('orbit-story');
+    var hold = document.getElementById('orbit-pin');
+    if (reduced) {
+      renderOrbit(stages.length - 1, 1);
+      return;
+    }
+    if (track && hold) {
+      if (!orbitPlayer) orbitPlayer = createStagePlayer(track, hold, stages.length, renderOrbit);
+      orbitPlayer.syncFromScroll();
       var rect2 = track.getBoundingClientRect();
       var scrollable2 = lockedScrollable(track, hold);
       var progress2 = Math.max(0, Math.min(1, -rect2.top / scrollable2));
-      pinEl.style.opacity = progress2 > 0.985 ? String(1 - (progress2 - 0.985) / 0.015 * 0.35) : '1';
+      hold.style.opacity = progress2 > 0.985 ? String(1 - (progress2 - 0.985) / 0.015 * 0.35) : '1';
+    } else {
+      renderOrbit(0, 0);
     }
   }
   if (stackedStories && document.getElementById('orbit-story')) {
@@ -1489,6 +1607,7 @@
 
       paintNarration('tok-slide-now', 'tok-slide-next', 'tok-count', tokNarration, index, local);
     }
+    var tokPlayer = null;
     function updateTok() {
       if (reduced) {
         measureTok();
@@ -1498,11 +1617,8 @@
         tokPin.style.height = 'auto';
         return;
       }
-      var rect = tokStory.getBoundingClientRect();
-      var scrollable = lockedScrollable(tokStory, tokPin);
-      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var paced = storyPace(progress, tokSteps.length);
-      renderTok(paced.index, paced.local);
+      if (!tokPlayer) tokPlayer = createStagePlayer(tokStory, tokPin, tokSteps.length, renderTok);
+      tokPlayer.syncFromScroll();
     }
     measureTok();
     updateTok();
@@ -1587,6 +1703,7 @@
       paperPlace(signoff, (L.w - Math.min(L.w - 8, 360)) / 2, Math.max(4, L.h - 58), 1, paperSpan(p, 0.2, 0.45));
       paintNarration('rocky-slide-now', 'rocky-slide-next', 'rocky-count', rockyNarration, index, local);
     }
+    var rockyPlayer = null;
     function updateRocky() {
       if (reduced) {
         measureRocky();
@@ -1595,11 +1712,8 @@
         if (list) list.hidden = false;
         return;
       }
-      var rect = rockyStory.getBoundingClientRect();
-      var scrollable = lockedScrollable(rockyStory, rockyPin);
-      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var paced = storyPace(progress, rockySteps.length);
-      renderRocky(paced.index, paced.local);
+      if (!rockyPlayer) rockyPlayer = createStagePlayer(rockyStory, rockyPin, rockySteps.length, renderRocky);
+      rockyPlayer.syncFromScroll();
     }
     measureRocky();
     updateRocky();
@@ -1872,6 +1986,7 @@
         });
       });
     }
+    var docsPlayer = null;
     function updateDocs() {
       if (reduced) {
         fillDocsStatic();
@@ -1885,11 +2000,8 @@
         ], 1, 1);
         return;
       }
-      var rect = docsStory.getBoundingClientRect();
-      var scrollable = lockedScrollable(docsStory, docsPin);
-      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var paced = storyPace(progress, docsSteps.length);
-      renderDocs(paced.index, paced.local);
+      if (!docsPlayer) docsPlayer = createStagePlayer(docsStory, docsPin, docsSteps.length, renderDocs);
+      docsPlayer.syncFromScroll();
     }
     measureDocs();
     updateDocs();
@@ -1973,13 +2085,14 @@
     }
     function settledProgress(story, index) {
       var count = stageCount(story);
-      var settled = (index + 0.82) / count;
-      if (index >= count - 1) settled = Math.min(0.96, (index + 0.78) / count);
+      var settled = (index + 0.55) / count;
+      if (index >= count - 1) settled = Math.min(0.96, (index + 0.55) / count);
       return Math.min(0.985, settled);
     }
     function stageTiming(story, index) {
       var heavy = heavyStages[story.id] && heavyStages[story.id][index];
-      return { move: heavy ? 2400 : 1900, hold: heavy ? 3400 : 2800 };
+      var anim = stageAnimMs(story.id, index);
+      return { move: 800, hold: anim + (heavy ? 700 : 500) };
     }
     function stopAutoplayMotion() {
       autoplay.gen += 1;
