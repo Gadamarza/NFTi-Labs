@@ -1434,6 +1434,40 @@ body.los-page {
 }
 .record-row:last-child { border-bottom: 0; }
 .split-visual { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+.outcome-compare { margin-top: 2rem; }
+.outcome-primary { margin-top: 1rem; border-color: rgba(57, 255, 122, .45); }
+.outcome-primary .metric { font-size: 1.7rem; }
+.old-way {
+  margin: .9rem 0 0;
+  color: #8FA09B;
+  font-size: .82rem;
+  line-height: 1.45;
+}
+.old-way span {
+  display: inline-block;
+  margin-right: .45rem;
+  color: #A8B8B4;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .62rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.old-way b {
+  position: relative;
+  display: inline-block;
+  margin-right: .4rem;
+  color: #E4EEEA;
+  font-weight: 500;
+}
+.old-way b::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 54%;
+  height: 1.5px;
+  background: #ff8a8a;
+}
 .metric { font-size: 2rem; color: #fff; letter-spacing: -.03em; }
 .metric span { display: block; color: #7E908C; font-size: .82rem; margin-top: .3rem; }
 @media (max-width: 800px) {

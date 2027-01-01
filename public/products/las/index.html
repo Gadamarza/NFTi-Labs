@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701012130" />
-  <link rel="stylesheet" href="/css/nav.css" />
+  <link rel="stylesheet" href="/css/added.css?v=202701012200" />
+  <link rel="stylesheet" href="/css/nav.css?v=202701012200" />
 </head>
 <body class="las-page">
 <div id="site">
@@ -229,9 +229,14 @@
         <article class="glow-card clip reveal-step"><h3 class="text-white mt-4">Web3 ID</h3><p class="text-sage/70 text-sm mt-2">The Web3 ID is created and bound to the application. Personal data stays private.</p></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white mt-4">Sealed handoff</h3><p class="text-sage/70 text-sm mt-2">The sealed application is sent to the loan officer in the LOS, who is notified. LAS ends at that handoff.</p></article>
       </div>
-      <div class="split-visual">
-        <article class="glow-card clip reveal-step"><div class="added-kicker">Manual entry</div><p class="metric">Re-keying<span>Borrower documents and application data entered by hand.</span></p></article>
-        <article class="glow-card clip reveal-step"><div class="added-kicker">LAS</div><p class="metric">OCR<span>OCR fills the application, with no re-keying. Manual data entry drops out of the application cost.</span></p></article>
+      <div class="outcome-compare">
+        <div class="added-kicker">LAS</div>
+        <h2 class="tok-h2">No re-keying.</h2>
+        <article class="glow-card clip reveal-step outcome-primary">
+          <div class="added-kicker">LAS</div>
+          <p class="metric">OCR and form-field capture<span>OCR and form-field capture remove manual data entry.</span></p>
+        </article>
+        <p class="old-way"><span>The old way</span> <b>Manual re-keying</b> Borrower documents and application data entered by hand.</p>
       </div>
     </div>
   </section>
@@ -309,8 +314,8 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701012130"></script>
-<script src="/js/nav.js"></script>
+<script src="/js/added.js?v=202701012200"></script>
+<script src="/js/nav.js?v=202701012200"></script>
 
 
 </body>
