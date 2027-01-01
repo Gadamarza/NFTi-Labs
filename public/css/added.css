@@ -1,7 +1,134 @@
 /* Visual system for the added pages only. Original homepage styles are untouched. */
 .added-hero { padding: 7.5rem 0 3.5rem; }
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: min(86vh, 760px);
+  padding: 7.2rem 0 3.4rem;
+  background: #1C2120;
+}
+.page-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr);
+  gap: 2.4rem;
+  align-items: center;
+}
+.page-hero .added-title { max-width: none; font-size: clamp(2rem, 4.1vw, 3.7rem); }
+.page-hero .added-lead { max-width: 34rem; }
+.hero-visual {
+  position: relative;
+  min-height: 340px;
+}
+.hero-visual svg { width: 100%; height: auto; display: block; }
+.page-body { padding: 1rem 0 4.5rem; background: #1C2120; }
+.hero-las { background:
+  radial-gradient(ellipse at 82% 40%, rgba(45,168,255,.10), transparent 42%),
+  linear-gradient(180deg, #171c1b 0%, #1C2120 100%); }
+.hero-los { background:
+  linear-gradient(90deg, #1C2120 0%, #182022 55%, #1C2120 100%); }
+.hero-how { background:
+  radial-gradient(circle at 74% 48%, rgba(45,168,255,.12), transparent 36%),
+  #1C2120; }
+.hero-sec { background:
+  radial-gradient(ellipse at 70% 46%, rgba(57,255,122,.06), transparent 34%),
+  #161a19; }
+.hero-lend { background:
+  radial-gradient(ellipse at 78% 50%, rgba(45,168,255,.08), transparent 40%),
+  #1C2120; }
+.hero-inv {
+  min-height: min(92vh, 820px);
+  background:
+    radial-gradient(ellipse at 18% 20%, rgba(45,168,255,.16), transparent 36%),
+    radial-gradient(ellipse at 88% 78%, rgba(126,144,140,.12), transparent 34%),
+    linear-gradient(160deg, #121615 0%, #1C2120 48%, #141918 100%);
+}
+.hero-inv .page-hero-inner { align-items: start; padding-top: .4rem; }
+.inv-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.inv-panel {
+  border: 1px solid rgba(168,184,180,.28);
+  background: rgba(12,15,14,.82);
+  padding: 1.35rem 1.25rem 1.2rem;
+  box-shadow: 0 18px 50px rgba(0,0,0,.28);
+}
+.las-sheet { transform-box: fill-box; transform-origin: center; }
+.las-sheet-a { animation: las-a 2.2s ease-out both; }
+.las-sheet-b { animation: las-b 2.4s ease-out both; }
+.las-line { animation: las-line 2.8s ease-out both; }
+.las-stamp { animation: las-stamp 3.1s ease-out both; }
+@keyframes las-a {
+  0% { transform: translate(-18px, 14px) rotate(-5deg); opacity: .4; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes las-b {
+  0% { transform: translate(14px, -10px) rotate(4deg); opacity: .35; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes las-line {
+  0%, 35% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes las-stamp {
+  0%, 55% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.los-file, .sec-hash { transform-box: fill-box; }
+.los-file { animation: los-file 10s linear infinite; }
+@keyframes los-file {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(392px); }
+}
+.los-stage { opacity: .45; }
+.los-stage { animation: los-stage 10s linear infinite; }
+.los-stage-1 { animation-delay: 0s; }
+.los-stage-2 { animation-delay: 2s; }
+.los-stage-3 { animation-delay: 4s; }
+.los-stage-4 { animation-delay: 6s; }
+.los-stage-5 { animation-delay: 8s; }
+@keyframes los-stage {
+  0%, 12% { opacity: 1; }
+  20%, 100% { opacity: .4; }
+}
+.orbit-pulse { filter: drop-shadow(0 0 6px rgba(45,168,255,.8)); }
+.sec-hash { animation: sec-hash 7s ease-in-out infinite; }
+@keyframes sec-hash {
+  0% { transform: translateX(0); opacity: 0; }
+  12% { opacity: 1; }
+  78% { transform: translateX(210px); opacity: 1; }
+  100% { transform: translateX(210px); opacity: 0; }
+}
+.lend-flow {
+  stroke-dasharray: 6 10;
+  animation: lend-flow 8s linear infinite;
+}
+@keyframes lend-flow { to { stroke-dashoffset: -160; } }
+.lend-node { animation: lend-node 3.6s ease-in-out infinite; }
+@keyframes lend-node {
+  0%, 100% { opacity: .45; }
+  50% { opacity: 1; }
+}
 @media (max-width: 900px) {
-  .added-hero { padding-top: 11.5rem; }
+  .added-hero { padding-top: 6.4rem; }
+  .page-hero { min-height: 0; padding: 6.2rem 0 2.4rem; }
+  .page-hero-inner { grid-template-columns: 1fr; gap: 1.4rem; }
+  .page-hero .added-title { max-width: none; }
+  .hero-visual { min-height: 240px; }
+  .los-file { animation-name: los-file-m; }
+  @keyframes los-file-m {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(248px); }
+  }
 }
 .added-kicker { font-family: 'JetBrains Mono', monospace; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: #2DA8FF; }
 .added-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #fff; letter-spacing: -.03em; line-height: .98; font-size: clamp(2.2rem, 5vw, 4.4rem); margin-top: 1rem; }
@@ -49,4 +176,9 @@
   .reveal-step { opacity: 1; transform: none; transition: none; }
   .pulse, .connector-pulse { animation: none; }
   .connector-pulse { display: none; }
+  .las-sheet-a, .las-sheet-b, .las-sheet-c, .las-line, .las-stamp,
+  .los-file, .los-stage, .sec-hash, .lend-flow, .lend-node { animation: none; }
+  .las-line, .las-stamp { opacity: 1; transform: none; }
+  .los-stage { opacity: 1; }
+  .orbit-motion { display: none; }
 }

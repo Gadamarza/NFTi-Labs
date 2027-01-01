@@ -1548,6 +1548,7 @@
     #skip-intro kbd { font-family:inherit; font-size:.62rem; padding:1px 5px; border:1px solid rgba(126,144,140,.35); color:#7E908C; letter-spacing:.08em; }
     @media (prefers-reduced-motion: reduce) { #preloader, #scatter-canvas, #skip-intro { display:none !important; } #site { display:block !important; opacity:1 !important; } }
   </style>
+  <link rel="stylesheet" href="/css/nav.css" />
 </head>
 
 <body>
@@ -1616,24 +1617,58 @@
           </svg>
         </span>
       </div>
-      <div class="flex items-center gap-4 sm:gap-6 text-[10px] sm:text-xs tracking-widest uppercase text-sage/60 font-grotesk font-medium">
-        <a href="#" data-view-link="home" class="hover:text-sage transition-colors duration-200">Home</a>
-        <a href="#" data-view-link="products" class="hover:text-sage transition-colors duration-200">Products</a>
-        <a href="#" data-view-link="about" class="hover:text-sage transition-colors duration-200">About</a>
-        <a href="#contact"  class="hover:text-sage transition-colors duration-200">Contact</a>
-        <a href="/products/las/" class="hover:text-sage transition-colors duration-200">LAS</a>
-        <a href="/products/los/" class="hover:text-sage transition-colors duration-200">LOS</a>
-        <a href="/how-it-works/" class="hover:text-sage transition-colors duration-200">How it works</a>
-        <a href="/security/" class="hover:text-sage transition-colors duration-200">Security</a>
-        <a href="/lenders/" class="hover:text-sage transition-colors duration-200">Lenders</a>
-        <a href="/investors/" class="hover:text-sage transition-colors duration-200">Investors</a>
+      
+      <div class="nav-end">
+      <div class="nav-desktop" aria-label="Primary">
+        <a href="#" data-view-link="home">Home</a>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Products <span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-menu" role="menu">
+            <a href="#" data-view-link="products" role="menuitem">Overview</a>
+            <a href="/products/las/" role="menuitem">LAS</a>
+            <a href="/products/los/" role="menuitem">LOS</a>
+          </div>
+        </div>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Platform <span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-menu" role="menu">
+            <a href="/how-it-works/" role="menuitem">How it works</a>
+            <a href="/security/" role="menuitem">Security &amp; audit trail</a>
+          </div>
+        </div>
+        <a href="/lenders/">For lenders</a>
+        <a href="#" data-view-link="about">About</a>
       </div>
-      <a href="#contact"
-         class="hidden md:inline-flex text-xs tracking-widest uppercase border border-sage text-sage px-4 py-2 font-grotesk font-semibold hover:bg-sage hover:text-charcoal transition-all duration-200">
-        Connect
-      </a>
+      <a class="nav-cta" href="/investors/">Investors</a>
+      <button class="nav-burger" id="nav-burger" type="button" aria-expanded="false" aria-controls="nav-sheet">Menu</button>
+      </div>
+
     </div>
   </nav>
+
+      <div class="nav-sheet" id="nav-sheet" role="dialog" aria-label="Site menu">
+        <div class="nav-sheet-top">
+          <span class="brand-lockup">NFTi LABS</span>
+          <button class="nav-burger" id="nav-sheet-close" type="button">Close</button>
+        </div>
+        <a href="#" data-view-link="home">Home</a>
+        <button class="group-toggle" type="button" aria-expanded="false" aria-controls="sheet-products">Products</button>
+        <div class="group-panel" id="sheet-products">
+          <a href="#" data-view-link="products">Overview</a>
+          <a href="/products/las/">LAS</a>
+          <a href="/products/los/">LOS</a>
+        </div>
+        <button class="group-toggle" type="button" aria-expanded="false" aria-controls="sheet-platform">Platform</button>
+        <div class="group-panel" id="sheet-platform">
+          <a href="/how-it-works/">How it works</a>
+          <a href="/security/">Security &amp; audit trail</a>
+        </div>
+        <a href="/lenders/">For lenders</a>
+        <a href="#" data-view-link="about">About</a>
+        <a href="#contact">Contact</a>
+        <a class="sheet-cta" href="/investors/">Investors · request access</a>
+      </div>
+
 
   <div id="home-view" class="page-view active">
     <!-- ── HERO ── -->
@@ -2091,14 +2126,20 @@
         </div>
 
       </div>
-      <div class="flex flex-wrap gap-4 mb-8 text-[10px] sm:text-xs tracking-widest uppercase text-sage/60 font-grotesk font-medium">
-        <a href="/products/las/" class="hover:text-sage transition-colors duration-200">LAS</a>
-        <a href="/products/los/" class="hover:text-sage transition-colors duration-200">LOS</a>
-        <a href="/how-it-works/" class="hover:text-sage transition-colors duration-200">How it works</a>
-        <a href="/security/" class="hover:text-sage transition-colors duration-200">Security</a>
-        <a href="/lenders/" class="hover:text-sage transition-colors duration-200">Lenders</a>
-        <a href="/investors/" class="hover:text-sage transition-colors duration-200">Investors</a>
+      
+      <div class="footer-sitemap">
+        <a href="#">Home</a>
+        <a href="#" data-view-link="products">Products</a>
+        <a href="/products/las/">LAS</a>
+        <a href="/products/los/">LOS</a>
+        <a href="/how-it-works/">How it works</a>
+        <a href="/security/">Security</a>
+        <a href="/lenders/">For lenders</a>
+        <a href="#" data-view-link="about">About</a>
+        <a href="/investors/">Investors</a>
+        <a href="#contact">Contact</a>
       </div>
+
       <div class="border-t border-sage/10 pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="text-sage/30 text-xs font-mono tracking-wide">© 2024 <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>. All rights reserved.</div>
         <div class="text-sage/30 text-xs font-mono tracking-wide">
@@ -3955,5 +3996,6 @@ function handleSubmit(e) {
   else if (btn) btn.hidden = false; /* static markup, revealed only while the intro plays */
 })();
 </script>
+<script src="/js/nav.js"></script>
 </body>
 </html>

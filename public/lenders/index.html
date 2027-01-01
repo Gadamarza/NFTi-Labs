@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
   <link rel="stylesheet" href="/css/added.css" />
+  <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body>
 <div id="site">
@@ -21,29 +22,95 @@
         <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>
         <span class="nav-emblem-wrap" aria-hidden="true"><img class="nav-emblem-base" src="/NFTi Emblem.png" alt=""></span>
       </a>
-      <div class="flex items-center gap-4 sm:gap-6 text-[10px] sm:text-xs tracking-widest uppercase text-sage/60 font-grotesk font-medium">
-        <a href="/" class="hover:text-sage transition-colors duration-200">Home</a>
-        <a href="/" class="hover:text-sage transition-colors duration-200">Products</a>
-        <a href="/" class="hover:text-sage transition-colors duration-200">About</a>
-        <a href="/#contact" class="hover:text-sage transition-colors duration-200">Contact</a>
-        <a href="/products/las/" class="hover:text-sage transition-colors duration-200">LAS</a>
-        <a href="/products/los/" class="hover:text-sage transition-colors duration-200">LOS</a>
-        <a href="/how-it-works/" class="hover:text-sage transition-colors duration-200">How it works</a>
-        <a href="/security/" class="hover:text-sage transition-colors duration-200">Security</a>
-        <a href="/lenders/" class="hover:text-sage transition-colors duration-200">Lenders</a>
-        <a href="/investors/" class="hover:text-sage transition-colors duration-200">Investors</a>
+      
+      <div class="nav-end">
+      <div class="nav-desktop" aria-label="Primary">
+        <a href="/">Home</a>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Products <span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-menu" role="menu">
+            <a href="/?view=products" role="menuitem">Overview</a>
+            <a href="/products/las/" role="menuitem">LAS</a>
+            <a href="/products/los/" role="menuitem">LOS</a>
+          </div>
+        </div>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Platform <span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-menu" role="menu">
+            <a href="/how-it-works/" role="menuitem">How it works</a>
+            <a href="/security/" role="menuitem">Security &amp; audit trail</a>
+          </div>
+        </div>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
       </div>
-      <a href="/#contact" class="hidden md:inline-flex text-xs tracking-widest uppercase border border-sage text-sage px-4 py-2 font-grotesk font-semibold hover:bg-sage hover:text-charcoal transition-all duration-200">Connect</a>
+      <a class="nav-cta" href="/investors/">Investors</a>
+      <button class="nav-burger" id="nav-burger" type="button" aria-expanded="false" aria-controls="nav-sheet">Menu</button>
+      </div>
+
     </div>
   </nav>
+  
+      <div class="nav-sheet" id="nav-sheet" role="dialog" aria-label="Site menu">
+        <div class="nav-sheet-top">
+          <span class="brand-lockup">NFTi LABS</span>
+          <button class="nav-burger" id="nav-sheet-close" type="button">Close</button>
+        </div>
+        <a href="/">Home</a>
+        <button class="group-toggle" type="button" aria-expanded="false" aria-controls="sheet-products">Products</button>
+        <div class="group-panel" id="sheet-products">
+          <a href="/?view=products">Overview</a>
+          <a href="/products/las/">LAS</a>
+          <a href="/products/los/">LOS</a>
+        </div>
+        <button class="group-toggle" type="button" aria-expanded="false" aria-controls="sheet-platform">Platform</button>
+        <div class="group-panel" id="sheet-platform">
+          <a href="/how-it-works/">How it works</a>
+          <a href="/security/">Security &amp; audit trail</a>
+        </div>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
+        <a href="/#contact">Contact</a>
+        <a class="sheet-cta" href="/investors/">Investors · request access</a>
+      </div>
 
 
-  <section class="about-grid-bg added-hero">
+
+  <section class="page-hero hero-lend">
+    <div class="page-hero-inner">
+      <div>
+        <div class="added-kicker">For lenders and brokers</div>
+        <h1 class="added-title">NFTi brings that efficiency to every lender.</h1>
+        <p class="added-lead">Mortgages are profitable. Bloated costs are eating the margin. The average cost to originate one mortgage is $11,615 (Q3 2026).</p>
+      </div>
+      <div class="hero-visual">
+<svg viewBox="0 0 540 340" role="img" aria-label="Abstract national lending network with flowing capital lines">
+  <path d="M78 92 C92 70, 128 62, 162 68 C188 58, 214 64, 242 60 C278 54, 312 62, 346 58 C378 54, 412 66, 438 78 C458 88, 470 108, 466 128 C478 142, 470 158, 454 166 C448 184, 430 196, 412 204 C404 222, 386 236, 364 232 C348 248, 322 246, 304 236 C286 250, 258 248, 238 236 C214 248, 186 242, 166 228 C142 236, 118 224, 104 204 C86 196, 74 174, 78 152 C66 136, 68 110, 78 92 Z" fill="rgba(126,144,140,.06)" stroke="rgba(168,184,180,.62)"/>
+  <g class="lend-flow" fill="none" stroke="#2DA8FF" stroke-width="1.2">
+    <path d="M118 128 C170 108, 214 118, 258 142"/>
+    <path d="M258 142 C318 168, 368 150, 430 124"/>
+    <path d="M146 196 C206 176, 258 190, 318 214"/>
+    <path d="M118 128 C128 164, 136 184, 146 196"/>
+    <path d="M258 142 C270 176, 292 198, 318 214"/>
+    <path d="M318 214 C360 228, 392 214, 424 188"/>
+  </g>
+  <g fill="#2DA8FF">
+    <circle class="lend-node" cx="118" cy="128" r="4"/>
+    <circle class="lend-node" cx="258" cy="142" r="5"/>
+    <circle class="lend-node" cx="430" cy="124" r="4"/>
+    <circle class="lend-node" cx="146" cy="196" r="4"/>
+    <circle class="lend-node" cx="318" cy="214" r="4"/>
+    <circle class="lend-node" cx="214" cy="108" r="3.5"/>
+    <circle class="lend-node" cx="372" cy="176" r="3.5"/>
+  </g>
+  <text x="62" y="312" fill="#7E908C" font-size="12" font-family="JetBrains Mono">NATIONAL LENDING NETWORK</text>
+</svg>
+</div>
+    </div>
+  </section>
+  <section class="page-body">
     <div class="max-w-7xl mx-auto px-6">
-      <div class="added-kicker">For lenders and brokers</div>
-      <h1 class="added-title">NFTi brings that efficiency to every lender.</h1>
-      <p class="added-lead">Mortgages are profitable. Bloated costs are eating the margin. The average cost to originate one mortgage is $11,615 (Q3 2026).</p>
-      <div class="grid md:grid-cols-3 gap-6 mt-10">
+      <div class="grid md:grid-cols-3 gap-6">
         <article class="glow-card clip reveal-step"><div class="added-kicker">Top quartile</div><p class="metric">$6,900<span>Cost to originate per loan.</span></p></article>
         <article class="glow-card clip reveal-step"><div class="added-kicker">Average</div><p class="metric">$11,600<span>Cost to originate per loan.</span></p></article>
         <article class="glow-card clip reveal-step"><div class="added-kicker">Bottom quartile</div><p class="metric">$16,500<span>Cost to originate per loan.</span></p></article>
@@ -53,20 +120,6 @@
         <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="6" width="16" height="12"/><path d="M4 12h16"/></svg></div><h3 class="text-white text-xl mt-4">Less re-keying</h3><p class="text-sage/70 text-sm mt-2">OCR and form-field integration removes manual data entry.</p></article>
         <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h12"/><path d="M13 8l4 4-4 4"/></svg></div><h3 class="text-white text-xl mt-4">Fewer handoffs</h3><p class="text-sage/70 text-sm mt-2">Agentic workflows unify processing, underwriting and closing.</p></article>
         <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/></svg></div><h3 class="text-white text-xl mt-4">Traceable file</h3><p class="text-sage/70 text-sm mt-2">The public chain holds a hash only. PII stays off-chain.</p></article>
-      </div>
-      <div class="glow-card clip reveal-step" style="margin-top:1.5rem;">
-        <div class="added-kicker">A simple path</div>
-        <svg class="diagram" viewBox="0 0 680 140" role="img" aria-label="Onboarding path without named partners">
-          <rect x="16" y="30" width="180" height="80" fill="none" stroke="#7E908C"/>
-          <text x="36" y="76" fill="#fff" font-size="14" font-family="Space Grotesk">Request a brief</text>
-          <path d="M196 70 H250" stroke="#2DA8FF"/>
-          <rect x="250" y="30" width="180" height="80" fill="none" stroke="#2DA8FF"/>
-          <text x="270" y="76" fill="#fff" font-size="14" font-family="Space Grotesk">LAS and LOS</text>
-          <path d="M430 70 H484" stroke="#2DA8FF"/>
-          <rect x="484" y="30" width="180" height="80" fill="none" stroke="#39FF7A"/>
-          <text x="500" y="68" fill="#fff" font-size="14" font-family="Space Grotesk">January 2027</text>
-          <text x="500" y="90" fill="#A8B8B4" font-size="12" font-family="Space Grotesk">Production-ready</text>
-        </svg>
       </div>
       <p class="text-sage/70 text-sm mt-6">We sell through broker channels that already exist, including the wholesale channel and leading wholesale lenders. Channel size is an addressable market, not an assumed capture.</p>
       <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
@@ -107,13 +160,17 @@
           </form>
         </div>
       </div>
-      <div class="flex flex-wrap gap-4 mb-8 text-[10px] sm:text-xs tracking-widest uppercase text-sage/60 font-grotesk font-medium">
-        <a href="/products/las/" class="hover:text-sage transition-colors duration-200">LAS</a>
-        <a href="/products/los/" class="hover:text-sage transition-colors duration-200">LOS</a>
-        <a href="/how-it-works/" class="hover:text-sage transition-colors duration-200">How it works</a>
-        <a href="/security/" class="hover:text-sage transition-colors duration-200">Security</a>
-        <a href="/lenders/" class="hover:text-sage transition-colors duration-200">Lenders</a>
-        <a href="/investors/" class="hover:text-sage transition-colors duration-200">Investors</a>
+      <div class="footer-sitemap">
+        <a href="/">Home</a>
+        <a href="/?view=products">Products</a>
+        <a href="/products/las/">LAS</a>
+        <a href="/products/los/">LOS</a>
+        <a href="/how-it-works/">How it works</a>
+        <a href="/security/">Security</a>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
+        <a href="/investors/">Investors</a>
+        <a href="/#contact">Contact</a>
       </div>
       <div class="border-t border-sage/10 pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="text-sage/30 text-xs font-mono tracking-wide">© 2024 <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>. All rights reserved.</div>
@@ -143,6 +200,7 @@
   }
 </script>
 <script src="/js/added.js"></script>
+<script src="/js/nav.js"></script>
 
 
 </body>

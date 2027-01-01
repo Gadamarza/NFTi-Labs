@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
   <link rel="stylesheet" href="/css/added.css" />
+  <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body>
 <div id="site">
@@ -21,48 +22,103 @@
         <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>
         <span class="nav-emblem-wrap" aria-hidden="true"><img class="nav-emblem-base" src="/NFTi Emblem.png" alt=""></span>
       </a>
-      <div class="flex items-center gap-4 sm:gap-6 text-[10px] sm:text-xs tracking-widest uppercase text-sage/60 font-grotesk font-medium">
-        <a href="/" class="hover:text-sage transition-colors duration-200">Home</a>
-        <a href="/" class="hover:text-sage transition-colors duration-200">Products</a>
-        <a href="/" class="hover:text-sage transition-colors duration-200">About</a>
-        <a href="/#contact" class="hover:text-sage transition-colors duration-200">Contact</a>
-        <a href="/products/las/" class="hover:text-sage transition-colors duration-200">LAS</a>
-        <a href="/products/los/" class="hover:text-sage transition-colors duration-200">LOS</a>
-        <a href="/how-it-works/" class="hover:text-sage transition-colors duration-200">How it works</a>
-        <a href="/security/" class="hover:text-sage transition-colors duration-200">Security</a>
-        <a href="/lenders/" class="hover:text-sage transition-colors duration-200">Lenders</a>
-        <a href="/investors/" class="hover:text-sage transition-colors duration-200">Investors</a>
+      
+      <div class="nav-end">
+      <div class="nav-desktop" aria-label="Primary">
+        <a href="/">Home</a>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Products <span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-menu" role="menu">
+            <a href="/?view=products" role="menuitem">Overview</a>
+            <a href="/products/las/" role="menuitem">LAS</a>
+            <a href="/products/los/" role="menuitem">LOS</a>
+          </div>
+        </div>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Platform <span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-menu" role="menu">
+            <a href="/how-it-works/" role="menuitem">How it works</a>
+            <a href="/security/" role="menuitem">Security &amp; audit trail</a>
+          </div>
+        </div>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
       </div>
-      <a href="/#contact" class="hidden md:inline-flex text-xs tracking-widest uppercase border border-sage text-sage px-4 py-2 font-grotesk font-semibold hover:bg-sage hover:text-charcoal transition-all duration-200">Connect</a>
+      <a class="nav-cta" href="/investors/">Investors</a>
+      <button class="nav-burger" id="nav-burger" type="button" aria-expanded="false" aria-controls="nav-sheet">Menu</button>
+      </div>
+
     </div>
   </nav>
-
-
-  <section class="about-grid-bg added-hero">
-    <div class="max-w-7xl mx-auto px-6">
-      <div class="added-kicker">Security and audit trail</div>
-      <h1 class="added-title">PII never goes on the public chain.</h1>
-      <p class="added-lead">Three ledgers and an off-chain warehouse. The public XRPL ledger holds a referenceable hash key and Web3 ID only. No PII, no loan documents, no URLA.</p>
-      <div class="glow-card clip reveal-step" style="margin-top:1.5rem;">
-        <svg class="diagram" viewBox="0 0 680 280" role="img" aria-label="Private data stays off the public ledger">
-          <rect x="20" y="30" width="180" height="100" fill="none" stroke="#7E908C"/>
-          <text x="36" y="70" fill="#fff" font-size="14" font-family="Space Grotesk">User wallet</text>
-          <text x="36" y="94" fill="#A8B8B4" font-size="12" font-family="Space Grotesk">PII and documents</text>
-          <rect x="20" y="150" width="180" height="100" fill="none" stroke="#7E908C"/>
-          <text x="36" y="190" fill="#fff" font-size="14" font-family="Space Grotesk">Private ledgers</text>
-          <text x="36" y="214" fill="#A8B8B4" font-size="12" font-family="Space Grotesk">Loan file stays here</text>
-          <path d="M200 80 H300 M200 200 H300" stroke="#7E908C"/>
-          <rect x="300" y="90" width="160" height="100" fill="none" stroke="#2DA8FF"/>
-          <text x="322" y="135" fill="#2DA8FF" font-size="13" font-family="JetBrains Mono">HASH ONLY</text>
-          <text x="322" y="158" fill="#fff" font-size="13" font-family="Space Grotesk">Web3 ID</text>
-          <path d="M460 140 H520" stroke="#39FF7A"/>
-          <circle class="pulse" cx="490" cy="140" r="4" fill="#39FF7A"/>
-          <rect x="520" y="90" width="140" height="100" fill="none" stroke="#39FF7A"/>
-          <text x="538" y="135" fill="#fff" font-size="14" font-family="Space Grotesk">Public XRPL</text>
-          <text x="538" y="158" fill="#A8B8B4" font-size="12" font-family="Space Grotesk">No PII</text>
-        </svg>
+  
+      <div class="nav-sheet" id="nav-sheet" role="dialog" aria-label="Site menu">
+        <div class="nav-sheet-top">
+          <span class="brand-lockup">NFTi LABS</span>
+          <button class="nav-burger" id="nav-sheet-close" type="button">Close</button>
+        </div>
+        <a href="/">Home</a>
+        <button class="group-toggle" type="button" aria-expanded="false" aria-controls="sheet-products">Products</button>
+        <div class="group-panel" id="sheet-products">
+          <a href="/?view=products">Overview</a>
+          <a href="/products/las/">LAS</a>
+          <a href="/products/los/">LOS</a>
+        </div>
+        <button class="group-toggle" type="button" aria-expanded="false" aria-controls="sheet-platform">Platform</button>
+        <div class="group-panel" id="sheet-platform">
+          <a href="/how-it-works/">How it works</a>
+          <a href="/security/">Security &amp; audit trail</a>
+        </div>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
+        <a href="/#contact">Contact</a>
+        <a class="sheet-cta" href="/investors/">Investors · request access</a>
       </div>
-      <div class="grid md:grid-cols-2 gap-6 mt-10">
+
+
+
+  <section class="page-hero hero-sec">
+    <div class="page-hero-inner">
+      <div>
+        <div class="added-kicker">Security and audit trail</div>
+        <h1 class="added-title">PII never goes on the public chain.</h1>
+        <p class="added-lead">Three ledgers and an off-chain warehouse. The public XRPL ledger holds a referenceable hash key and Web3 ID only. No PII, no loan documents, no URLA.</p>
+      </div>
+      <div class="hero-visual">
+<svg viewBox="0 0 520 320" role="img" aria-label="Private data stays in the vault and only a hash crosses to the public chain">
+  <g stroke="rgba(126,144,140,.28)">
+    <path d="M16 36 H504 M16 76 H504 M16 116 H504 M16 156 H504 M16 196 H504 M16 236 H504 M16 276 H504"/>
+    <path d="M56 16 V304 M112 16 V304 M168 16 V304 M224 16 V304 M280 16 V304 M336 16 V304 M392 16 V304 M448 16 V304"/>
+  </g>
+  <rect x="24" y="70" width="138" height="168" fill="#141918" stroke="#7E908C"/>
+  <text x="40" y="98" fill="#A8B8B4" font-size="11" font-family="JetBrains Mono">VAULT</text>
+  <text x="40" y="128" fill="#fff" font-size="14" font-family="Space Grotesk">PII</text>
+  <text x="40" y="152" fill="#fff" font-size="14" font-family="Space Grotesk">Documents</text>
+  <text x="40" y="176" fill="#fff" font-size="14" font-family="Space Grotesk">URLA</text>
+  <text x="40" y="210" fill="#7E908C" font-size="12" font-family="Space Grotesk">Stays private</text>
+  <path d="M162 154 H196" stroke="#7E908C"/>
+  <polygon points="268,62 332,98 332,186 268,222 204,186 204,98" fill="#161b1a" stroke="#2DA8FF"/>
+  <polygon points="268,86 310,110 310,174 268,198 226,174 226,110" fill="none" stroke="rgba(45,168,255,.5)"/>
+  <text x="232" y="148" fill="#2DA8FF" font-size="12" font-family="JetBrains Mono">HASH ONLY</text>
+  <path d="M332 154 H368" stroke="#39FF7A"/>
+  <g class="sec-hash">
+    <rect x="168" y="140" width="64" height="28" fill="#1C2120" stroke="#39FF7A"/>
+    <text x="180" y="159" fill="#39FF7A" font-size="11" font-family="JetBrains Mono">HASH</text>
+  </g>
+  <g fill="#141918" stroke="#39FF7A">
+    <rect x="376" y="78" width="56" height="56"/>
+    <rect x="440" y="78" width="56" height="56"/>
+    <rect x="376" y="146" width="56" height="56"/>
+    <rect x="440" y="146" width="56" height="56"/>
+  </g>
+  <text x="376" y="230" fill="#A8B8B4" font-size="12" font-family="Space Grotesk">Public XRPL</text>
+  <text x="376" y="250" fill="#7E908C" font-size="12" font-family="Space Grotesk">No PII</text>
+</svg>
+</div>
+    </div>
+  </section>
+  <section class="page-body">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid md:grid-cols-2 gap-6">
         <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="11" width="12" height="9"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/></svg></div><h3 class="text-white text-xl mt-4">Stays private</h3><p class="text-sage/70 text-sm mt-2">Personal data, documents, loan-level data, and MBS records stay in the user wallet, the private ledgers, and the off-chain warehouse.</p></article>
         <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/></svg></div><h3 class="text-white text-xl mt-4">Goes on-chain</h3><p class="text-sage/70 text-sm mt-2">A referenceable hash key and Web3 ID only. No PII, no loan documents, no URLA.</p></article>
       </div>
@@ -109,13 +165,17 @@
           </form>
         </div>
       </div>
-      <div class="flex flex-wrap gap-4 mb-8 text-[10px] sm:text-xs tracking-widest uppercase text-sage/60 font-grotesk font-medium">
-        <a href="/products/las/" class="hover:text-sage transition-colors duration-200">LAS</a>
-        <a href="/products/los/" class="hover:text-sage transition-colors duration-200">LOS</a>
-        <a href="/how-it-works/" class="hover:text-sage transition-colors duration-200">How it works</a>
-        <a href="/security/" class="hover:text-sage transition-colors duration-200">Security</a>
-        <a href="/lenders/" class="hover:text-sage transition-colors duration-200">Lenders</a>
-        <a href="/investors/" class="hover:text-sage transition-colors duration-200">Investors</a>
+      <div class="footer-sitemap">
+        <a href="/">Home</a>
+        <a href="/?view=products">Products</a>
+        <a href="/products/las/">LAS</a>
+        <a href="/products/los/">LOS</a>
+        <a href="/how-it-works/">How it works</a>
+        <a href="/security/">Security</a>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
+        <a href="/investors/">Investors</a>
+        <a href="/#contact">Contact</a>
       </div>
       <div class="border-t border-sage/10 pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="text-sage/30 text-xs font-mono tracking-wide">© 2024 <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>. All rights reserved.</div>
@@ -145,6 +205,7 @@
   }
 </script>
 <script src="/js/added.js"></script>
+<script src="/js/nav.js"></script>
 
 
 </body>

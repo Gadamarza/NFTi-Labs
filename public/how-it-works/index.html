@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
   <link rel="stylesheet" href="/css/added.css" />
+  <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body>
 <div id="site">
@@ -21,29 +22,97 @@
         <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>
         <span class="nav-emblem-wrap" aria-hidden="true"><img class="nav-emblem-base" src="/NFTi Emblem.png" alt=""></span>
       </a>
-      <div class="flex items-center gap-4 sm:gap-6 text-[10px] sm:text-xs tracking-widest uppercase text-sage/60 font-grotesk font-medium">
-        <a href="/" class="hover:text-sage transition-colors duration-200">Home</a>
-        <a href="/" class="hover:text-sage transition-colors duration-200">Products</a>
-        <a href="/" class="hover:text-sage transition-colors duration-200">About</a>
-        <a href="/#contact" class="hover:text-sage transition-colors duration-200">Contact</a>
-        <a href="/products/las/" class="hover:text-sage transition-colors duration-200">LAS</a>
-        <a href="/products/los/" class="hover:text-sage transition-colors duration-200">LOS</a>
-        <a href="/how-it-works/" class="hover:text-sage transition-colors duration-200">How it works</a>
-        <a href="/security/" class="hover:text-sage transition-colors duration-200">Security</a>
-        <a href="/lenders/" class="hover:text-sage transition-colors duration-200">Lenders</a>
-        <a href="/investors/" class="hover:text-sage transition-colors duration-200">Investors</a>
+      
+      <div class="nav-end">
+      <div class="nav-desktop" aria-label="Primary">
+        <a href="/">Home</a>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Products <span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-menu" role="menu">
+            <a href="/?view=products" role="menuitem">Overview</a>
+            <a href="/products/las/" role="menuitem">LAS</a>
+            <a href="/products/los/" role="menuitem">LOS</a>
+          </div>
+        </div>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Platform <span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-menu" role="menu">
+            <a href="/how-it-works/" role="menuitem">How it works</a>
+            <a href="/security/" role="menuitem">Security &amp; audit trail</a>
+          </div>
+        </div>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
       </div>
-      <a href="/#contact" class="hidden md:inline-flex text-xs tracking-widest uppercase border border-sage text-sage px-4 py-2 font-grotesk font-semibold hover:bg-sage hover:text-charcoal transition-all duration-200">Connect</a>
+      <a class="nav-cta" href="/investors/">Investors</a>
+      <button class="nav-burger" id="nav-burger" type="button" aria-expanded="false" aria-controls="nav-sheet">Menu</button>
+      </div>
+
     </div>
   </nav>
+  
+      <div class="nav-sheet" id="nav-sheet" role="dialog" aria-label="Site menu">
+        <div class="nav-sheet-top">
+          <span class="brand-lockup">NFTi LABS</span>
+          <button class="nav-burger" id="nav-sheet-close" type="button">Close</button>
+        </div>
+        <a href="/">Home</a>
+        <button class="group-toggle" type="button" aria-expanded="false" aria-controls="sheet-products">Products</button>
+        <div class="group-panel" id="sheet-products">
+          <a href="/?view=products">Overview</a>
+          <a href="/products/las/">LAS</a>
+          <a href="/products/los/">LOS</a>
+        </div>
+        <button class="group-toggle" type="button" aria-expanded="false" aria-controls="sheet-platform">Platform</button>
+        <div class="group-panel" id="sheet-platform">
+          <a href="/how-it-works/">How it works</a>
+          <a href="/security/">Security &amp; audit trail</a>
+        </div>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
+        <a href="/#contact">Contact</a>
+        <a class="sheet-cta" href="/investors/">Investors · request access</a>
+      </div>
 
 
-  <section class="about-grid-bg added-hero">
+
+  <section class="page-hero hero-how">
+    <div class="page-hero-inner">
+      <div>
+        <div class="added-kicker">How it works</div>
+        <h1 class="added-title">From application to post-close.</h1>
+        <p class="added-lead">LAS covers intake and processing. LOS carries origination through closing. The audit record builds on the same loan file. The public ledger receives a hash only.</p>
+        <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
+      </div>
+      <div class="hero-visual">
+<svg viewBox="0 0 460 400" role="img" aria-label="Eight-stage loan lifecycle with a traveling pulse">
+  <circle cx="230" cy="200" r="118" fill="none" stroke="rgba(126,144,140,.35)"/>
+  <circle cx="230" cy="200" r="86" fill="none" stroke="rgba(45,168,255,.18)"/>
+  <circle cx="230" cy="200" r="8" fill="#2DA8FF"/>
+  <text x="204" y="228" fill="#A8B8B4" font-size="11" font-family="JetBrains Mono">RECORD</text>
+  <g fill="#1C2120" stroke="#2DA8FF">
+    <circle cx="230" cy="82" r="7"/><circle cx="313" cy="116" r="7"/><circle cx="348" cy="200" r="7"/><circle cx="313" cy="284" r="7"/>
+    <circle cx="230" cy="318" r="7"/><circle cx="147" cy="284" r="7"/><circle cx="112" cy="200" r="7"/><circle cx="147" cy="116" r="7"/>
+  </g>
+  <g class="orbit-label" fill="#C9D3D0" font-size="11" font-family="Space Grotesk">
+    <text x="196" y="62">01 Application</text>
+    <text x="326" y="108">02 Origination</text>
+    <text x="360" y="204">03 Processing</text>
+    <text x="326" y="304">04 Underwriting</text>
+    <text x="196" y="348">05 Approval</text>
+    <text x="48" y="304">06 Closing</text>
+    <text x="28" y="204">07 Funding</text>
+    <text x="48" y="108">08 Post-close</text>
+  </g>
+  <circle class="orbit-pulse orbit-motion" r="5" fill="#39FF7A">
+    <animateMotion dur="12s" repeatCount="indefinite" path="M230,82 A118,118 0 1,1 229.9,82"/>
+  </circle>
+</svg>
+</div>
+    </div>
+  </section>
+  <section class="page-body">
     <div class="max-w-7xl mx-auto px-6">
-      <div class="added-kicker">How it works</div>
-      <h1 class="added-title">From application to post-close.</h1>
-      <p class="added-lead">LAS covers intake and processing. LOS carries origination through closing. The audit record builds on the same loan file. The public ledger receives a hash only.</p>
-      <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
       <div class="flow-shell">
         <aside class="flow-progress clip">
           <span>Lifecycle</span>
@@ -169,13 +238,17 @@
           </form>
         </div>
       </div>
-      <div class="flex flex-wrap gap-4 mb-8 text-[10px] sm:text-xs tracking-widest uppercase text-sage/60 font-grotesk font-medium">
-        <a href="/products/las/" class="hover:text-sage transition-colors duration-200">LAS</a>
-        <a href="/products/los/" class="hover:text-sage transition-colors duration-200">LOS</a>
-        <a href="/how-it-works/" class="hover:text-sage transition-colors duration-200">How it works</a>
-        <a href="/security/" class="hover:text-sage transition-colors duration-200">Security</a>
-        <a href="/lenders/" class="hover:text-sage transition-colors duration-200">Lenders</a>
-        <a href="/investors/" class="hover:text-sage transition-colors duration-200">Investors</a>
+      <div class="footer-sitemap">
+        <a href="/">Home</a>
+        <a href="/?view=products">Products</a>
+        <a href="/products/las/">LAS</a>
+        <a href="/products/los/">LOS</a>
+        <a href="/how-it-works/">How it works</a>
+        <a href="/security/">Security</a>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
+        <a href="/investors/">Investors</a>
+        <a href="/#contact">Contact</a>
       </div>
       <div class="border-t border-sage/10 pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="text-sage/30 text-xs font-mono tracking-wide">© 2024 <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>. All rights reserved.</div>
@@ -205,6 +278,7 @@
   }
 </script>
 <script src="/js/added.js"></script>
+<script src="/js/nav.js"></script>
 
 
 </body>
