@@ -289,7 +289,7 @@
         cardH = h * 0.78;
         cardW = cardH * 0.77;
       }
-      var idW = Math.min(w - 12, w > 800 ? 372 : 328);
+      var idW = Math.min(w - 8, w > 800 ? 372 : 348);
       var idH = idW / 1.586;
       if (idH > h * 0.46) {
         idH = h * 0.46;
@@ -306,7 +306,7 @@
         idCard.style.height = idH + 'px';
       }
       var off = document.getElementById('las-id-off');
-      if (off) off.style.width = Math.min(w - 16, idW) + 'px';
+      if (off) off.style.width = idW + 'px';
       var strip = document.getElementById('las-ledger');
       if (strip) strip.style.width = Math.min(w - 12, w > 800 ? 420 : w - 12) + 'px';
     }
@@ -413,85 +413,97 @@
 
       var id = document.getElementById('las-id');
       var off = document.getElementById('las-id-off');
-      var idEnter = paperSpan(p, 5.02, 5.22);
+      var idEnter = paperSpan(p, 5.06, 5.26);
       var idFocus = paperSpan(p, 5.18, 5.38);
       var idLeave = paperSpan(p, 5.72, 6.12);
       var focus = idFocus * (1 - idLeave);
       var detailX = (L.w - L.idW) / 2;
-      var detailY = Math.max(4, (L.h - L.idH - 78) / 2);
+      var detailY = Math.max(4, (L.h - L.idH - 148) / 2);
       var web3 = record.querySelector('[data-field="web3"]');
-      var tabScale = Math.min(0.3, (L.cardW * 0.56) / L.idW);
-      if (web3) {
-        var room = (record.getBoundingClientRect().bottom - web3.getBoundingClientRect().bottom - 10) / Math.max(1, L.idH);
-        if (room > 0.12) tabScale = Math.min(tabScale, room);
-      }
+      var miniW = Math.min(L.cardW - 16, L.w > 800 ? 128 : 116);
+      var tabScale = miniW / L.idW;
+      var settle = idLeave > 0 ? 1 : 0;
+      if (settle > 0 && p < 7.05) stackX = centerX;
       var idScale = 1;
       var idX = paperLerp(L.w + 12, detailX, idEnter);
       var idY = detailY;
-      var shrink = paperClamp(idLeave / 0.58);
-      var dock = paperClamp((idLeave - 0.58) / 0.42);
+      var shrink = paperClamp(idLeave / 0.72);
+      var dock = paperClamp((idLeave - 0.72) / 0.28);
+      function slotFor(scale, originX, originY) {
+        var labelBottom = originY + (web3.getBoundingClientRect().bottom - record.getBoundingClientRect().top) * scale;
+        var recordBottom = originY + L.cardH * scale;
+        var room = recordBottom - labelBottom - 8;
+        var h = Math.min(L.idH * tabScale * scale, Math.max(46, room));
+        var w = h * 1.586;
+        var maxW = L.cardW * scale - 12;
+        if (w > maxW) { w = maxW; h = w / 1.586; }
+        var x = originX + L.cardW * scale - w - 6;
+        var y = labelBottom + 4;
+        if (y + h > recordBottom - 4) y = recordBottom - h - 4;
+        if (y < labelBottom + 3) y = labelBottom + 3;
+        return { x: x, y: y, scale: w / L.idW };
+      }
       if (idLeave > 0) {
         idScale = paperLerp(1, tabScale, shrink);
-        var holdX = Math.max(6, Math.min(detailX, stackX - L.idW * idScale - 10));
-        var slotX = stackX + L.cardW - L.idW * tabScale - 8;
-        var labelBottom = web3 ? (web3.getBoundingClientRect().bottom - lasBoard.getBoundingClientRect().top) : stackY + L.cardH - 52;
-        var slotY = labelBottom + 4;
-        if (slotY + L.idH * tabScale > stackY + L.cardH - 4) slotY = stackY + L.cardH - L.idH * tabScale - 4;
-        idX = paperLerp(paperLerp(detailX, holdX, shrink), slotX, dock);
-        idY = paperLerp(detailY, slotY, dock);
-      }
-      paperPlace(id, idX, idY, idScale, p < 5.02 ? 0 : idEnter);
-      id.style.zIndex = '8';
-      var body = id.querySelector('.id-card-body');
-      var detailFade = 1 - paperClamp((idLeave - 0.15) / 0.55);
-      if (p >= 6.12) detailFade = 0;
-      if (body) {
-        body.querySelectorAll('.id-did, .id-attest, .id-grant, .id-hash, .id-card-top b').forEach(function (bit) {
-          bit.style.opacity = String(detailFade);
-        });
-        var topLabel = body.querySelector('.id-card-top span');
-        if (topLabel) {
-          topLabel.style.opacity = '1';
-          if (idScale < 0.5 || p >= 6.12) {
-            var fit = Math.max(6.5, Math.min(9, (L.idW * Math.min(idScale, tabScale) - 10) / 7.2));
-            topLabel.style.fontSize = (fit / Math.max(0.12, p >= 6.12 ? tabScale : idScale)).toFixed(1) + 'px';
-          } else {
-            topLabel.style.fontSize = '';
-          }
+        idX = (L.w - L.idW * idScale) / 2;
+        idY = paperLerp(detailY, Math.max(4, detailY - 8), shrink);
+        if (dock > 0) {
+          var slot = slotFor(1, stackX, stackY);
+          idScale = paperLerp(idScale, slot.scale, dock);
+          idX = paperLerp(idX, slot.x, dock);
+          idY = paperLerp(idY, slot.y, dock);
         }
       }
-      id.classList.toggle('is-bound', idScale < 0.42 || p >= 6.12);
+      paperPlace(id, idX, idY, idScale, p < 5.06 ? 0 : idEnter);
+      id.style.zIndex = '8';
+      id.style.setProperty('--id-scale', String(Math.max(0.12, idScale)));
+      var body = id.querySelector('.id-card-body');
+      var mini = id.querySelector('.id-mini');
+      var detailFade = 1 - paperClamp((idLeave - 0.42) / 0.22);
+      var miniFade = paperClamp((idLeave - 0.5) / 0.2);
+      if (p >= 6.12) { detailFade = 0; miniFade = 1; }
+      if (body) body.style.opacity = String(detailFade);
+      if (mini) mini.style.opacity = String(miniFade);
       var reveal = paperClamp((p - 5.32) / 0.36);
       id.querySelectorAll('.id-attest li').forEach(function (line, i) {
         line.classList.toggle('is-on', reveal > 0.12 + i * 0.14 || p > 6);
       });
       if (off) {
-        var offY = detailY + L.idH + 10;
-        paperPlace(off, (L.w - off.offsetWidth) / 2, offY, 1, focus > 0.2 ? paperLerp(0, 1, paperSpan(focus, 0.2, 0.7)) * (1 - paperClamp(idLeave / 0.28)) : 0);
+        var offY = detailY + L.idH + 12;
+        paperPlace(off, detailX, offY, 1, focus > 0.2 ? paperLerp(0, 1, paperSpan(focus, 0.2, 0.7)) * (1 - paperClamp(idLeave / 0.28)) : 0);
         off.querySelectorAll('.id-off').forEach(function (line, i) {
           var strike = p > 6 ? 1 : paperClamp((reveal - 0.42 - i * 0.08) / 0.1);
           line.style.setProperty('--strike', String(strike));
         });
       }
-      if (focus > 0.05) {
-        var recordBack = dock > 0.72 ? paperLerp(0.12, 1, (dock - 0.72) / 0.28) : 0.12;
-        paperPlace(record, stackX, stackY, 1, paperLerp(1, recordBack, focus));
+      if (p >= 4.92 && p < 6.12) {
+        var recordBack = p < 5.04 ? 1 - paperSpan(p, 4.92, 5.04) : 0;
+        if (dock > 0.82) recordBack = paperLerp(0, 1, (dock - 0.82) / 0.18);
+        paperPlace(record, p < 5.04 ? rightX : stackX, stackY, 1, recordBack);
+        paperPlace(doc, intakeX, intakeY, 1, 0);
+      } else if (settle > 0 && p < 7.05) {
+        paperPlace(record, stackX, stackY, 1, 1);
       }
       if (web3) web3.classList.toggle('is-on', idLeave > 0.82 || p > 6.05);
       var seal = document.getElementById('las-seal');
       if (seal) seal.style.opacity = '0';
 
       var verifiedT = paperSpan(p, 6.08, 6.42);
+      var reviewOp = 1 - paperClamp(verifiedT / 0.46);
+      var verifiedOp = paperClamp((verifiedT - 0.54) / 0.46);
       var reviewBadge = lasBadge.querySelector('.badge-review');
       var verifiedBadge = lasBadge.querySelector('.badge-verified');
-      if (reviewBadge) reviewBadge.style.opacity = String(1 - verifiedT);
-      if (verifiedBadge) {
-        verifiedBadge.style.opacity = String(verifiedT);
-        verifiedBadge.style.transform = 'scale(' + paperLerp(0.92, 1, verifiedT).toFixed(3) + ')';
+      if (reviewBadge) {
+        reviewBadge.style.opacity = String(reviewOp);
+        reviewBadge.style.transform = 'scale(' + paperLerp(1, 0.96, 1 - reviewOp).toFixed(3) + ')';
       }
-      lasBadge.classList.toggle('is-verified', verifiedT > 0.55);
-      lasBadge.style.borderColor = 'color-mix(in srgb, #2DA8FF ' + Math.round((1 - verifiedT) * 100) + '%, #39FF7A)';
-      lasBadge.style.color = 'color-mix(in srgb, #2DA8FF ' + Math.round((1 - verifiedT) * 100) + '%, #39FF7A)';
+      if (verifiedBadge) {
+        verifiedBadge.style.opacity = String(verifiedOp);
+        verifiedBadge.style.transform = 'scale(' + paperLerp(0.94, 1, verifiedOp).toFixed(3) + ')';
+      }
+      lasBadge.classList.toggle('is-verified', verifiedOp > 0.5);
+      lasBadge.style.borderColor = verifiedOp > 0 ? '#39FF7A' : '#2DA8FF';
+      lasBadge.style.color = verifiedOp > 0 ? '#39FF7A' : '#2DA8FF';
       document.getElementById('las-title').textContent = p > 7.15 ? 'SEALED' : 'RECORD';
 
       var end = paperSpan(p, 7.05, 7.4);
@@ -508,13 +520,14 @@
       }
       var shownScale = end > 0 ? paperLerp(1, recordScale, end) : 1;
       if (p >= 6.12) {
-        var boundRoom = (record.getBoundingClientRect().bottom - web3.getBoundingClientRect().bottom - 10) / Math.max(1, L.idH);
-        if (boundRoom > 0.12) tabScale = Math.min(tabScale, boundRoom);
-        var boundLabel = web3.getBoundingClientRect().bottom - lasBoard.getBoundingClientRect().top;
-        var boundY = boundLabel + 3;
-        if (boundY + L.idH * tabScale > stackY + L.cardH * shownScale - 4) boundY = stackY + L.cardH * shownScale - L.idH * tabScale - 4;
-        paperPlace(id, stackX + L.cardW * shownScale - L.idW * tabScale - 8, boundY, tabScale, 1);
+        var bound = slotFor(shownScale, stackX, stackY);
+        paperPlace(id, bound.x, bound.y, bound.scale, 1);
         id.style.zIndex = '8';
+        id.style.setProperty('--id-scale', String(Math.max(0.12, bound.scale)));
+        var boundBody = id.querySelector('.id-card-body');
+        var boundMini = id.querySelector('.id-mini');
+        if (boundBody) boundBody.style.opacity = '0';
+        if (boundMini) boundMini.style.opacity = '1';
       }
 
       var ledger = document.getElementById('las-ledger');
@@ -546,11 +559,10 @@
         var landY = paperLerp(recordEndY, Math.max(recordEndY, ledgerY - L.cardH * recordScale - 8), land);
         paperPlace(record, recordEndX, landY, recordScale, 1);
         record.style.zIndex = '5';
-        var landLabel = web3.getBoundingClientRect().bottom - lasBoard.getBoundingClientRect().top;
-        var landTabY = landLabel + 3;
-        if (landTabY + L.idH * tabScale > landY + L.cardH * recordScale - 4) landTabY = landY + L.cardH * recordScale - L.idH * tabScale - 4;
-        paperPlace(id, recordEndX + L.cardW * recordScale - L.idW * tabScale - 8, landTabY, tabScale, 1);
+        var landed = slotFor(recordScale, recordEndX, landY);
+        paperPlace(id, landed.x, landed.y, landed.scale, 1);
         id.style.zIndex = '8';
+        id.style.setProperty('--id-scale', String(Math.max(0.12, landed.scale)));
       }
 
       paintNarration('las-slide-now', 'las-slide-next', 'las-count', lasNarration, index, local);
