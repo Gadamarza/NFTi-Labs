@@ -385,7 +385,7 @@
     }
     .products-honeycomb-bg {
       position: relative;
-      overflow: visible;
+      overflow: hidden;
       z-index: 0;
       background-color: #1C2120;
       background-image: radial-gradient(72% 54% at 50% 44%, rgba(45,168,255,.07), rgba(45,168,255,0) 72%);
@@ -1710,7 +1710,7 @@
     html.nfti-skip-intro #scatter-canvas { display:none !important; }
     html.nfti-skip-intro #site { display:block !important; opacity:1 !important; }
   </style>
-  <link rel="stylesheet" href="/css/nav.css?v=202701014200" />
+  <link rel="stylesheet" href="/css/nav.css?v=202701014400" />
 </head>
 
 <body>
@@ -4003,17 +4003,18 @@ function initProductsHoneycombLights() {
     previous = null;
 
     const bounds = hero.getBoundingClientRect();
-    const width = Math.max(320, Math.floor(bounds.width));
-    const height = Math.max(220, Math.floor(bounds.height));
+    const width = Math.ceil(bounds.width || hero.clientWidth || 0);
+    const height = Math.ceil(bounds.height || hero.clientHeight || 0);
+    if (width < 2 || height < 2) return;
     const stepX = 44;
     const stepY = 48;
-    const margin = 48;
+    const start = 12;
 
     let idx = 0;
     let row = 0;
-    for (let y = margin; y < height - margin; y += stepY) {
+    for (let y = start; y <= height + 28; y += stepY) {
       let col = 0;
-      for (let x = margin; x < width - margin; x += stepX) {
+      for (let x = start; x <= width + 28; x += stepX) {
         const el = document.createElement('span');
         el.className = 'hc-light';
         el.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M32 8 L54 20 L32 32 L10 20 Z M54 20 L44 44 L32 56 M10 20 L20 44 L32 56 M32 32 L32 56"></path></svg>';
@@ -4193,6 +4194,7 @@ function handleSubmit(e) {
   else if (btn) btn.hidden = false; /* static markup, revealed only while the intro plays */
 })();
 </script>
-<script src="/js/nav.js?v=202701014200"></script>
+<script src="/js/digitize.js?v=202701014400"></script>
+<script src="/js/nav.js?v=202701014400"></script>
 </body>
 </html>

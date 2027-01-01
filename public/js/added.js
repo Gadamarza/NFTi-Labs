@@ -218,6 +218,27 @@
     'Same lender or another lender in the network'
   ];
 
+  function setSlideCopy(slide, step) {
+    if (!slide || !step) return;
+    var heading = slide.querySelector('h2');
+    var copy = slide.querySelector('p');
+    if (heading) heading.textContent = step[0];
+    if (copy) copy.textContent = step[1];
+  }
+  function showSlide(slide, opacity, shift) {
+    if (!slide) return;
+    slide.style.visibility = 'visible';
+    slide.style.opacity = String(opacity);
+    slide.style.transform = 'translateY(' + shift + 'px)';
+    slide.removeAttribute('aria-hidden');
+  }
+  function hideSlide(slide) {
+    if (!slide) return;
+    slide.style.opacity = '0';
+    slide.style.visibility = 'hidden';
+    slide.style.transform = 'translateY(10px)';
+    slide.setAttribute('aria-hidden', 'true');
+  }
   function paintNarration(nowId, nextId, countId, steps, index, local, blendAt, fadeUntil) {
     var now = document.getElementById(nowId);
     var upcoming = document.getElementById(nextId);
@@ -228,30 +249,25 @@
     if (!reduced && index > 0 && local < fadeWindow) {
       fade = 1 - Math.max(0, Math.min(1, local / fadeWindow));
     }
+    if (fade < 0.02) fade = 0;
     var prev = steps[Math.max(0, index - 1)];
-    var cur = steps[index];
+    var cur = steps[Math.max(0, Math.min(steps.length - 1, index))];
     var showPrev = fade > 0.5;
     count.textContent = ((showPrev ? index - 1 : index) + 1) + '/' + steps.length;
+    now.style.transition = 'none';
+    if (upcoming) upcoming.style.transition = 'none';
     if (fade > 0) {
-      now.querySelector('h2').textContent = prev[0];
-      now.querySelector('p').textContent = prev[1];
-      now.style.opacity = String(fade);
-      now.style.transform = 'translateY(' + (-10 * (1 - fade)) + 'px)';
+      setSlideCopy(now, prev);
+      showSlide(now, fade, -10 * (1 - fade));
+      now.setAttribute('aria-hidden', 'true');
       if (upcoming) {
-        upcoming.querySelector('h2').textContent = cur[0];
-        upcoming.querySelector('p').textContent = cur[1];
-        upcoming.style.opacity = String(1 - fade);
-        upcoming.style.transform = 'translateY(' + (10 * fade) + 'px)';
+        setSlideCopy(upcoming, cur);
+        showSlide(upcoming, 1 - fade, 10 * fade);
       }
     } else {
-      now.querySelector('h2').textContent = cur[0];
-      now.querySelector('p').textContent = cur[1];
-      now.style.opacity = '1';
-      now.style.transform = 'translateY(0px)';
-      if (upcoming) {
-        upcoming.style.opacity = '0';
-        upcoming.style.transform = 'translateY(10px)';
-      }
+      setSlideCopy(now, cur);
+      showSlide(now, 1, 0);
+      hideSlide(upcoming);
     }
   }
 
@@ -398,6 +414,25 @@
       raf = 0;
       anim = null;
     }
+    function runAnimFrame(now) {
+      if (!anim || anim.pausedAt) return;
+      var t = Math.min(1, (now - anim.start) / anim.duration);
+      var linear = story.id === 'los-story' && anim.duration >= 8000;
+      var eased = linear ? t : (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+      p = anim.from + (anim.toP - anim.from) * eased;
+      renderStoryProgress(p, count, render);
+      if (t < 1) raf = requestAnimationFrame(runAnimFrame);
+      else {
+        var done = anim.done;
+        var end = anim.toP;
+        raf = 0;
+        anim = null;
+        p = end;
+        renderStoryProgress(p, count, render);
+        if (done) done();
+      }
+    }
+    var animTo = 0;
     function playTo(toP, duration, done) {
       stopAnim();
       if (reduced || duration <= 0 || Math.abs(toP - p) < 0.001) {
@@ -406,25 +441,27 @@
         if (done) done();
         return;
       }
-      var from = p;
-      var start = performance.now();
-      anim = { toP: toP };
-      function frame(now) {
-        var t = Math.min(1, (now - start) / duration);
-        var linear = story.id === 'los-story' && duration >= 8000;
-        var eased = linear ? t : (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-        p = from + (toP - from) * eased;
-        renderStoryProgress(p, count, render);
-        if (t < 1) raf = requestAnimationFrame(frame);
-        else {
-          raf = 0;
-          anim = null;
-          p = toP;
-          renderStoryProgress(p, count, render);
-          if (done) done();
-        }
-      }
-      raf = requestAnimationFrame(frame);
+      animTo = toP;
+      anim = { from: p, toP: toP, duration: duration, start: performance.now(), done: done, pausedAt: 0 };
+      raf = requestAnimationFrame(runAnimFrame);
+    }
+    function freeze() {
+      held = true;
+      started = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      if (anim && !anim.pausedAt) anim.pausedAt = performance.now();
+    }
+    function thaw(done) {
+      if (!anim || !anim.pausedAt) return false;
+      anim.start += performance.now() - anim.pausedAt;
+      anim.pausedAt = 0;
+      if (done) anim.done = done;
+      raf = requestAnimationFrame(runAnimFrame);
+      return true;
+    }
+    function isFrozenMid() {
+      return !!(anim && anim.pausedAt);
     }
     function goTo(nextTarget) {
       var currentStage = stageOf(p);
@@ -454,10 +491,7 @@
       }
     }
     function syncFromScroll() {
-      if (held) {
-        renderStoryProgress(p, count, render);
-        return;
-      }
+      if (held) return;
       var next = scrollTarget();
       if (!started) {
         started = true;
@@ -476,17 +510,29 @@
       held = true;
       started = true;
     }
+    function scrollStageNow() {
+      var rect = story.getBoundingClientRect();
+      var scrollable = lockedScrollable(story, pin);
+      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      return Math.max(0, Math.min(count - 1, Math.floor(progress * count)));
+    }
     function release() {
       held = false;
       stopAnim();
       started = true;
-      var rect = story.getBoundingClientRect();
-      var scrollable = lockedScrollable(story, pin);
-      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
-      var next = Math.max(0, Math.min(count - 1, Math.floor(progress * count)));
+      var next = scrollStageNow();
       target = next;
       p = next;
       goTo(next);
+    }
+    function settleFromScroll() {
+      held = false;
+      stopAnim();
+      started = true;
+      var next = scrollStageNow();
+      target = next;
+      p = next + 1;
+      renderStoryProgress(p, count, render);
     }
     function jumpTo(value) {
       stopAnim();
@@ -510,7 +556,11 @@
       syncFromScroll: syncFromScroll,
       redraw: redraw,
       hold: hold,
+      freeze: freeze,
+      thaw: thaw,
+      isFrozenMid: isFrozenMid,
       release: release,
+      settleFromScroll: settleFromScroll,
       jumpTo: jumpTo,
       playStage: playStage,
       scrollStage: scrollStage,
@@ -530,7 +580,11 @@
       syncFromScroll: function () {},
       redraw: function () { render(index, 1); },
       hold: function () {},
+      freeze: function () {},
+      thaw: function () { return false; },
+      isFrozenMid: function () { return false; },
       release: function () {},
+      settleFromScroll: function () {},
       jumpTo: function (value) { show(Math.floor(value)); },
       playStage: function (next, duration, done) {
         show(next);
@@ -2341,8 +2395,12 @@
       userPaused: false,
       ended: false,
       holdTimer: 0,
+      holdLeft: 0,
+      holdIndex: 0,
+      holdStory: null,
       gen: 0,
       startScroll: 0,
+      pauseScroll: 0,
       started: false
     };
     var playOverlay = document.createElement('div');
@@ -2424,15 +2482,53 @@
       playOverlay.hidden = true;
       endOverlay.hidden = false;
     }
+    function storyMotionNodes(story) {
+      var pin = storyPin(story);
+      return pin || story;
+    }
+    function pauseStoryMotion(story) {
+      var root = storyMotionNodes(story);
+      if (!root) return;
+      root.classList.add('is-motion-paused');
+      if (root.getAnimations) {
+        root.getAnimations({ subtree: true }).forEach(function (animation) {
+          if (animation.playState === 'running') animation.pause();
+        });
+      }
+    }
+    function resumeStoryMotion(story) {
+      var root = storyMotionNodes(story);
+      if (!root) return;
+      root.classList.remove('is-motion-paused');
+      if (root.getAnimations) {
+        root.getAnimations({ subtree: true }).forEach(function (animation) {
+          if (animation.playState === 'paused') animation.play();
+        });
+      }
+    }
     function pauseInPlace(fromUser, resync) {
       var story = autoplay.story;
       var player = playerFor(story);
       autoplay.playing = false;
       if (fromUser) autoplay.userPaused = true;
+      autoplay.pauseScroll = window.scrollY;
+      if (autoplay.holdTimer) {
+        autoplay.holdLeft = Math.max(0, autoplay.holdLeft - (performance.now() - (autoplay.holdStarted || performance.now())));
+      } else {
+        autoplay.holdLeft = 0;
+      }
       stopInPlace();
       if (player) {
-        if (resync) player.release();
-        else player.hold();
+        if (resync) {
+          autoplay.holdLeft = 0;
+          player.release();
+          resumeStoryMotion(story);
+        } else if (player.freeze) {
+          player.freeze();
+          pauseStoryMotion(story);
+        } else {
+          player.hold();
+        }
       }
       setPlayLabel();
       if (story && autoplay.ended) showEndOverlay(story);
@@ -2450,16 +2546,23 @@
       if (!autoplay.playing || autoplay.story !== story || !player) return;
       var gen = autoplay.gen;
       var anim = reduced ? 0 : stageAnimMs(story.id, index);
-      player.playStage(index, anim, function () {
+      function afterStage() {
         if (gen !== autoplay.gen || !autoplay.playing) return;
         var wait = Math.max(0, stageHoldMs(story, index) - anim);
+        autoplay.holdIndex = index;
+        autoplay.holdStory = story;
+        autoplay.holdLeft = wait;
+        autoplay.holdStarted = performance.now();
         autoplay.holdTimer = setTimeout(function () {
           if (gen !== autoplay.gen || !autoplay.playing) return;
           autoplay.holdTimer = 0;
+          autoplay.holdLeft = 0;
           if (index >= stageCount(story) - 1) finishInPlace(story);
           else runStage(story, index + 1);
         }, wait);
-      });
+      }
+      if (player.isFrozenMid && player.isFrozenMid() && player.thaw && player.thaw(afterStage)) return;
+      player.playStage(index, anim, afterStage);
     }
     function startInPlace(story, fromStart) {
       var player = playerFor(story);
@@ -2476,27 +2579,107 @@
       autoplay.startScroll = window.scrollY;
       hideOverlays();
       setPlayLabel();
+      resumeStoryMotion(story);
       player.hold();
       var index = 0;
       if (!fromStart) {
+        if (autoplay.holdLeft > 0 && autoplay.holdStory === story) {
+          var heldIndex = autoplay.holdIndex;
+          var left = autoplay.holdLeft;
+          var genHold = autoplay.gen;
+          autoplay.holdLeft = 0;
+          autoplay.holdStarted = performance.now();
+          autoplay.holdTimer = setTimeout(function () {
+            if (genHold !== autoplay.gen || !autoplay.playing) return;
+            autoplay.holdTimer = 0;
+            if (heldIndex >= stageCount(story) - 1) finishInPlace(story);
+            else runStage(story, heldIndex + 1);
+          }, left);
+          return;
+        }
         var progress = player.progress();
         index = Math.max(0, Math.min(stageCount(story) - 1, Math.floor(progress)));
+        if (player.isFrozenMid && player.isFrozenMid()) {
+          runStage(story, index);
+          return;
+        }
         if (progress >= stageCount(story) - 0.02) {
           finishInPlace(story);
           return;
         }
       } else {
+        autoplay.holdLeft = 0;
         player.jumpTo(0);
       }
       runStage(story, index);
     }
-    function jumpPastStory(story) {
+    var continueScroll = { active: false, raf: 0, story: null };
+    function continueTarget(story) {
       var next = story.nextElementSibling;
-      if (!next) return;
+      if (!next) return null;
       if (!next.id) next.id = story.id + '-after';
       next.style.scrollMarginTop = '4.6rem';
-      var top = next.getBoundingClientRect().top + window.scrollY - 56;
-      window.scrollTo(0, Math.max(0, top));
+      return Math.max(0, next.getBoundingClientRect().top + window.scrollY - 56);
+    }
+    function releaseContinueStory(story) {
+      var player = playerFor(story);
+      if (player && player.isHeld() && player.settleFromScroll) player.settleFromScroll();
+      else if (player && player.isHeld()) player.release();
+    }
+    function stopContinueScroll(release) {
+      if (continueScroll.raf) cancelAnimationFrame(continueScroll.raf);
+      continueScroll.raf = 0;
+      var story = continueScroll.story;
+      continueScroll.active = false;
+      continueScroll.story = null;
+      if (release && story) {
+        autoplay.ended = false;
+        releaseContinueStory(story);
+      }
+    }
+    function jumpPastStory(story) {
+      var top = continueTarget(story);
+      if (top == null) return;
+      var player = playerFor(story);
+      if (player) player.hold();
+      window.scrollTo(0, top);
+      autoplay.ended = false;
+      releaseContinueStory(story);
+    }
+    function scrollPastStory(story) {
+      var top = continueTarget(story);
+      if (top == null) return;
+      var player = playerFor(story);
+      if (player) player.hold();
+      hideOverlays();
+      if (reduced) {
+        jumpPastStory(story);
+        return;
+      }
+      stopContinueScroll(false);
+      var from = window.scrollY;
+      var dist = Math.abs(top - from);
+      if (dist < 2) {
+        jumpPastStory(story);
+        return;
+      }
+      var duration = 1000 + 400 * Math.min(1, dist / 2800);
+      var start = performance.now();
+      continueScroll.active = true;
+      continueScroll.story = story;
+      function frame(now) {
+        if (!continueScroll.active) return;
+        var t = Math.min(1, (now - start) / duration);
+        var eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        window.scrollTo(0, from + (top - from) * eased);
+        if (t < 1) continueScroll.raf = requestAnimationFrame(frame);
+        else {
+          continueScroll.raf = 0;
+          window.scrollTo(0, top);
+          stopContinueScroll(true);
+        }
+      }
+      continueScroll.raf = requestAnimationFrame(frame);
     }
     function updateStorySkip() {
       var previous = activeStory;
@@ -2538,7 +2721,7 @@
       }
       var player = playerFor(activeStory);
       var stage = player ? player.scrollStage() : 0;
-      if (autoplay.playing) {
+      if (autoplay.playing || continueScroll.active) {
         hideOverlays();
       } else if (autoplay.ended && autoplay.story === activeStory) {
         showEndOverlay(activeStory);
@@ -2550,6 +2733,10 @@
     }
     function userTakesControl(event) {
       if (event && event.target && event.target.closest && event.target.closest('#story-controls, #story-play-overlay, #story-end-overlay')) return;
+      if (continueScroll.active) {
+        stopContinueScroll(true);
+        return;
+      }
       if (!autoplay.playing) {
         if (autoplay.story && playerFor(autoplay.story) && playerFor(autoplay.story).isHeld()) {
           playerFor(autoplay.story).release();
@@ -2593,8 +2780,7 @@
       event.preventDefault();
       event.stopPropagation();
       if (!activeStory) return;
-      hideOverlays();
-      jumpPastStory(activeStory);
+      scrollPastStory(activeStory);
     });
     replayBtn.addEventListener('click', function (event) {
       event.preventDefault();
@@ -2615,12 +2801,21 @@
     window.addEventListener('touchmove', userTakesControl, { passive: true });
     window.addEventListener('pointerdown', userTakesControl, { passive: true });
     window.addEventListener('scroll', function () {
+      if (continueScroll.active) return;
       if (autoplay.playing) {
         if (Math.abs(window.scrollY - autoplay.startScroll) > 6) pauseInPlace(true, true);
         return;
       }
+      if (autoplay.userPaused) {
+        if (Math.abs(window.scrollY - autoplay.pauseScroll) <= 8) return;
+        autoplay.userPaused = false;
+        autoplay.holdLeft = 0;
+      }
       var player = playerFor(autoplay.story || activeStory);
-      if (player && player.isHeld()) player.release();
+      if (player && player.isHeld()) {
+        resumeStoryMotion(autoplay.story || activeStory);
+        player.release();
+      }
     }, { passive: true });
     window.addEventListener('keydown', function (event) {
       var keys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1, Spacebar: 1 };

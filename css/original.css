@@ -329,7 +329,7 @@
     }
     .products-honeycomb-bg {
       position: relative;
-      overflow: visible;
+      overflow: hidden;
       z-index: 0;
       background-color: #1C2120;
       background-image: radial-gradient(72% 54% at 50% 44%, rgba(45,168,255,.07), rgba(45,168,255,0) 72%);

@@ -46,23 +46,54 @@
     return '<a class="' + cls + '" href="' + itemHref(item) + '"' + view + '><strong>' + icon + item.label + '</strong><span>' + item.desc + '</span>' + short + '</a>';
   }
 
+  function mobileMenu() {
+    return window.matchMedia && window.matchMedia('(max-width: 979px)').matches;
+  }
+
   function buildMenu() {
     if (!sheet) return;
     var html = '<div class="nav-sheet-top"><span class="brand-lockup">NFTi LABS</span><button class="nav-burger" id="nav-sheet-close" type="button">Close</button></div>';
+    html += '<div class="nav-sheet-body">';
     html += linkHtml({ label: 'Home', desc: 'The NFTi Labs home page.', view: 'home', href: '/' }, true);
     html += '<div class="nav-columns">';
-    groups.forEach(function (group) {
-      html += '<section class="nav-group"><h2>' + group.title + '</h2>';
+    groups.forEach(function (group, index) {
+      var panelId = 'sheet-group-' + index;
+      html += '<section class="nav-group" data-group="' + group.title + '">';
+      html += '<h2 class="nav-group-title">' + group.title + '</h2>';
+      html += '<button class="nav-group-toggle" type="button" aria-expanded="false" aria-controls="' + panelId + '"><span>' + group.title + '</span><i class="nav-chevron" aria-hidden="true"></i></button>';
+      html += '<div class="nav-group-panel" id="' + panelId + '"><div class="nav-group-panel-inner">';
       group.items.forEach(function (item) { html += linkHtml(item, false); });
-      html += '</section>';
+      html += '</div></div></section>';
     });
-    html += '</div>';
+    html += '</div></div>';
     html += '<a class="sheet-cta" href="/investors/">Investors · request access</a>';
     sheet.innerHTML = html;
     sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-modal', 'true');
     sheet.setAttribute('aria-label', 'Site menu');
     sheet.setAttribute('aria-hidden', 'true');
+  }
+
+  function setGroupOpen(section, open) {
+    if (!section) return;
+    var button = section.querySelector('.nav-group-toggle');
+    var panel = section.querySelector('.nav-group-panel');
+    section.classList.toggle('is-open', open);
+    if (button) button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (panel) panel.setAttribute('aria-hidden', open || !mobileMenu() ? 'false' : 'true');
+    if (open && mobileMenu() && window.NFTiDigitize && button) {
+      window.NFTiDigitize.reveal(button.querySelector('span') || button);
+    }
+  }
+
+  function openCurrentGroup() {
+    if (!sheet || !mobileMenu()) return;
+    var sections = Array.prototype.slice.call(sheet.querySelectorAll('.nav-group'));
+    var current = null;
+    sections.forEach(function (section) {
+      if (!current && section.querySelector('a.is-active')) current = section;
+    });
+    sections.forEach(function (section) { setGroupOpen(section, section === current); });
   }
 
   function currentPath() {
@@ -101,7 +132,10 @@
   function focusables() {
     if (!sheet) return [];
     return Array.prototype.slice.call(sheet.querySelectorAll('a, button')).filter(function (el) {
-      return !el.disabled && el.offsetParent !== null;
+      if (el.disabled || el.offsetParent === null) return false;
+      var panel = el.closest('.nav-group-panel');
+      if (panel && panel.getAttribute('aria-hidden') === 'true') return false;
+      return true;
     });
   }
 
@@ -114,6 +148,7 @@
     if (open) {
       lastFocus = document.activeElement;
       markActive();
+      openCurrentGroup();
       var closeBtn = document.getElementById('nav-sheet-close');
       if (closeBtn) requestAnimationFrame(function () { closeBtn.focus(); });
     } else if (lastFocus && lastFocus.focus) {
@@ -138,6 +173,15 @@
   if (sheet) {
     sheet.addEventListener('click', function (e) {
       if (e.target.closest('#nav-sheet-close')) setSheet(false);
+      var toggle = e.target.closest('.nav-group-toggle');
+      if (toggle && mobileMenu()) {
+        var section = toggle.closest('.nav-group');
+        var open = toggle.getAttribute('aria-expanded') !== 'true';
+        sheet.querySelectorAll('.nav-group').forEach(function (group) {
+          setGroupOpen(group, open && group === section);
+        });
+        return;
+      }
       var link = e.target.closest('a');
       if (link) setSheet(false);
     });

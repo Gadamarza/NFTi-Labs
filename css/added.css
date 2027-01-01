@@ -659,7 +659,10 @@ body.tok-page,
   flex-direction: column;
   justify-content: center;
 }
-.story-slide + .story-slide { opacity: 0; }
+.story-slide + .story-slide { opacity: 0; visibility: hidden; }
+.story-slide { transition: none; }
+.is-motion-paused,
+.is-motion-paused * { animation-play-state: paused !important; }
 .story-slide h2 {
   margin: 0;
   color: #fff;
