@@ -974,11 +974,11 @@
     var tokBoard = document.getElementById('tok-board');
     var tokSteps = [
       ['sealed', 'Loan file', 'The loan file stays private. Sensitive data stays off-chain.'],
-      ['mint', 'Mint the token', 'The file is minted as a tokenized loan asset.'],
+      ['mint', 'Mint the token', 'The loan’s documents are minted as a tokenized data room.'],
       ['ledger', 'Anchored', 'The token is anchored on XRPL.'],
-      ['origin', 'Originator', 'The originator holds the token. Its history begins.'],
-      ['investor', 'Investor', 'The token moves to the investor. The history grows.'],
-      ['servicer', 'Servicer', 'The token moves to the servicer. Earlier holders stay in the history.'],
+      ['origin', 'Originator', 'The originator holds the token. The loan’s documents begin to gather with it.'],
+      ['investor', 'Investor due diligence', 'The investor can review the token’s documents before buying. Access is granted and revocable.'],
+      ['servicer', 'Servicer', 'Payment records and the servicing history accrue with the loan.'],
       ['title', 'Title', 'The property history stays with the home. The loan token can move on, and a new owner or loan can link to the same property history.'],
       ['web3', 'Web3 ID', 'The borrower credential can be tokenized. Access can be revoked.']
     ];
@@ -987,12 +987,12 @@
     function measureTok() {
       var w = tokBoard.clientWidth;
       var h = tokBoard.clientHeight;
-      var cardW = Math.min(168, Math.max(132, w * 0.46));
-      if (w > 800) cardW = 196;
-      var cardH = cardW / 0.77;
+      var cardW = Math.min(196, Math.max(148, w * 0.52));
+      if (w > 800) cardW = 220;
+      var cardH = cardW / 0.78;
       if (cardH > h * 0.62) {
         cardH = h * 0.62;
-        cardW = cardH * 0.77;
+        cardW = cardH * 0.78;
       }
       var idW = Math.min(w - 4, w > 800 ? 340 : w - 4);
       var idH = idW / 1.586;
@@ -1015,7 +1015,7 @@
       ['tok-origin', 'tok-investor', 'tok-servicer'].forEach(function (id) {
         document.getElementById(id).style.width = partyW + 'px';
       });
-      document.getElementById('tok-prov').style.width = Math.min(w - 8, 280) + 'px';
+      document.getElementById('tok-diligence').style.width = Math.min(w - 8, w > 800 ? 320 : w - 8) + 'px';
       document.getElementById('tok-home').style.width = Math.min(w - 8, 220) + 'px';
     }
     function renderTok(index, local) {
@@ -1030,7 +1030,7 @@
       var origin = document.getElementById('tok-origin');
       var investor = document.getElementById('tok-investor');
       var servicer = document.getElementById('tok-servicer');
-      var prov = document.getElementById('tok-prov');
+      var diligence = document.getElementById('tok-diligence');
       var title = document.getElementById('tok-title');
       var next = document.getElementById('tok-next');
       var home = document.getElementById('tok-home');
@@ -1060,13 +1060,9 @@
       var partyX = (L.w - partyRow) / 2;
       var partyY = 4;
       if (partiesIn > 0) {
-        var slot = toServicer > 0 ? 2 : (toInvestor > 0.5 ? 1 : 0);
-        var travel = toServicer > 0 ? toServicer : toInvestor;
-        var from = toServicer > 0 ? 1 : 0;
-        var slotX = partyX + (from + (slot - from) * travel) * (partyW + partyGap) + (partyW - L.cardW * 0.72) / 2;
-        fileScale = paperLerp(1, 0.72, partiesIn);
-        fileX = paperLerp(centerX, slotX, partiesIn);
-        fileY = paperLerp(fileY, partyY + 28, partiesIn);
+        fileScale = paperLerp(1, 1, partiesIn);
+        fileX = paperLerp(centerX, (L.w - L.cardW) / 2, partiesIn);
+        fileY = paperLerp(fileY, partyY + 34, partiesIn);
       }
       var pairScale = 0.78;
       var pair = L.cardW * pairScale * 2 + 28;
@@ -1107,14 +1103,30 @@
       investor.classList.toggle('is-on', toInvestor >= 0.5 && toServicer < 0.5);
       servicer.classList.toggle('is-on', toServicer >= 0.5);
 
-      var provY = fileY + L.cardH * fileScale + 8;
-      var provX = (L.w - (prov.offsetWidth || 220)) / 2;
-      if (provY + 64 > L.h) provY = Math.max(partyY + 28 + L.cardH * fileScale + 6, L.h - 66);
-      paperPlace(prov, provX, provY, 1, partiesIn * (1 - titleClear));
-      prov.querySelectorAll('li').forEach(function (item, i) {
-        var on = i === 0 ? partiesIn > 0.7 : (i === 1 ? toInvestor > 0.7 : toServicer > 0.7);
-        item.classList.toggle('is-on', on);
+      var docs = document.getElementById('tok-docs');
+      var docOn = [
+        paperSpan(p, 3.2, 3.45),
+        paperSpan(p, 3.38, 3.62),
+        paperSpan(p, 3.55, 3.8),
+        paperSpan(p, 3.72, 3.98),
+        paperSpan(p, 4.15, 4.4),
+        paperSpan(p, 4.35, 4.6),
+        paperSpan(p, 5.15, 5.4),
+        paperSpan(p, 5.4, 5.68)
+      ];
+      docs.querySelectorAll('li').forEach(function (item, i) {
+        var on = docOn[i] * (1 - titleIn);
+        item.style.maxHeight = (on * 16).toFixed(1) + 'px';
+        item.style.opacity = String(on);
+        item.style.marginBottom = (on * 2).toFixed(1) + 'px';
       });
+      var diligenceOn = paperSpan(p, 4.2, 4.5) * (1 - paperSpan(p, 4.92, 5.08));
+      var diligenceW = diligence.offsetWidth || Math.min(L.w - 8, 280);
+      var diligenceX = (L.w - diligenceW) / 2;
+      var diligenceY = fileY + L.cardH * fileScale + 8;
+      if (diligenceY + 62 > L.h) diligenceY = Math.max(4, L.h - 64);
+      paperPlace(diligence, diligenceX, diligenceY, 1, diligenceOn);
+      diligence.style.zIndex = '5';
 
       var titleScale = pairScale;
       var titleX = paperLerp(L.w + 8, right, titleIn);

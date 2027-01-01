@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701011810" />
+  <link rel="stylesheet" href="/css/added.css?v=202701011900" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body class="tok-page">
@@ -81,7 +81,7 @@
       <div>
         <div class="added-kicker">Tokenize</div>
         <h1 class="added-title">Loan files, minted as tokens.</h1>
-        <p class="added-lead">NFTi mints tokenized loan assets. Sensitive data stays private and off-chain. The records are anchored on XRPL, so provenance, transfers, and review can move faster.</p>
+        <p class="added-lead">NFTi tokenizes the loan and the property documents. Sensitive data stays private and off-chain. The records are anchored on XRPL, so a buyer can review the history before a purchase.</p>
         <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
       </div>
       <div class="hero-visual tok-hero-visual">
@@ -105,7 +105,7 @@
           <g class="tok-hero-token">
             <rect x="312" y="78" width="172" height="178" fill="#141918" stroke="#39FF7A"/>
             <text x="328" y="112" fill="#39FF7A" font-size="12" font-family="JetBrains Mono">LOAN TOKEN</text>
-            <text x="328" y="156" fill="#fff" font-size="13" font-family="Space Grotesk">Tokenized asset</text>
+            <text x="328" y="156" fill="#fff" font-size="13" font-family="Space Grotesk">Data room</text>
             <text x="328" y="186" fill="#A8B8B4" font-size="12" font-family="JetBrains Mono">7c2a…e91b</text>
             <text x="328" y="226" fill="#7E908C" font-size="11" font-family="JetBrains Mono">Anchored on XRPL</text>
           </g>
@@ -125,7 +125,7 @@
           </div>
           <div class="story-slide" id="tok-slide-next" aria-hidden="true">
             <h2>Mint the token</h2>
-            <p>The file is minted as a tokenized loan asset.</p>
+            <p>The loan’s documents are minted as a tokenized data room.</p>
           </div>
         </div>
       </header>
@@ -140,25 +140,35 @@
           </div>
           <div class="tok-face tok-face-token">
             <span>LOAN TOKEN</span>
-            <i class="paper-rule" aria-hidden="true"></i>
-            <em>Tokenized asset</em>
-            <em>7c2a…e91b</em>
+            <b class="tok-room">Data room</b>
+            <ul class="tok-docs" id="tok-docs">
+              <li data-doc="0">Application</li>
+              <li data-doc="1">Income &amp; assets</li>
+              <li data-doc="2">Appraisal</li>
+              <li data-doc="3">Disclosures</li>
+              <li data-doc="4">Closing docs</li>
+              <li data-doc="5">Insurance</li>
+              <li data-doc="6">Payment history</li>
+              <li data-doc="7">Servicing history</li>
+            </ul>
+            <em class="tok-hash">7c2a…e91b</em>
           </div>
         </article>
         <div class="ledger-strip" id="tok-ledger"><span>XRPL</span><b>Anchored · 7c2a…e91b</b><i class="ledger-tick" id="tok-tick"></i></div>
         <div class="tok-party" id="tok-origin">Originator</div>
         <div class="tok-party" id="tok-investor">Investor</div>
         <div class="tok-party" id="tok-servicer">Servicer</div>
-        <ol class="tok-prov" id="tok-prov">
-          <li data-prov="0">Originator</li>
-          <li data-prov="1">Investor</li>
-          <li data-prov="2">Servicer</li>
-        </ol>
+        <div class="tok-diligence" id="tok-diligence">
+          <span>INVESTOR DUE DILIGENCE</span>
+          <b>Review before purchase</b>
+          <em>Access granted · Revocable</em>
+        </div>
         <article class="paper-card" id="tok-title">
           <span>PROPERTY</span>
           <i class="paper-rule" aria-hidden="true"></i>
-          <em>Title and liens</em>
-          <em>Stays with the home</em>
+          <em>Title &amp; liens</em>
+          <em>County permits</em>
+          <em>Stays with home</em>
         </article>
         <article class="paper-card" id="tok-next">
           <span>NEW OWNER</span>
@@ -167,8 +177,8 @@
           <em>Same property history</em>
         </article>
         <ol class="tok-prov" id="tok-home">
-          <li data-home="0">Title</li>
-          <li data-home="1">Lien stays</li>
+          <li data-home="0">Title &amp; liens</li>
+          <li data-home="1">County permits</li>
           <li data-home="2">New owner</li>
         </ol>
         <i class="tok-link" id="tok-link" aria-hidden="true"></i>
@@ -195,8 +205,9 @@
       <ol class="las-static-steps" id="tok-static-steps" hidden>
         <li>A loan file can be minted as a token. Sensitive data stays private.</li>
         <li>The token is anchored on XRPL.</li>
-        <li>The loan’s history follows the loan through transfers and servicing changes.</li>
-        <li>The property’s title and lien history stays with the home. A new owner or loan can link to that same history.</li>
+        <li>The loan token holds the loan’s documents. The investor can review them before buying.</li>
+        <li>Payment records and the servicing history accrue with the loan.</li>
+        <li>Title, liens, and county permits and work stay with the home. A new owner or loan can link to that same history.</li>
         <li>The borrower credential can be tokenized. Access can be revoked.</li>
       </ol>
     </div>
@@ -205,11 +216,16 @@
   <section class="page-body">
     <div class="max-w-7xl mx-auto px-6">
       <div class="added-kicker">What gets tokenized</div>
-      <h2 class="tok-h2">Loan files, notes, title, and the borrower credential.</h2>
+      <h2 class="tok-h2">Essentially every loan and property document.</h2>
+      <p class="added-lead">NFTi’s plan is that practically every document for the loan and the property is tokenized, not only the loan file, the eNote, and title. Sensitive data stays private and off-chain.</p>
       <div class="grid md:grid-cols-2 gap-6" style="margin-top:1.4rem;">
-        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Loan file</h3><p class="text-sage/70 text-sm mt-2">A loan file can be minted as a tokenized loan asset. Sensitive data stays private and off-chain.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Application and verification</h3><p class="text-sage/70 text-sm mt-2">The application, income, and asset verification can be tokenized with the loan.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Appraisal</h3><p class="text-sage/70 text-sm mt-2">An appraisal of the property can be tokenized for later review.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Disclosures and closing docs</h3><p class="text-sage/70 text-sm mt-2">Disclosures and closing documents can stay with the loan’s record.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Payment and servicing</h3><p class="text-sage/70 text-sm mt-2">Payment records and the servicing history can accrue with the loan.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Title, liens, and county records</h3><p class="text-sage/70 text-sm mt-2">Title, liens, and county permits and work stay with the property, across owners.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Insurance</h3><p class="text-sage/70 text-sm mt-2">Insurance records can be tokenized with the loan.</p></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">eNote</h3><p class="text-sage/70 text-sm mt-2">An eNote can be tokenized with the loan. The note stays part of the private record.</p></article>
-        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Title record</h3><p class="text-sage/70 text-sm mt-2">Title and lien records can be tokenized. The property’s history can stay with the home across owners.</p></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Borrower credential</h3><p class="text-sage/70 text-sm mt-2">The borrower’s Web3 ID can be tokenized. Personal data stays private.</p></article>
       </div>
       <p class="tok-note">The records are anchored on XRPL. Sensitive data stays private and off-chain.</p>
@@ -219,7 +235,7 @@
       <div class="record clip">
         <div class="record-row reveal-step"><span>Provenance</span><span>The history of the loan stays with the token</span></div>
         <div class="record-row reveal-step"><span>Transfers</span><span>Ownership and servicing can move with a clearer record</span></div>
-        <div class="record-row reveal-step"><span>Due diligence</span><span>Investors and buyers can review the loan with less reconstruction</span></div>
+        <div class="record-row reveal-step"><span>Due diligence</span><span>Buyers can review the loan and property documents before they buy</span></div>
         <div class="record-row reveal-step"><span>Liquidity</span><span>The file is easier to prepare for pooling or a secondary sale</span></div>
       </div>
 
@@ -227,23 +243,31 @@
       <h2 class="tok-h2">Designed to work alongside the standards already in use.</h2>
       <p class="added-lead">Tokenization is designed to work alongside existing mortgage standards, including eNotes, MERS, and MISMO. This page does not describe a completed integration or a partnership.</p>
 
+      <div class="added-kicker" style="margin-top:2.6rem;">Secondary market due diligence</div>
+      <h2 class="tok-h2">Buyers can review the documents before they buy.</h2>
+      <p class="added-lead">An investor buying a loan, or an MBS that contains it, can get and review the loan’s and the property’s documents before the purchase. That includes appraisals, payment records, county permits and work, application and verification documents, disclosures, closing documents, title and lien records, insurance, and the servicing history. Pool buyers can drill into the underlying loans’ documents. A complete, verifiable history cuts diligence time and uncertainty. This is part of Reimagine Liquidity.</p>
+      <div class="grid md:grid-cols-2 gap-6" style="margin-top:1.4rem;">
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Loan sales</h3><p class="text-sage/70 text-sm mt-2">A buyer can review the loan’s document history before the purchase. Access can be revoked.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">MBS pools</h3><p class="text-sage/70 text-sm mt-2">A pool buyer can drill into the underlying loans and review their documents.</p></article>
+      </div>
+
       <div class="added-kicker" style="margin-top:2.6rem;">Transfer and liquidity</div>
       <h2 class="tok-h2">Reimagine Liquidity</h2>
       <p class="added-lead">A tokenized loan can move from originator to investor to servicer, and the loan’s history grows with each transfer. That gives verifiable provenance and faster due diligence. The tokens represent records and loan assets.</p>
       <div class="grid md:grid-cols-2 gap-6" style="margin-top:1.4rem;">
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Transfers</h3><p class="text-sage/70 text-sm mt-2">A change of holder stays visible in the loan’s history.</p></article>
-        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Due diligence</h3><p class="text-sage/70 text-sm mt-2">Buyers can review provenance without treating the public record as the loan file.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Due diligence</h3><p class="text-sage/70 text-sm mt-2">Buyers can review the documents without treating the public record as the loan file.</p></article>
       </div>
 
       <div class="added-kicker" style="margin-top:2.6rem;">Title</div>
       <h2 class="tok-h2">Two histories: the loan, and the home.</h2>
-      <p class="added-lead">The loan’s history follows the loan through sales, transfers, and servicing changes. The property’s title and lien history stays with the home itself, even when the home is sold. Liens attach to the property, and not only to a particular loan. A second lien, a tax lien, or an HOA lien can stay on the home until it is released.</p>
+      <p class="added-lead">The loan’s history follows the loan through sales, transfers, and servicing changes. The property’s title and lien history stays with the home itself, even when the home is sold. County permits and work records stay with the property too. Liens attach to the property, and not only to a particular loan. A second lien, a tax lien, or an HOA lien can stay on the home until it is released.</p>
       <p class="added-lead">Title and lien records can be tokenized. So tokenized history can stay with the loan and/or the property. Tokenized title and lien records give the property a continuous, verifiable history across owners. Lien releases are recorded as part of that history.</p>
 
       <div class="added-kicker" style="margin-top:2.6rem;">After close</div>
       <h2 class="tok-h2">Servicing, payoff, and the next loan.</h2>
       <div class="record clip">
-        <div class="record-row reveal-step"><span>Servicing</span><span>The loan’s history continues through servicing changes</span></div>
+        <div class="record-row reveal-step"><span>Servicing</span><span>Payment records and the servicing history continue with the loan</span></div>
         <div class="record-row reveal-step"><span>Payoff and lien release</span><span>Payoff stays with the loan. A lien release is recorded in the property’s history</span></div>
         <div class="record-row reveal-step"><span>Refinance, sale, or next loan</span><span>A new owner or loan can link to the same property history. The verified Web3 ID can be reused. Personal data stays private</span></div>
       </div>
@@ -338,7 +362,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701011810"></script>
+<script src="/js/added.js?v=202701011900"></script>
 <script src="/js/nav.js"></script>
 
 </body>
