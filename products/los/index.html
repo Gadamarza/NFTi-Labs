@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701010620" />
+  <link rel="stylesheet" href="/css/added.css?v=202701010700" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body class="los-page">
@@ -110,67 +110,36 @@
           </div>
         </div>
       </header>
-      <div class="los-board" id="los-board" data-step="pending">
-        <div class="los-arrive" id="los-arrive">
+      <div class="paper-stage" id="los-board" data-step="pending">
+        <article class="paper-card" id="los-arrive">
           <span>SEALED RECORD</span>
+          <i class="paper-rule"></i>
           <em id="los-arrive-note">Arrives from LAS</em>
-          <b>Borrower DID</b>
-        </div>
-        <div class="los-chips" id="los-chips">
-          <span data-chip="origination">Origination</span>
-          <span data-chip="processing">Processing</span>
-          <span data-chip="underwriting">Underwriting</span>
-          <span data-chip="approval">Approval</span>
-          <span data-chip="closing">Closing</span>
-          <span data-chip="funding">Funding</span>
-        </div>
-        <div class="las-record">
-          <div class="las-record-top">
-            <span id="los-title">LOAN FILE</span>
-            <span class="las-badge" id="los-badge">PENDING</span>
-          </div>
-          <ul class="las-checks">
-            <li data-check="application"><span></span>Lender-ready application</li>
-            <li data-check="processing"><span></span>OCR, form fields, third-party checks</li>
-            <li data-check="underwriting"><span></span>Credit, AUS, decision control</li>
-            <li data-check="approval"><span></span>Lender-approved asset</li>
-            <li data-check="closing"><span></span>e-sign / RON, document control</li>
-            <li data-check="funding"><span></span>Disbursement on the same record</li>
-          </ul>
-          <div class="los-conditions" id="los-conditions">
-            <span data-cond="income">Income condition</span>
-            <span data-cond="asset">Asset condition</span>
-            <span data-cond="title">Title condition</span>
-          </div>
-          <div class="los-roles" id="los-roles">
-            <span data-role="borrower">Borrower</span>
-            <span data-role="lender">Lender</span>
-            <span data-role="processor">Processor</span>
-          </div>
-          <div class="las-trail" id="los-trail">
-            <p data-trail="intake">Intake recorded · same loan record</p>
-            <p data-trail="decision">Decision recorded · credit, AUS, decision control</p>
-            <p data-trail="close">Close recorded · document control</p>
-            <p data-trail="hash">Hash anchored · public ledger · hash only</p>
-          </div>
-        </div>
-        <div class="los-audit" id="los-audit">
-          <span>AUDIT LOG</span>
-          <p data-log="arrive">Sealed record received</p>
-          <p data-log="decision">Decision recorded</p>
-          <p data-log="close">Close recorded</p>
-          <p data-log="hash">Hash anchored · PII stays off-chain</p>
-        </div>
-        <div class="los-ledger" id="los-ledger">
-          <b>7c2a…e91b</b>
-          <span>PUBLIC LEDGER</span>
-          <em>hash only</em>
-        </div>
-        <div class="los-next" id="los-next">
-          <span>Borrower DID</span>
-          <em>Refinance</em>
-          <em>Next lender</em>
-        </div>
+          <em>Borrower DID</em>
+          <i class="paper-rule paper-rule-short"></i>
+        </article>
+        <article class="paper-card" id="los-file">
+          <div class="paper-top"><span id="los-title">LOAN FILE</span><b class="paper-badge" id="los-badge">PENDING</b></div>
+          <em data-field="application">Lender-ready application</em>
+          <em data-field="processing">OCR, form fields, checks</em>
+          <em data-field="underwriting">Credit, AUS, decision</em>
+          <em data-field="approval">Lender-approved asset</em>
+          <em data-field="closing">e-sign / RON</em>
+          <em data-field="funding">Disbursement</em>
+        </article>
+        <article class="paper-card" data-paper="origination"><span>ORIGINATION</span><i class="paper-rule"></i><em>Application placed</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" data-paper="processing"><span>PROCESSING</span><i class="paper-rule"></i><em>OCR and checks</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" data-paper="underwriting"><span>UNDERWRITING</span><i class="paper-rule"></i><em>Credit, AUS, decision</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" data-paper="conditions"><span>CONDITIONS</span><i class="paper-rule"></i><em data-cond="income">Income</em><em data-cond="asset">Asset</em><em data-cond="title">Title</em></article>
+        <article class="paper-card" data-paper="approval"><span>APPROVAL</span><i class="paper-rule"></i><em>Lender-approved asset</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" data-paper="borrower"><span>BORROWER</span><i class="paper-rule"></i><em>Same loan file</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" data-paper="lender"><span>LENDER</span><i class="paper-rule"></i><em>Same loan file</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" data-paper="processor"><span>PROCESSOR</span><i class="paper-rule"></i><em>Same loan file</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" data-paper="closing"><span>CLOSING</span><i class="paper-rule"></i><em>e-sign / RON</em><em>Document control</em></article>
+        <article class="paper-card" id="los-audit"><span>AUDIT LOG</span><i class="paper-rule"></i><em data-log="arrive">Sealed record received</em><em data-log="decision">Decision recorded</em><em data-log="close">Close recorded</em><em data-log="hash">Hash anchored</em></article>
+        <article class="paper-card" id="los-ledger"><span>PUBLIC LEDGER</span><i class="paper-rule"></i><em>hash only</em><b>7c2a…e91b</b><em>PII stays off-chain</em></article>
+        <article class="paper-card" id="los-next"><span>BORROWER DID</span><i class="paper-rule"></i><em>Refinance</em><em>Next lender</em><i class="paper-rule paper-rule-short"></i></article>
+        <b class="paper-hash" id="los-hash">7c2a…e91b</b>
       </div>
       <ol class="las-static-steps" id="los-static-steps" hidden>
         <li>A lender-ready application arrives from LAS after the borrower DID grant. The file starts pending.</li>
@@ -273,7 +242,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701010620"></script>
+<script src="/js/added.js?v=202701010700"></script>
 <script src="/js/nav.js"></script>
 
 

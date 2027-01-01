@@ -236,6 +236,19 @@
     }
   }
 
+  function paperEase(t) {
+    t = Math.max(0, Math.min(1, t));
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+  function paperClamp(t) { return Math.max(0, Math.min(1, t)); }
+  function paperLerp(a, b, t) { return a + (b - a) * t; }
+  function paperPlace(el, x, y, scale, opacity) {
+    if (!el) return;
+    el.style.opacity = String(paperClamp(opacity));
+    el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
+  }
+  function paperSpan(p, a, b) { return paperEase(paperClamp((p - a) / Math.max(0.001, b - a))); }
+
   var lasStory = document.getElementById('las-story');
   if (lasStory) {
     var lasPin = document.getElementById('las-pin');
@@ -253,210 +266,173 @@
       ['handoff', 'Handed to underwriting', 'The sealed record moves to underwriting in the LOS.']
     ];
     var lasNarration = lasSteps.map(function (step) { return [step[1], step[2]]; });
-    var checkOrder = ['application', 'documents', 'ocrfields', 'checks', 'web3'];
-    var chipNames = ['borrower', 'income', 'property', 'employer'];
-    function phase(index, local, stepIndex) {
-      if (index > stepIndex) return 1;
-      if (index < stepIndex) return 0;
-      return local;
-    }
-    function lerp(a, b, t) { return a + (b - a) * t; }
-    function lasEase(t) {
-      t = Math.max(0, Math.min(1, t));
-      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-    }
-    function slotBox(name) {
-      var slot = lasBoard.querySelector('[data-slot="' + name + '"]');
-      if (!slot) return null;
-      var board = lasBoard.getBoundingClientRect();
-      var rect = slot.getBoundingClientRect();
-      return {
-        x: rect.left - board.left,
-        y: rect.top - board.top,
-        w: rect.width,
-        h: rect.height
-      };
-    }
-    function placeBox(el, box, opacity) {
-      if (!el || !box) return;
-      el.style.width = Math.max(0, box.w) + 'px';
-      el.style.height = Math.max(0, box.h) + 'px';
-      el.style.transform = 'translate(' + box.x.toFixed(1) + 'px,' + box.y.toFixed(1) + 'px)';
-      el.style.opacity = String(opacity);
-    }
-    function mixBox(a, b, t) {
-      return {
-        x: lerp(a.x, b.x, t),
-        y: lerp(a.y, b.y, t),
-        w: lerp(a.w, b.w, t),
-        h: lerp(a.h, b.h, t)
-      };
-    }
-    function placeToken(token, fromName, toName, t, visible) {
-      var from = slotBox(fromName);
-      var to = slotBox(toName);
-      var record = document.getElementById('las-record');
-      if (!token || !from || !to || !record) return;
-      var board = lasBoard.getBoundingClientRect();
-      var card = record.getBoundingClientRect();
-      var gutter = card.right - board.left - 18;
-      var start = { x: from.x + from.w / 2, y: from.y + from.h / 2 };
-      var end = { x: to.x + to.w / 2, y: to.y + to.h / 2 };
-      var x;
-      var y;
-      if (t < 0.28) {
-        var u = t / 0.28;
-        x = lerp(start.x, gutter, u);
-        y = start.y;
-      } else if (t < 0.82) {
-        var v = (t - 0.28) / 0.54;
-        x = gutter;
-        y = lerp(start.y, end.y, v);
-      } else {
-        var w = (t - 0.82) / 0.18;
-        x = lerp(gutter, end.x, w);
-        y = end.y;
+    var lasLayout = null;
+    function measureLas() {
+      var w = lasBoard.clientWidth;
+      var h = lasBoard.clientHeight;
+      var cardW = Math.min((w - 18) / 2, 168);
+      if (w > 800) cardW = Math.min(210, (w - 48) / 2);
+      var cardH = cardW / 0.77;
+      if (cardH > h * 0.78) {
+        cardH = h * 0.78;
+        cardW = cardH * 0.77;
       }
-      token.style.transform = 'translate(' + (x - 4).toFixed(1) + 'px,' + (y - 4).toFixed(1) + 'px)';
-      token.style.opacity = visible ? String(Math.min(1, t * 1.6 + 0.15)) : '0';
+      lasLayout = { w: w, h: h, cardW: cardW, cardH: cardH };
+      lasBoard.querySelectorAll('.paper-card').forEach(function (card) {
+        card.style.width = cardW + 'px';
+        card.style.height = cardH + 'px';
+      });
     }
     function renderLas(index, local) {
-      var step = lasSteps[index][0];
-      var scanT = phase(index, local, 1);
-      var extractT = phase(index, local, 2);
-      var flyT = phase(index, local, 3);
-      var checkT = phase(index, local, 4);
-      var idT = phase(index, local, 5);
-      var sealT = phase(index, local, 7);
-      var handT = phase(index, local, 8);
-      var sealed = sealT > 0.18 || index > 7;
-      var showRecord = index > 3 || (index === 3 && local > 0.08);
-      var showLift = index === 2 || (index === 3 && flyT < 0.92);
-      var showChecks = !sealed && (index > 4 || (index === 4 && checkT > 0.04));
-      var showWeb3 = !sealed && (index > 5 || (index === 5 && idT > 0.04));
-      lasBoard.setAttribute('data-step', step);
-      lasBoard.classList.toggle('is-sealed', sealed);
-      lasBoard.classList.toggle('is-handoff', handT > 0.35 || index > 8);
-      lasBoard.classList.toggle('show-record', showRecord);
-      lasBoard.classList.toggle('show-lift', showLift);
-      lasBoard.classList.toggle('show-checks', showChecks);
-      lasBoard.classList.toggle('show-web3', showWeb3);
-      lasBoard.classList.toggle('is-solo', index < 2);
-      var scan = document.getElementById('las-scan');
+      if (!lasLayout || lasLayout.w !== lasBoard.clientWidth || lasLayout.h !== lasBoard.clientHeight) measureLas();
+      var p = index + local;
+      var L = lasLayout;
+      var gap = 10;
+      var centerX = (L.w - L.cardW) / 2;
+      var centerY = Math.max(8, (L.h - L.cardH) / 2);
+      var leftX = Math.max(4, (L.w - L.cardW * 2 - gap) / 2);
+      var rightX = leftX + L.cardW + gap;
       var doc = document.getElementById('las-doc');
-      if (scan && doc) {
-        scan.style.opacity = index === 1 ? '1' : '0';
-        scan.style.top = (18 + scanT * 68) + '%';
+      var record = document.getElementById('las-record');
+      var scan = document.getElementById('las-scan');
+      lasBoard.setAttribute('data-step', lasSteps[index][0]);
+
+      var split = paperSpan(p, 3.0, 3.45);
+      var intakeX = paperLerp(centerX, leftX, split);
+      var intakeY = centerY;
+      var intakeOpacity = 1;
+      if (p > 2.15) intakeOpacity = paperLerp(1, 0.42, paperSpan(p, 2.15, 2.8));
+      if (p > 4.2) intakeOpacity = paperLerp(0.42, 0, paperSpan(p, 4.2, 4.7));
+      paperPlace(doc, intakeX, intakeY, 1, intakeOpacity);
+      if (scan) {
+        scan.style.opacity = p > 1 && p < 2 ? '1' : '0';
+        scan.style.transform = 'translateY(' + (paperSpan(p, 1, 2) * (L.cardH - 16)).toFixed(1) + 'px)';
       }
-      if (doc) {
-        doc.style.opacity = sealed ? '0' : '1';
-        doc.style.transform = 'none';
-        doc.hidden = sealed;
+      ['borrower', 'income', 'property', 'employer'].forEach(function (name) {
+        var line = doc.querySelector('[data-line="' + name + '"]');
+        if (line) line.style.opacity = p > 2.2 ? '0.45' : '1';
+      });
+
+      var recordIn = paperSpan(p, 3.0, 3.5);
+      var recordX = paperLerp(L.w + 8, rightX, recordIn);
+      var recordOpacity = p < 3 ? 0 : recordIn;
+      var stackScale = 1;
+      var stackX = rightX;
+      var stackY = centerY;
+      if (p > 7.2) {
+        var sealMove = paperSpan(p, 7.2, 7.8);
+        stackX = paperLerp(rightX, centerX, sealMove);
       }
-      void lasBoard.offsetHeight;
-      var groupFly = index === 3 ? Math.max(0, Math.min(1, (flyT - 0.18) / 0.7)) : (index > 3 ? 1 : 0);
+      if (p > 8.15) {
+        var hand = paperSpan(p, 8.15, 8.85);
+        stackX = paperLerp(centerX, leftX, hand);
+      }
+      paperPlace(record, stackX, stackY, stackScale, recordOpacity);
+      record.style.zIndex = '4';
+
+      var chipNames = ['borrower', 'income', 'property', 'employer'];
       chipNames.forEach(function (name, i) {
         var chip = lasBoard.querySelector('[data-chip="' + name + '"]');
-        var lineEl = lasBoard.querySelector('[data-slot="line-' + name + '"]');
-        var line = slotBox('line-' + name);
-        var lift = slotBox('lift-' + name);
-        var dock = showRecord ? slotBox('dock-' + name) : null;
-        if (!chip || !line) return;
-        var each = 0.2;
-        var liftT = Math.max(0, Math.min(1, (extractT - i * each) / each));
-        var slot = lift && lift.w > 0 ? lift : null;
-        var docBox = doc ? doc.getBoundingClientRect() : null;
-        var boardBox = lasBoard.getBoundingClientRect();
-        var start = slot ? {
-          x: slot.x,
-          y: docBox ? docBox.bottom - boardBox.top + 4 : slot.y,
-          w: slot.w,
-          h: slot.h
-        } : line;
-        var box = slot || start;
-        if (slot && index === 2) box = mixBox(start, slot, liftT);
-        if (slot && index === 3 && groupFly <= 0) box = slot;
-        if (groupFly > 0 && dock && dock.w > 0 && slot) box = mixBox(slot, dock, groupFly);
-        if (groupFly > 0 && dock && dock.w > 0 && !slot) box = dock;
-        if ((index > 3 || sealed) && dock && dock.w > 0) box = dock;
-        var shown = 0;
-        if (index === 2 && liftT > 0.08) shown = 1;
-        if (index > 2 && !sealed) shown = 1;
-        if (sealed) shown = dock && dock.w > 0 ? 1 : 0;
-        if (lineEl) lineEl.style.opacity = (index === 2 && liftT > 0.2) || index > 2 ? '0.28' : '1';
-        if (index < 2 && lineEl) lineEl.style.opacity = '1';
-        if (shown && box && box.w > 0) placeBox(chip, box, shown);
-        else chip.style.opacity = '0';
-        chip.classList.toggle('is-structured', groupFly > 0.55 || index > 3);
-        chip.classList.toggle('is-confirmed', !sealed && (checkT > (i + 0.55) / chipNames.length || index > 4));
-      });
-      checkOrder.forEach(function (name, i) {
-        var item = lasBoard.querySelector('[data-check="' + name + '"]');
-        var on = false;
-        if (name === 'application') on = (groupFly >= 1 && flyT > 0.9) || index > 3;
-        if (name === 'documents') on = (groupFly >= 1 && flyT > 0.94) || index > 3;
-        if (name === 'ocrfields') on = (groupFly >= 1 && flyT > 0.98) || index > 3;
-        if (name === 'checks') on = checkT > 0.82 || index > 4;
-        if (name === 'web3') on = idT > 0.82 || index > 5;
-        if (item) item.classList.toggle('is-on', on && showRecord);
-      });
-      var statusChecks = lasBoard.querySelector('[data-slot="status-checks"]');
-      var statusWeb3 = lasBoard.querySelector('[data-slot="status-web3"]');
-      if (statusChecks) statusChecks.classList.toggle('is-on', !sealed && (checkT > 0.82 || index > 4));
-      if (statusWeb3) statusWeb3.classList.toggle('is-on', !sealed && (idT > 0.82 || index > 5));
-      var sources = document.getElementById('las-sources');
-      if (sources) sources.classList.toggle('is-on', showChecks);
-      ['credit', 'employment', 'asset'].forEach(function (name, i) {
-        var token = lasBoard.querySelector('[data-token="' + name + '"]');
-        var t = Math.max(0, Math.min(1, (checkT - 0.12 - i * 0.2) / 0.4));
-        var visible = showChecks && index === 4 && t > 0 && t < 0.98;
-        if (index > 4 && index < 7) {
-          t = 1;
-          visible = false;
+        var line = doc.querySelector('[data-line="' + name + '"]');
+        var field = record.querySelector('[data-field="' + name + '"]');
+        var lift = paperSpan(p, 2.05 + i * 0.16, 2.28 + i * 0.16);
+        var fly = paperSpan(p, 3.15 + i * 0.12, 3.45 + i * 0.12);
+        var startX = intakeX + (line ? line.offsetLeft : 12);
+        var startY = intakeY + (line ? line.offsetTop : 28 + i * 16);
+        var holdX = intakeX + 8;
+        var holdY = intakeY + L.cardH + 10 + i * 22;
+        if (holdY + 16 > L.h) holdY = intakeY + 36 + i * 18;
+        var endX = stackX + (field ? field.offsetLeft : 12);
+        var endY = stackY + (field ? field.offsetTop : 28 + i * 16);
+        var x = paperLerp(startX, holdX, lift);
+        var y = paperLerp(startY, holdY, lift);
+        if (fly > 0) {
+          x = paperLerp(holdX, endX, fly);
+          y = paperLerp(holdY, endY, fly);
         }
-        if (!showChecks) visible = false;
-        placeToken(token, 'source-' + name, 'status-checks', t, visible);
+        var opacity = lift > 0.05 && fly < 0.92 ? 1 : 0;
+        if (p < 2.05) opacity = 0;
+        paperPlace(chip, x, y, 1, opacity);
+        if (field) field.classList.toggle('is-on', fly > 0.85 || p > 4);
       });
+
+      ['credit', 'employment', 'asset'].forEach(function (name, i) {
+        var card = lasBoard.querySelector('[data-paper="' + name + '"]');
+        var chip = lasBoard.querySelector('[data-chip="' + name + '"]');
+        var field = record.querySelector('[data-field="' + name + '"]');
+        var enter = paperSpan(p, 4.05 + i * 0.28, 4.28 + i * 0.28);
+        var stack = paperSpan(p, 4.22 + i * 0.28, 4.48 + i * 0.28);
+        var fromX = L.w + 12;
+        var fromY = centerY;
+        var showX = paperLerp(leftX, rightX, 0);
+        var midX = leftX;
+        var x = paperLerp(fromX, midX, enter);
+        var y = fromY;
+        if (stack > 0) {
+          x = paperLerp(midX, stackX + 8 + i * 5, stack);
+          y = paperLerp(fromY, stackY + 8 + i * 5, stack);
+        }
+        var opacity = p < 4.05 + i * 0.28 ? 0 : enter;
+        if (stack > 0.85) opacity = 1;
+        if (p > 8.9) opacity = 0;
+        paperPlace(card, x, y, 1, opacity);
+        card.querySelectorAll('span, em, i').forEach(function (bit) { bit.style.opacity = stack > 0.7 ? '0' : '1'; });
+        card.style.zIndex = String(3 - i);
+        var fly = paperSpan(p, 4.18 + i * 0.28, 4.4 + i * 0.28);
+        var chipOpacity = fly > 0.04 && fly < 0.9 ? 1 : 0;
+        paperPlace(chip, paperLerp(midX + 16, stackX + 14, fly), paperLerp(centerY + 48, stackY + 70, fly), 1, chipOpacity);
+        if (field) field.classList.toggle('is-on', fly > 0.82 || p > 5);
+      });
+
       var id = document.getElementById('las-id');
-      if (id) {
-        id.classList.toggle('is-on', showWeb3);
-        id.style.transform = 'none';
+      var idEnter = paperSpan(p, 5.05, 5.4);
+      var idBind = paperSpan(p, 5.45, 5.9);
+      var idX = paperLerp(L.w + 12, leftX, idEnter);
+      var idY = centerY;
+      var idScale = 1;
+      if (idBind > 0) {
+        idX = paperLerp(leftX, stackX + L.cardW * 0.62, idBind);
+        idY = paperLerp(centerY, stackY - 8, idBind);
+        idScale = paperLerp(1, 0.34, idBind);
       }
-      var idToken = lasBoard.querySelector('[data-token="web3"]');
-      var idMove = index > 5 ? 1 : Math.max(0, (idT - 0.12) / 0.7);
-      placeToken(idToken, 'source-web3', 'status-web3', idMove, showWeb3 && index === 5 && idMove < 0.98 && !sealed);
-      var verified = index > 6 || (index === 6 && local > 0.2);
+      paperPlace(id, idX, idY, idScale, p < 5.05 ? 0 : idEnter);
+      id.style.zIndex = '6';
+      var web3 = record.querySelector('[data-field="web3"]');
+      if (web3) web3.classList.toggle('is-on', idBind > 0.8 || p > 6);
+      var seal = document.getElementById('las-seal');
+      if (seal) seal.style.opacity = idBind > 0.85 || p > 6 ? '1' : '0';
+
+      var verified = p > 6.15;
       lasBadge.textContent = verified ? 'VERIFIED' : 'IN REVIEW';
       lasBadge.classList.toggle('is-verified', verified);
-      document.getElementById('las-title').textContent = sealed ? 'SEALED RECORD' : (verified ? 'VERIFIED RECORD' : 'RECORD');
-      var record = document.getElementById('las-record');
-      if (record) {
-        record.style.opacity = showRecord ? '1' : '0';
-        record.style.transform = 'none';
-      }
+      document.getElementById('las-title').textContent = p > 7.3 ? 'SEALED RECORD' : (verified ? 'VERIFIED RECORD' : 'RECORD');
+
+      var ledger = document.getElementById('las-ledger');
+      var ledgerIn = paperSpan(p, 7.15, 7.55);
+      var ledgerY = Math.min(L.h - L.cardH - 4, centerY + 18);
+      paperPlace(ledger, leftX, ledgerY, 1, p > 8.2 ? paperLerp(ledgerIn, 0, paperSpan(p, 8.2, 8.6)) : ledgerIn);
       var hash = document.getElementById('las-hash');
-      var hashFrom = slotBox('hash-origin');
-      var hashTo = slotBox('ledger-hash');
-      var hashT = Math.max(0, Math.min(1, (sealT - 0.28) / 0.72));
-      if (index > 7) hashT = 1;
-      if (hash && hashFrom && hashTo && sealed && hashT > 0) {
-        var hashBox = hashT < 1 ? mixBox(hashFrom, hashTo, hashT) : hashTo;
-        var hashW = hash.offsetWidth || 64;
-        var hashH = hash.offsetHeight || 14;
-        var hx = hashBox.x + Math.max(0, (hashBox.w - hashW) / 2);
-        var hy = hashBox.y + Math.max(0, (hashBox.h - hashH) / 2);
-        hash.style.opacity = hashT > 0.55 ? '1' : '0';
-        if (hashT > 0.55 && hashT < 0.92 && record) {
-          hy = Math.max(hy, record.getBoundingClientRect().bottom - lasBoard.getBoundingClientRect().top + 4);
-        }
-        hash.style.transform = 'translate(' + hx.toFixed(1) + 'px,' + hy.toFixed(1) + 'px)';
-      } else if (hash) {
-        hash.style.opacity = '0';
+      var hashT = paperSpan(p, 7.45, 8.05);
+      paperPlace(hash, paperLerp(stackX + 18, leftX + 16, hashT), paperLerp(stackY + L.cardH - 28, ledgerY + 52, hashT), 1, hashT > 0.04 && hashT < 0.96 ? 1 : 0);
+
+      var under = document.getElementById('las-underwrite');
+      var underIn = paperSpan(p, 8.05, 8.4);
+      paperPlace(under, rightX, centerY, 1, underIn);
+      if (p > 8.55) {
+        var land = paperSpan(p, 8.55, 8.95);
+        paperPlace(record, paperLerp(stackX, leftX, land), centerY, 1, 1);
+        ['credit', 'employment', 'asset'].forEach(function (name, i) {
+          var card = lasBoard.querySelector('[data-paper="' + name + '"]');
+          paperPlace(card, paperLerp(stackX + 8 + i * 5, leftX + 8 + i * 5, land), centerY + 8 + i * 5, 1, 1);
+        });
+        paperPlace(id, leftX + L.cardW * 0.62, centerY - 8, 0.34, 1 - land);
       }
+
       paintNarration('las-slide-now', 'las-slide-next', 'las-count', lasNarration, index, local);
     }
     function updateLas() {
       if (reduced) {
+        measureLas();
         renderLas(lasSteps.length - 1, 1);
         var list = document.getElementById('las-static-steps');
         if (list) list.hidden = false;
@@ -472,12 +448,13 @@
         index = lasSteps.length - 1;
         local = 1;
       }
-      renderLas(index, lasEase(local));
+      renderLas(index, local);
     }
+    measureLas();
     updateLas();
     window.addEventListener('scroll', updateLas, { passive: true });
-    window.addEventListener('resize', updateLas);
-    window.addEventListener('orientationchange', updateLas);
+    window.addEventListener('resize', function () { measureLas(); updateLas(); });
+    window.addEventListener('orientationchange', function () { measureLas(); updateLas(); });
   }
 
   var losStory = document.getElementById('los-story');
@@ -499,92 +476,117 @@
       ['carry', 'Carry forward', 'The borrower DID carries the file to a refinance or the next lender.']
     ];
     var losNarration = losSteps.map(function (step) { return [step[1], step[2]]; });
-    var losChecks = ['application', 'processing', 'underwriting', 'approval', 'closing', 'funding'];
-    var losChips = ['origination', 'processing', 'underwriting', 'approval', 'closing', 'funding'];
-    function losEase(t) {
-      t = Math.max(0, Math.min(1, t));
-      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    var losLayout = null;
+    function measureLos() {
+      var w = losBoard.clientWidth;
+      var h = losBoard.clientHeight;
+      var cardW = Math.min((w - 18) / 2, 168);
+      if (w > 800) cardW = Math.min(210, (w - 48) / 2);
+      var cardH = cardW / 0.77;
+      if (cardH > h * 0.72) {
+        cardH = h * 0.72;
+        cardW = cardH * 0.77;
+      }
+      losLayout = { w: w, h: h, cardW: cardW, cardH: cardH };
+      losBoard.querySelectorAll('.paper-card').forEach(function (card) {
+        card.style.width = cardW + 'px';
+        card.style.height = cardH + 'px';
+      });
+    }
+    function losCard(name) {
+      return losBoard.querySelector('[data-paper="' + name + '"]');
     }
     function renderLos(index, local) {
+      if (!losLayout || losLayout.w !== losBoard.clientWidth || losLayout.h !== losBoard.clientHeight) measureLos();
+      var p = index + local;
+      var L = losLayout;
+      var gap = 10;
+      var centerX = (L.w - L.cardW) / 2;
+      var centerY = Math.max(8, (L.h - L.cardH) / 2);
+      var leftX = Math.max(4, (L.w - L.cardW * 2 - gap) / 2);
+      var rightX = leftX + L.cardW + gap;
       losBoard.setAttribute('data-step', losSteps[index][0]);
-      losBoard.classList.toggle('show-arrive', index === 0 || index >= 10);
-      losBoard.classList.toggle('show-file', index >= 1 && index < 10);
-      losBoard.classList.toggle('show-pipe', index >= 1 && index < 10);
-      losBoard.classList.toggle('show-conditions', index === 4);
-      losBoard.classList.toggle('show-roles', index === 6);
-      losBoard.classList.toggle('show-audit', index >= 8 && index < 10);
-      losBoard.classList.toggle('show-ledger', index === 8 && local > 0.45 || index === 9);
-      losBoard.classList.toggle('show-next', index >= 10);
-      var arriveNote = document.getElementById('los-arrive-note');
-      if (arriveNote) arriveNote.textContent = index >= 10 ? 'Carried by the borrower DID' : 'Arrives from LAS';
-      var checkAt = { application: 1, processing: 2, underwriting: 3, approval: 5, closing: 7, funding: 7 };
-      losChecks.forEach(function (name) {
-        var item = losBoard.querySelector('[data-check="' + name + '"]');
-        var stepIndex = checkAt[name];
-        var ready = index > stepIndex || (index === stepIndex && local > 0.15);
-        var on = index > stepIndex || (index === stepIndex && local > 0.45);
-        if (name === 'funding') {
-          ready = index > 7 || (index === 7 && local > 0.55);
-          on = index > 7 || (index === 7 && local > 0.72);
-        }
-        if (item) {
-          item.classList.toggle('is-ready', ready && index >= 1 && index < 10);
-          item.classList.toggle('is-on', on);
-        }
-      });
-      var chipAt = { origination: 1, processing: 2, underwriting: 3, approval: 5, closing: 7, funding: 7 };
-      losChips.forEach(function (name) {
-        var chip = losBoard.querySelector('[data-chip="' + name + '"]');
-        var stepIndex = chipAt[name];
-        var on = index > stepIndex || (index === stepIndex && local > 0.25) || (name === 'funding' && index === 7 && local > 0.55) || index > 7;
-        if (chip) chip.classList.toggle('is-on', on && index < 10);
-        if (chip) chip.classList.toggle('is-now', (index === stepIndex || (name === 'funding' && index === 7 && local > 0.5)) && index < 10);
-        if (chip) chip.style.display = index >= 1 && index < 10 && (index > stepIndex || index === stepIndex || (name === 'funding' && index >= 7)) ? '' : 'none';
+      var arrive = document.getElementById('los-arrive');
+      var file = document.getElementById('los-file');
+      var arriveIn = p < 1 ? 1 : 1 - paperSpan(p, 1.0, 1.35);
+      var arriveY = paperLerp(-L.cardH - 8, centerY, paperSpan(p, 0, 0.45));
+      if (p >= 1) arriveY = centerY;
+      paperPlace(arrive, p >= 10 ? leftX : centerX, p >= 10 ? centerY : arriveY, 1, p >= 10 ? 1 : arriveIn);
+      var fileIn = paperSpan(p, 1.0, 1.4);
+      var fileX = paperLerp(L.w + 8, rightX, fileIn);
+      var fileOpacity = p < 1 ? 0 : (p > 10 ? 1 - paperSpan(p, 10, 10.3) : fileIn);
+      paperPlace(file, fileX, centerY, 1, fileOpacity);
+      file.style.zIndex = '4';
+
+      var stageAt = { origination: 1, processing: 2, underwriting: 3, conditions: 4, approval: 5, closing: 7 };
+      Object.keys(stageAt).forEach(function (name) {
+        var card = losCard(name);
+        var at = stageAt[name];
+        var enter = paperSpan(p, at + 0.02, at + 0.32);
+        var stack = paperSpan(p, at + 0.28, at + 0.55);
+        var x = paperLerp(-L.cardW - 8, leftX, enter);
+        var y = centerY;
+        var opacity = p < at ? 0 : enter;
+        if (p > at + 1 && name !== 'conditions') opacity = paperLerp(opacity, 0, paperSpan(p, at + 1, at + 1.25));
+        if (name === 'conditions' && p > 5) opacity = paperLerp(1, 0, paperSpan(p, 5, 5.3));
+        if (p > 9.2) opacity = 0;
+        paperPlace(card, x, y, 1, opacity);
       });
       ['income', 'asset', 'title'].forEach(function (name, i) {
-        var item = losBoard.querySelector('[data-cond="' + name + '"]');
-        if (item) item.classList.toggle('is-clear', index > 4 || (index === 4 && local > (i + 1) * 0.25));
+        var card = losCard('conditions');
+        if (card) card.classList.toggle('is-clear-' + name, p > 4.25 + i * 0.2);
       });
+      var fieldAt = { application: 1.4, processing: 2.4, underwriting: 3.4, approval: 5.4, closing: 7.35, funding: 7.7 };
+      Object.keys(fieldAt).forEach(function (name) {
+        var field = file.querySelector('[data-field="' + name + '"]');
+        if (field) field.classList.toggle('is-on', p > fieldAt[name]);
+      });
+
       ['borrower', 'lender', 'processor'].forEach(function (name, i) {
-        var item = losBoard.querySelector('[data-role="' + name + '"]');
-        if (item) item.classList.toggle('is-on', index > 6 || (index === 6 && local > (i + 1) * 0.22));
+        var card = losCard(name);
+        var enter = paperSpan(p, 6.05 + i * 0.18, 6.28 + i * 0.18);
+        var x = paperLerp(L.w + 8, leftX, enter);
+        var y = Math.min(L.h - L.cardH - 2, 8 + i * 16);
+        var opacity = p < 6.05 + i * 0.18 ? 0 : enter;
+        if (p > 7) opacity = paperLerp(opacity, 0, paperSpan(p, 7, 7.3));
+        paperPlace(card, x, y, 1, Math.min(opacity, 1));
       });
-      var funded = index > 9 || (index === 9 && local > 0.2);
-      var moving = index > 0;
-      losBadge.textContent = funded ? 'FUNDED' : moving ? 'IN PROGRESS' : 'PENDING';
+
+      var audit = document.getElementById('los-audit');
+      var auditIn = paperSpan(p, 8.02, 8.35);
+      paperPlace(audit, leftX, centerY, 1, p < 8 ? 0 : (p > 10 ? 0 : auditIn));
+      [['arrive', 8.15], ['decision', 8.3], ['close', 8.45], ['hash', 8.7]].forEach(function (pair) {
+        var row = audit.querySelector('[data-log="' + pair[0] + '"]');
+        if (row) row.classList.toggle('is-on', p > pair[1]);
+      });
+      var ledger = document.getElementById('los-ledger');
+      var ledgerIn = paperSpan(p, 8.45, 8.8);
+      paperPlace(ledger, rightX, centerY, 1, p < 8.45 ? 0 : (p > 10 ? 0 : ledgerIn));
+      var hash = document.getElementById('los-hash');
+      var hashT = paperSpan(p, 8.55, 8.95);
+      paperPlace(hash, paperLerp(leftX + 16, rightX + 16, hashT), paperLerp(centerY + L.cardH - 30, centerY + 54, hashT), 1, hashT > 0.05 && hashT < 0.95 ? 1 : 0);
+
+      var funded = p > 9.2;
+      losBadge.textContent = funded ? 'FUNDED' : (p > 1 ? 'IN PROGRESS' : 'PENDING');
       losBadge.classList.toggle('is-verified', funded);
-      losBadge.classList.toggle('is-progress', moving && !funded);
       document.getElementById('los-title').textContent = funded ? 'FUNDED FILE' : 'LOAN FILE';
-      var intakeOn = index > 1 || (index === 1 && local > 0.35);
-      var decisionOn = index > 3 || (index === 3 && local > 0.45);
-      var closeOn = index > 7 || (index === 7 && local > 0.4);
-      var hashOn = index > 8 || (index === 8 && local > 0.35);
-      [['intake', intakeOn], ['decision', decisionOn], ['close', closeOn], ['hash', hashOn]].forEach(function (pair) {
-        var row = losBoard.querySelector('[data-trail="' + pair[0] + '"]');
-        if (row) {
-          row.classList.toggle('is-on', pair[1]);
-          row.classList.toggle('is-ready', pair[1]);
-        }
-      });
-      [['arrive', index > 8 || (index === 8 && local > 0.12)], ['decision', decisionOn], ['close', closeOn], ['hash', hashOn]].forEach(function (pair) {
-        var row = losBoard.querySelector('[data-log="' + pair[0] + '"]');
-        if (row) row.classList.toggle('is-on', pair[1] && index >= 8);
-      });
+      if (p > 9 && p < 10) paperPlace(file, rightX, centerY, 1, 1);
+
+      var next = document.getElementById('los-next');
+      var nextIn = paperSpan(p, 10.05, 10.45);
+      paperPlace(next, rightX, centerY, 1, p < 10 ? 0 : nextIn);
+      var note = document.getElementById('los-arrive-note');
+      if (note) note.textContent = p >= 10 ? 'Carried by the borrower DID' : 'Arrives from LAS';
+
       var support = losSteps[index][2];
-      if (index === 7) {
-        support = local > 0.55
-          ? 'Funding posts disbursement on the same record.'
-          : 'Closing uses e-sign / RON and document control.';
-      } else if (index === 8) {
-        support = hashOn
-          ? 'A hash is anchored to the public ledger. The public chain receives a hash only. PII stays off the chain.'
-          : 'Intake, the decision, and the close are recorded on the audit record.';
-      }
+      if (index === 7) support = local > 0.55 ? 'Funding posts disbursement on the same record.' : 'Closing uses e-sign / RON and document control.';
+      else if (index === 8) support = p > 8.7 ? 'A hash is anchored to the public ledger. The public chain receives a hash only. PII stays off the chain.' : 'Intake, the decision, and the close are recorded on the audit record.';
       losNarration[index] = [losSteps[index][1], support];
       paintNarration('los-slide-now', 'los-slide-next', 'los-count', losNarration, index, local);
     }
     function updateLos() {
       if (reduced) {
+        measureLos();
         renderLos(losSteps.length - 1, 1);
         var list = document.getElementById('los-static-steps');
         if (list) list.hidden = false;
@@ -600,12 +602,13 @@
         index = losSteps.length - 1;
         local = 1;
       }
-      renderLos(index, losEase(local));
+      renderLos(index, local);
     }
+    measureLos();
     updateLos();
     window.addEventListener('scroll', updateLos, { passive: true });
-    window.addEventListener('resize', updateLos);
-    window.addEventListener('orientationchange', updateLos);
+    window.addEventListener('resize', function () { measureLos(); updateLos(); });
+    window.addEventListener('orientationchange', function () { measureLos(); updateLos(); });
   }
 
   if (!stages.length || !label || !bar) {

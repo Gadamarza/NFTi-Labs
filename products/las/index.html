@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701010620" />
+  <link rel="stylesheet" href="/css/added.css?v=202701010700" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body class="las-page">
@@ -101,77 +101,44 @@
           </div>
         </div>
       </header>
-      <div class="las-flow" id="las-board" data-step="intake">
-        <div class="las-process">
-          <div class="las-doc" id="las-doc">
-            <span>INTAKE</span>
-            <i class="las-rule" aria-hidden="true"></i>
-            <em data-slot="line-borrower">Borrower ••••</em>
-            <em data-slot="line-income">Income $•••</em>
-            <em data-slot="line-property">Property ••••</em>
-            <em data-slot="line-employer">Employer ••••</em>
-            <i class="las-rule" aria-hidden="true"></i>
-            <i class="las-rule las-rule-short" aria-hidden="true"></i>
-            <b class="las-scan" id="las-scan"></b>
-          </div>
-          <div class="las-lift" aria-hidden="true">
-            <span data-slot="lift-borrower"></span>
-            <span data-slot="lift-income"></span>
-            <span data-slot="lift-property"></span>
-            <span data-slot="lift-employer"></span>
-          </div>
-          <div class="las-record" id="las-record">
-            <div class="las-dock" aria-hidden="true">
-              <span data-slot="dock-borrower"></span>
-              <span data-slot="dock-income"></span>
-              <span data-slot="dock-property"></span>
-              <span data-slot="dock-employer"></span>
-            </div>
-            <div class="las-record-top">
-              <span id="las-title">RECORD</span>
-              <span class="las-badge" id="las-badge">IN REVIEW</span>
-            </div>
-            <div class="las-record-body">
-              <ul class="las-checks">
-                <li data-check="application"><span></span><em>Application</em></li>
-                <li data-check="documents"><span></span><em>Documents</em></li>
-                <li data-check="ocrfields"><span></span><em>OCR fields</em></li>
-                <li data-check="checks"><span></span><em>Third-party checks</em><i class="las-status" data-slot="status-checks"></i></li>
-                <li data-check="web3"><span></span><em>Web3 ID</em><i class="las-status" data-slot="status-web3"></i></li>
-              </ul>
-            </div>
-            <div class="las-sources" id="las-sources">
-              <span data-source="credit" data-slot="source-credit">Credit</span>
-              <span data-source="employment" data-slot="source-employment">Employment</span>
-              <span data-source="asset" data-slot="source-asset">Asset / appraisal</span>
-            </div>
-            <div class="las-id" id="las-id" data-slot="source-web3">Web3 ID · borrower DID</div>
-            <div class="las-seal-meta" id="las-seal-meta">
-              <i class="las-lock" aria-hidden="true"></i>
-              <em>Private · PII stays off-chain</em>
-              <span data-slot="hash-origin"></span>
-            </div>
-          </div>
-        </div>
-        <div class="las-endbits" id="las-endbits">
-          <i class="las-link" aria-hidden="true"></i>
-          <div class="las-ledger" id="las-ledger">
-            <b data-slot="ledger-hash"></b>
-            <span>PUBLIC LEDGER</span>
-            <em>hash only</em>
-          </div>
-          <i class="las-link" aria-hidden="true"></i>
-          <div class="las-underwrite" id="las-underwrite">Underwriting (LOS)</div>
-        </div>
-        <div class="las-chip" data-chip="borrower"><i>Borrower ••••</i><b>borrower: ••••</b></div>
-        <div class="las-chip" data-chip="income"><i>Income $•••</i><b>income: $•••</b></div>
-        <div class="las-chip" data-chip="property"><i>Property ••••</i><b>property: ••••</b></div>
-        <div class="las-chip" data-chip="employer"><i>Employer ••••</i><b>employer: ••••</b></div>
-        <i class="las-token" data-token="credit"></i>
-        <i class="las-token" data-token="employment"></i>
-        <i class="las-token" data-token="asset"></i>
-        <i class="las-token" data-token="web3"></i>
-        <b class="las-hash" id="las-hash">7c2a…e91b</b>
+      <div class="paper-stage" id="las-board" data-step="intake">
+        <article class="paper-card" id="las-doc">
+          <span>INTAKE</span>
+          <i class="paper-rule" aria-hidden="true"></i>
+          <em data-line="borrower">Borrower ••••</em>
+          <em data-line="income">Income $•••</em>
+          <em data-line="property">Property ••••</em>
+          <em data-line="employer">Employer ••••</em>
+          <i class="paper-rule" aria-hidden="true"></i>
+          <i class="paper-rule paper-rule-short" aria-hidden="true"></i>
+          <b class="paper-scan" id="las-scan"></b>
+        </article>
+        <article class="paper-card" id="las-record">
+          <div class="paper-top"><span id="las-title">RECORD</span><b class="paper-badge" id="las-badge">IN REVIEW</b></div>
+          <em data-field="borrower">borrower: ••••</em>
+          <em data-field="income">income: $•••</em>
+          <em data-field="property">property: ••••</em>
+          <em data-field="employer">employer: ••••</em>
+          <em data-field="credit">credit: ••••</em>
+          <em data-field="employment">employment: ••••</em>
+          <em data-field="asset">asset: ••••</em>
+          <em data-field="web3">Web3 ID</em>
+          <i class="paper-seal" id="las-seal" aria-hidden="true"></i>
+        </article>
+        <article class="paper-card" data-paper="credit"><span>CREDIT REPORT</span><i class="paper-rule"></i><em>Score •••</em><em>Tradelines ••••</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" data-paper="employment"><span>EMPLOYMENT</span><i class="paper-rule"></i><em>Employer ••••</em><em>VOE ••••</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" data-paper="asset"><span>ASSET / APPRAISAL</span><i class="paper-rule"></i><em>Property ••••</em><em>Value $•••</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" id="las-id"><span>WEB3 ID</span><i class="paper-rule"></i><em>Borrower DID</em><em>Credential ••••</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" id="las-ledger"><span>PUBLIC LEDGER</span><i class="paper-rule"></i><em>hash only</em><b id="las-ledger-hash">7c2a…e91b</b><em>PII stays off-chain</em></article>
+        <article class="paper-card" id="las-underwrite"><span>UNDERWRITING</span><i class="paper-rule"></i><em>LOS</em><em>Same loan file</em><i class="paper-rule paper-rule-short"></i></article>
+        <b class="paper-chip" data-chip="borrower">Borrower ••••</b>
+        <b class="paper-chip" data-chip="income">Income $•••</b>
+        <b class="paper-chip" data-chip="property">Property ••••</b>
+        <b class="paper-chip" data-chip="employer">Employer ••••</b>
+        <b class="paper-chip" data-chip="credit">credit: ••••</b>
+        <b class="paper-chip" data-chip="employment">employment: ••••</b>
+        <b class="paper-chip" data-chip="asset">asset: ••••</b>
+        <b class="paper-hash" id="las-hash">7c2a…e91b</b>
       </div>
       <ol class="las-static-steps" id="las-static-steps" hidden>
         <li>One intake document is scanned, then masked fields lift off the page.</li>
@@ -268,7 +235,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701010620"></script>
+<script src="/js/added.js?v=202701010700"></script>
 <script src="/js/nav.js"></script>
 
 
