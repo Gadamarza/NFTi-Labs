@@ -1,6 +1,11 @@
 import { allowedDeckUrl, readDeckConfig } from "../../../../lib/deck-endpoint.js";
+import { clientKey, limited } from "../../../../lib/rate-limit.js";
 
 export async function POST(request) {
+  if (limited("investor-resend:" + clientKey(request), 6)) {
+    return Response.json({ error: "Too many requests" }, { status: 429 });
+  }
+
   const cfg = await readDeckConfig();
   const target = cfg.resend || cfg.request;
   if (!target) {

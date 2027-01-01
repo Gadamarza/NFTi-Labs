@@ -1,19 +1,5 @@
 import { sql } from "../../../lib/db.js";
-
-const hits = new Map();
-
-function limited(ip) {
-  const now = Date.now();
-  const windowMs = 10 * 60 * 1000;
-  const recent = (hits.get(ip) || []).filter((t) => now - t < windowMs);
-  if (recent.length >= 8) {
-    hits.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  hits.set(ip, recent);
-  return false;
-}
+import { clientKey, limited } from "../../../lib/rate-limit.js";
 
 function clean(value, max) {
   return String(value || "").trim().slice(0, max);
@@ -29,8 +15,7 @@ async function emailBrief(payload) {
 }
 
 export async function POST(request) {
-  const ip = request.headers.get("x-forwarded-for") || "local";
-  if (limited(ip)) {
+  if (limited("brief:" + clientKey(request))) {
     return Response.json({ error: "Too many requests" }, { status: 429 });
   }
 
@@ -83,11 +68,4 @@ export async function POST(request) {
   }
 
   return Response.json({ ok: true, emailed });
-}
-
-export async function GET() {
-  const rows = await sql(
-    "select id, created_at, name, email, organization, interest, message, emailed from briefs order by id desc limit 100"
-  );
-  return Response.json({ briefs: rows }, { headers: { "cache-control": "private, no-store" } });
 }

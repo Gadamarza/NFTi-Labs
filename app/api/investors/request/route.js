@@ -1,6 +1,11 @@
 import { allowedDeckUrl, readDeckConfig } from "../../../../lib/deck-endpoint.js";
+import { clientKey, limited } from "../../../../lib/rate-limit.js";
 
 export async function POST(request) {
+  if (limited("investor-request:" + clientKey(request), 6)) {
+    return Response.json({ error: "Too many requests" }, { status: 429 });
+  }
+
   const cfg = await readDeckConfig();
   if (!cfg.request) {
     return Response.json({ error: "Deck request endpoint is not configured" }, { status: 503 });
