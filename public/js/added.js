@@ -411,6 +411,10 @@
       id.querySelectorAll('.id-on').forEach(function (line, i) {
         line.classList.toggle('is-on', reveal > i * 0.16 || p > 6);
       });
+      id.querySelectorAll('.id-off').forEach(function (line, i) {
+        var strike = p > 6 ? 1 : paperClamp((reveal - 0.82 - i * 0.04) / 0.04);
+        line.style.setProperty('--strike', String(strike));
+      });
       if (focus > 0.05) {
         paperPlace(record, stackX, stackY, 1, paperLerp(1, 0.12, focus));
         ['credit', 'employment', 'asset'].forEach(function (name, i) {
