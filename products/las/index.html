@@ -101,12 +101,20 @@
           </div>
         </div>
       </header>
-      <div class="las-board" id="las-board" data-step="review">
-        <div class="las-docs" aria-hidden="true">
-          <div class="las-doc las-doc-a"><span>INTAKE</span><i></i><i></i><i></i></div>
-          <div class="las-doc las-doc-b"><span>OCR</span><i></i><i></i><i class="las-field"></i><b class="las-scan"></b></div>
+      <div class="las-flow" id="las-board" data-step="review">
+        <div class="las-doc" id="las-doc">
+          <span>INTAKE</span>
+          <em>Borrower ••••</em>
+          <em>Income $•••</em>
+          <em>Property ••••</em>
+          <em>Employer ••••</em>
+          <b class="las-scan" id="las-scan"></b>
         </div>
-        <div class="las-record">
+        <div class="las-chip" data-chip="borrower"><i>Borrower ••••</i><b>borrower: ••••</b></div>
+        <div class="las-chip" data-chip="income"><i>Income $•••</i><b>income: $•••</b></div>
+        <div class="las-chip" data-chip="property"><i>Property ••••</i><b>property: ••••</b></div>
+        <div class="las-chip" data-chip="employer"><i>Employer ••••</i><b>employer: ••••</b></div>
+        <div class="las-record" id="las-record">
           <div class="las-record-top">
             <span id="las-title">RECORD</span>
             <span class="las-badge" id="las-badge">IN REVIEW</span>
@@ -118,19 +126,34 @@
             <li data-check="checks"><span></span>Third-party checks</li>
             <li data-check="web3"><span></span>Web3 ID</li>
           </ul>
-          <div class="las-trail" id="las-trail">
-            <p data-trail="seal">Sealed into the loan audit record</p>
-            <p data-trail="hash">Hash anchored · public ledger · hash only</p>
-            <p data-trail="handoff">Handed to underwriting in the LOS</p>
+          <div class="las-sources" id="las-sources">
+            <span data-source="credit">Credit</span>
+            <span data-source="employment">Employment</span>
+            <span data-source="asset">Asset / appraisal</span>
           </div>
+          <div class="las-id" id="las-id">Web3 ID · borrower DID</div>
         </div>
+        <i class="las-token" data-token="credit"></i>
+        <i class="las-token" data-token="employment"></i>
+        <i class="las-token" data-token="asset"></i>
+        <div class="las-sealed" id="las-sealed">
+          <span>SEALED RECORD</span>
+          <i class="las-lock" aria-hidden="true"></i>
+          <em>Private · PII stays off-chain</em>
+        </div>
+        <b class="las-hash" id="las-hash">7c2a…e91b</b>
+        <div class="las-ledger" id="las-ledger">
+          <span>PUBLIC LEDGER</span>
+          <em>hash only</em>
+        </div>
+        <div class="las-underwrite" id="las-underwrite">Underwriting (LOS)</div>
       </div>
       <ol class="las-static-steps" id="las-static-steps" hidden>
-        <li>Documents feed into the application file.</li>
-        <li>OCR reads the documents and fills the form fields.</li>
-        <li>Application, documents, OCR fields, third-party checks, and Web3 ID are checked.</li>
-        <li>The record is verified, sealed into the audit record, and a hash is anchored. The public chain receives a hash only.</li>
-        <li>The record moves to underwriting in the LOS.</li>
+        <li>OCR scans the intake documents and lifts masked fields off the page.</li>
+        <li>Those fields become structured values on the application record.</li>
+        <li>Credit, employment, and asset checks confirm the fields. The Web3 ID binds to the file.</li>
+        <li>The record is verified and sealed. The public chain receives a hash only. PII stays off the chain.</li>
+        <li>The sealed record moves to underwriting in the LOS.</li>
       </ol>
     </div>
   </section>

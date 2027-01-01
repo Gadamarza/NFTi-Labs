@@ -288,8 +288,8 @@ body.las-page {
 .las-page .hero-las .page-hero-inner { grid-template-columns: 1fr; }
 .las-story {
   position: relative;
-  height: calc(100svh + 336svh);
-  height: calc(100dvh + 336dvh);
+  height: calc(100svh + 432svh);
+  height: calc(100dvh + 432dvh);
   background: #1C2120;
 }
 .las-pin {
@@ -306,51 +306,35 @@ body.las-page {
   z-index: 15;
   box-sizing: border-box;
 }
-.las-board {
-  display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-  gap: 1rem;
-  width: min(100%, 52rem);
-  margin: 0 auto;
-  align-items: center;
-}
-.las-docs {
+.las-flow {
   position: relative;
-  width: min(100%, 18rem);
-  height: 188px;
+  width: min(100%, 52rem);
+  height: 430px;
   margin: 0 auto;
 }
 .las-doc {
   position: absolute;
   left: 0;
   top: 0;
-  width: 74%;
+  width: 46%;
   height: 148px;
-  padding: .8rem .9rem;
+  padding: .7rem .8rem;
   box-sizing: border-box;
   background: #121716;
-  border: 1px solid #7E908C;
+  border: 1px solid #A8B8B4;
   color: #A8B8B4;
   font-family: 'JetBrains Mono', monospace;
   font-size: .68rem;
-  letter-spacing: .12em;
-  opacity: .42;
-  transform: translateY(10px);
+  letter-spacing: .08em;
 }
-.las-doc-b {
-  left: auto;
-  right: 0;
-  top: 28px;
-  border-color: #A8B8B4;
-}
-.las-board.docs-in .las-doc { opacity: 1; transform: none; }
-.las-doc i, .las-field {
+.las-doc span { display: block; margin-bottom: .35rem; letter-spacing: .14em; }
+.las-doc em {
   display: block;
-  height: 1px;
-  margin-top: .7rem;
-  background: rgba(168,184,180,.45);
+  margin-top: .28rem;
+  font-style: normal;
+  color: #C9D3D0;
+  letter-spacing: 0;
 }
-.las-field { width: 0; background: #2DA8FF; }
 .las-scan {
   position: absolute;
   left: 8%;
@@ -360,6 +344,133 @@ body.las-page {
   background: #2DA8FF;
   box-shadow: 0 0 10px rgba(45,168,255,.8);
   opacity: 0;
+}
+.las-chip {
+  position: absolute;
+  left: 8%;
+  top: 18%;
+  z-index: 3;
+  min-width: 7.4rem;
+  padding: .18rem .4rem;
+  border: 1px solid #7E908C;
+  background: #161b1a;
+  color: #C9D3D0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .62rem;
+  opacity: 0;
+}
+.las-chip i, .las-chip b { font-style: normal; font-weight: 400; }
+.las-chip b { display: none; color: #E4EEEA; }
+.las-chip.is-structured i { display: none; }
+.las-chip.is-structured b { display: inline; }
+.las-chip.is-confirmed { border-color: #A8B8B4; }
+.las-chip.is-confirmed::after { content: " ✓"; color: #E4EEEA; }
+.las-flow .las-record {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 48%;
+}
+.las-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-top: .55rem;
+  opacity: .28;
+}
+.las-sources span {
+  border: 1px solid #7E908C;
+  color: #A8B8B4;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .58rem;
+  letter-spacing: .06em;
+  padding: .2rem .35rem;
+}
+.las-sources.is-on { opacity: 1; }
+.las-id {
+  margin-top: .45rem;
+  color: #7E908C;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .62rem;
+  letter-spacing: .06em;
+  opacity: .28;
+}
+.las-id.is-on { opacity: 1; color: #E4EEEA; }
+.las-token {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2DA8FF;
+  box-shadow: 0 0 8px rgba(45,168,255,.8);
+  opacity: 0;
+  z-index: 4;
+}
+.las-sealed, .las-ledger, .las-underwrite, .las-hash {
+  position: absolute;
+  opacity: 0;
+}
+.las-sealed {
+  left: 8%;
+  top: 58%;
+  width: 46%;
+  padding: .7rem .8rem;
+  border: 1px solid #A8B8B4;
+  background: #101413;
+  color: #E4EEEA;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .68rem;
+  letter-spacing: .08em;
+}
+.las-sealed span { display: block; padding-bottom: 1.5rem; }
+.las-sealed em { display: block; margin-top: .3rem; color: #A8B8B4; font-style: normal; letter-spacing: 0; }
+.las-lock {
+  display: inline-block;
+  width: 10px;
+  height: 8px;
+  margin-left: .4rem;
+  border: 1px solid #C4A46A;
+  position: relative;
+  vertical-align: middle;
+}
+.las-lock::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: -6px;
+  width: 6px;
+  height: 6px;
+  border: 1px solid #C4A46A;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+.las-hash {
+  left: 28%;
+  top: 72%;
+  color: #2DA8FF;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .68rem;
+}
+.las-ledger {
+  right: 0;
+  top: 68%;
+  width: 34%;
+  padding: .55rem .65rem;
+  border: 1px solid rgba(45,168,255,.55);
+  color: #C9D3D0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .62rem;
+}
+.las-ledger em { display: block; margin-top: .2rem; color: #7E908C; font-style: normal; }
+.las-underwrite {
+  right: 0;
+  bottom: 0;
+  border: 1px solid #7E908C;
+  color: #C9D3D0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .64rem;
+  letter-spacing: .06em;
+  padding: .4rem .55rem;
 }
 .las-record {
   border: 1px solid rgba(45,168,255,.55);
@@ -439,14 +550,18 @@ body.las-page {
 }
 @media (max-width: 800px) {
   .las-pin { justify-content: flex-start; padding-top: calc(3.5rem + 0.45rem); }
-  .las-board { grid-template-columns: 1fr; gap: .55rem; }
-  .las-docs { width: min(100%, 16.5rem); height: 112px; }
-  .las-doc { height: 88px; width: 72%; padding: .55rem .7rem; }
-  .las-doc-b { top: 18px; }
+  .las-flow { height: 500px; }
+  .las-doc { width: 100%; height: 112px; padding: .5rem .65rem; }
+  .las-flow .las-record { position: relative; right: auto; top: auto; width: 100%; margin-top: 168px; }
+  .las-chip { min-width: 6.6rem; }
   .las-record { padding: .7rem .8rem .65rem; }
   .las-checks li { padding: .16rem 0; font-size: .86rem; }
   .las-trail { margin-top: .45rem; min-height: 3.1rem; }
   .las-trail p { font-size: .74rem; }
+  .las-sealed { left: 0; top: auto; bottom: 58px; width: 62%; }
+  .las-ledger { top: auto; bottom: 58px; width: 34%; }
+  .las-hash { top: auto; bottom: 96px; }
+  .las-underwrite { bottom: 8px; }
   .story-copy { min-height: 5.5rem; }
   .story-slide h2 { font-size: 1.45rem; }
   .story-slide p { font-size: .84rem; }

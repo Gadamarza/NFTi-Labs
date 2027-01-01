@@ -154,18 +154,20 @@
     if (!reduced && index < steps.length - 1 && local > 0.68) {
       blend = Math.max(0, Math.min(1, (local - 0.68) / 0.32));
     }
+    var fadeOut = blend < 0.5 ? blend * 2 : 1;
+    var fadeIn = blend < 0.5 ? 0 : (blend - 0.5) * 2;
     var shown = blend > 0.5 ? Math.min(steps.length - 1, index + 1) : index;
     count.textContent = (shown + 1) + '/' + steps.length;
     now.querySelector('h2').textContent = steps[index][0];
     now.querySelector('p').textContent = steps[index][1];
-    now.style.opacity = String(1 - blend);
-    now.style.transform = 'translateY(' + (-12 * blend) + 'px)';
+    now.style.opacity = String(1 - fadeOut);
+    now.style.transform = 'translateY(' + (-10 * fadeOut) + 'px)';
     if (upcoming) {
       var nextStep = steps[Math.min(steps.length - 1, index + 1)];
       upcoming.querySelector('h2').textContent = nextStep[0];
       upcoming.querySelector('p').textContent = nextStep[1];
-      upcoming.style.opacity = String(blend);
-      upcoming.style.transform = 'translateY(' + (14 * (1 - blend)) + 'px)';
+      upcoming.style.opacity = String(fadeIn);
+      upcoming.style.transform = 'translateY(' + (10 * (1 - fadeIn)) + 'px)';
     }
   }
 
@@ -222,65 +224,123 @@
     var lasBadge = document.getElementById('las-badge');
     var lasSteps = [
       ['review', 'Loan file in review', 'The record is not verified yet.'],
-      ['docs', 'Documents feed in', 'Borrower documents enter the application file.'],
-      ['ocr', 'Extracting OCR fields', 'OCR reads the documents and fills the form fields.'],
-      ['checks', 'Checking the record', 'Application, documents, OCR fields, third-party checks, and Web3 ID.'],
+      ['scan', 'Scanning documents', 'OCR reads the intake documents.'],
+      ['extract', 'Extracting OCR fields', 'Masked fields lift off the document.'],
+      ['structure', 'Structuring the record', 'Raw lines become structured fields on the loan record.'],
+      ['checks', 'Third-party checks', 'Credit, employment, and asset checks confirm the fields.'],
+      ['web3', 'Web3 ID', 'The Web3 ID binds to the file and ties back to the borrower DID.'],
       ['verified', 'Verified', 'The checks are complete. The record is verified.'],
-      ['seal', 'Sealed and anchored', 'The verified record is sealed into the loan audit record. A hash is anchored. The public chain receives a hash only.'],
-      ['handoff', 'Handed to underwriting', 'The record moves to underwriting in the LOS.']
+      ['seal', 'Sealed and anchored', 'The sealed record stays private. The public chain receives a hash only.'],
+      ['handoff', 'Handed to underwriting', 'The sealed record moves to underwriting in the LOS.']
     ];
     var lasNarration = lasSteps.map(function (step) { return [step[1], step[2]]; });
     var checkOrder = ['application', 'documents', 'ocrfields', 'checks', 'web3'];
+    var chipNames = ['borrower', 'income', 'property', 'employer'];
+    function phase(index, local, stepIndex) {
+      if (index > stepIndex) return 1;
+      if (index < stepIndex) return 0;
+      return local;
+    }
+    function lerp(a, b, t) { return a + (b - a) * t; }
     function lasEase(t) {
       t = Math.max(0, Math.min(1, t));
       return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     }
     function renderLas(index, local) {
       var step = lasSteps[index][0];
-      var docsOn = index > 1 || (index === 1 && local > 0.15);
-      var ocrOn = index > 2 || (index === 2 && local > 0.2);
+      var narrow = window.innerWidth < 801;
       lasBoard.setAttribute('data-step', step);
-      lasBoard.classList.toggle('docs-in', docsOn);
-      lasBoard.classList.toggle('ocr-on', ocrOn);
-      var scan = lasBoard.querySelector('.las-scan');
-      var field = lasBoard.querySelector('.las-field');
+      var scanT = phase(index, local, 1);
+      var extractT = phase(index, local, 2);
+      var flyT = phase(index, local, 3);
+      var checkT = phase(index, local, 4);
+      var idT = phase(index, local, 5);
+      var sealT = phase(index, local, 7);
+      var handT = phase(index, local, 8);
+      var scan = document.getElementById('las-scan');
       if (scan) {
-        scan.style.opacity = index === 2 ? '1' : '0';
-        scan.style.top = (22 + local * 52) + '%';
+        scan.style.opacity = index === 1 ? '1' : '0';
+        scan.style.top = (18 + scanT * 62) + '%';
       }
-      if (field) field.style.width = (index > 2 ? 100 : index === 2 ? Math.round(local * 100) : 0) + '%';
+      var doc = document.getElementById('las-doc');
+      if (doc) {
+        doc.style.transform = 'scale(' + lerp(1, 0.86, Math.max(sealT, handT * 0.2)) + ')';
+        doc.style.opacity = String(lerp(1, 0.72, sealT));
+      }
+      chipNames.forEach(function (name, i) {
+        var chip = lasBoard.querySelector('[data-chip="' + name + '"]');
+        if (!chip) return;
+        var lift = Math.max(0, Math.min(1, (extractT - i * 0.12) / 0.55));
+        var fly = Math.max(0, Math.min(1, (flyT - i * 0.08) / 0.7));
+        var pack = sealT;
+        var startX = narrow ? 6 : 4;
+        var startY = narrow ? 6 + i * 4.2 : 8 + i * 5;
+        var liftX = narrow ? 4 + (i % 2) * 48 : 4 + (i % 2) * 20;
+        var liftY = narrow ? 24 + Math.floor(i / 2) * 6 : 40 + Math.floor(i / 2) * 8;
+        var flyX = narrow ? 46 : 70;
+        var flyY = narrow ? 42 + i * 5.4 : 24 + i * 7;
+        var packX = narrow ? 4 + (i % 2) * 24 : 14 + (i % 2) * 14;
+        var packY = narrow ? 74 + Math.floor(i / 2) * 3.2 : 62 + Math.floor(i / 2) * 4;
+        var x = lerp(lerp(lerp(startX, liftX, lift), flyX, fly), packX, pack) + (narrow ? 4 : 18) * handT;
+        var y = lerp(lerp(lerp(startY, liftY, lift), flyY, fly), packY, pack);
+        chip.style.opacity = String(lift * lerp(1, 0.9, pack));
+        chip.style.left = x + '%';
+        chip.style.top = y + '%';
+        chip.style.transform = 'scale(' + lerp(1, 0.62, pack) + ')';
+        chip.classList.toggle('is-structured', fly > 0.55);
+        chip.classList.toggle('is-confirmed', checkT > (i + 0.45) / chipNames.length);
+      });
       checkOrder.forEach(function (name, i) {
         var item = lasBoard.querySelector('[data-check="' + name + '"]');
-        var on = index > 3 || (index === 3 && local > (i + 0.45) / checkOrder.length);
+        var on = false;
+        if (name === 'application' || name === 'documents' || name === 'ocrfields') on = flyT > (i + 0.55) / 3;
+        else if (name === 'checks') on = checkT > 0.7;
+        else if (name === 'web3') on = idT > 0.55;
+        if (index > 3 && (name === 'application' || name === 'documents' || name === 'ocrfields')) on = true;
+        if (index > 4 && name === 'checks') on = true;
+        if (index > 5 && name === 'web3') on = true;
         if (item) item.classList.toggle('is-on', on);
       });
-      var verified = index > 4 || (index === 4 && local > 0.12) || (index === 3 && local > 0.78);
+      var sources = document.getElementById('las-sources');
+      if (sources) sources.classList.toggle('is-on', checkT > 0.08 || index > 4);
+      ['credit', 'employment', 'asset'].forEach(function (name, i) {
+        var token = lasBoard.querySelector('[data-token="' + name + '"]');
+        if (!token) return;
+        var t = Math.max(0, Math.min(1, (checkT - i * 0.18) / 0.45));
+        token.style.opacity = String(t > 0 && sealT < 1 ? Math.min(1, t * 1.4) : (sealT >= 1 ? 0.0 : 0));
+        token.style.left = lerp(narrow ? 12 + i * 28 : 58 + i * 10, narrow ? 18 : 62, t) + '%';
+        token.style.top = lerp(narrow ? 36 : 18, narrow ? 52 + i * 5 : 36 + i * 6, t) + '%';
+      });
+      var id = document.getElementById('las-id');
+      if (id) {
+        id.classList.toggle('is-on', idT > 0.2 || index > 5);
+        id.style.transform = 'translateY(' + lerp(8, 0, idT) + 'px)';
+      }
+      var verified = index > 6 || (index === 6 && local > 0.2);
       lasBadge.textContent = verified ? 'VERIFIED' : 'IN REVIEW';
       lasBadge.classList.toggle('is-verified', verified);
       document.getElementById('las-title').textContent = verified ? 'VERIFIED RECORD' : 'RECORD';
-      var sealOn = index > 5 || (index === 5 && local > 0.22);
-      var hashOn = index > 5 || (index === 5 && local > 0.58);
-      var handoffOn = index > 6 || (index === 6 && local > 0.3);
-      var seal = lasBoard.querySelector('[data-trail="seal"]');
-      var hash = lasBoard.querySelector('[data-trail="hash"]');
-      var handoff = lasBoard.querySelector('[data-trail="handoff"]');
-      if (seal) seal.classList.toggle('is-on', sealOn);
-      if (hash) hash.classList.toggle('is-on', hashOn);
-      if (handoff) handoff.classList.toggle('is-on', handoffOn);
-      var support = lasSteps[index][2];
-      if (index === 3) {
-        var labels = ['Application is recorded on the loan file.', 'Documents are attached to the same loan file.', 'OCR form fields are added to the record.', 'Third-party checks are recorded on the file.', 'The Web3 ID is attached to the record.'];
-        var lit = 0;
-        checkOrder.forEach(function (name, i) {
-          if (local > (i + 0.45) / checkOrder.length) lit = i;
-        });
-        support = labels[lit];
-      } else if (index === 5) {
-        support = hashOn
-          ? 'A hash is anchored to the public ledger. The public chain receives a hash only. PII stays off the chain.'
-          : 'The verified record is sealed into the loan audit record.';
+      var record = document.getElementById('las-record');
+      if (record) {
+        record.style.opacity = String(lerp(1, 0, sealT));
+        record.style.transform = 'scale(' + lerp(1, 0.94, sealT) + ')';
       }
-      lasNarration[index] = [lasSteps[index][1], support];
+      var sealed = document.getElementById('las-sealed');
+      if (sealed) {
+        sealed.style.opacity = String(sealT);
+        sealed.style.transform = 'translate(' + lerp(0, narrow ? 8 : 46, handT) + '%, ' + lerp(12, 0, sealT) + 'px)';
+      }
+      var hash = document.getElementById('las-hash');
+      var hashT = Math.max(0, Math.min(1, (sealT - 0.35) / 0.65));
+      if (hash) {
+        hash.style.opacity = String(hashT);
+        hash.style.left = lerp(narrow ? 10 : 24, narrow ? 72 : 76, hashT) + '%';
+        hash.style.top = lerp(narrow ? 90 : 82, narrow ? 86 : 80, hashT) + '%';
+      }
+      var ledger = document.getElementById('las-ledger');
+      if (ledger) ledger.style.opacity = String(Math.max(0, (sealT - 0.2) / 0.5));
+      var under = document.getElementById('las-underwrite');
+      if (under) under.style.opacity = String(Math.max(handT, sealT > 0.8 ? 0.45 : 0));
       paintNarration('las-slide-now', 'las-slide-next', 'las-count', lasNarration, index, local);
     }
     function updateLas() {
