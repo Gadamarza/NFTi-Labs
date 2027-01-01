@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701011545" />
+  <link rel="stylesheet" href="/css/added.css?v=202701011810" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body class="tok-page">
@@ -155,11 +155,22 @@
           <li data-prov="2">Servicer</li>
         </ol>
         <article class="paper-card" id="tok-title">
-          <span>TITLE</span>
+          <span>PROPERTY</span>
           <i class="paper-rule" aria-hidden="true"></i>
-          <em>Title record</em>
-          <em>History grows</em>
+          <em>Title and liens</em>
+          <em>Stays with the home</em>
         </article>
+        <article class="paper-card" id="tok-next">
+          <span>NEW OWNER</span>
+          <i class="paper-rule" aria-hidden="true"></i>
+          <em>New loan</em>
+          <em>Same property history</em>
+        </article>
+        <ol class="tok-prov" id="tok-home">
+          <li data-home="0">Title</li>
+          <li data-home="1">Lien stays</li>
+          <li data-home="2">New owner</li>
+        </ol>
         <i class="tok-link" id="tok-link" aria-hidden="true"></i>
         <article class="id-card" id="tok-id">
           <div class="id-card-body">
@@ -184,8 +195,9 @@
       <ol class="las-static-steps" id="tok-static-steps" hidden>
         <li>A loan file can be minted as a token. Sensitive data stays private.</li>
         <li>The token is anchored on XRPL.</li>
-        <li>The token can move from originator to investor to servicer, and its history grows.</li>
-        <li>Title and the borrower credential can be tokenized with the same loan.</li>
+        <li>The loan’s history follows the loan through transfers and servicing changes.</li>
+        <li>The property’s title and lien history stays with the home. A new owner or loan can link to that same history.</li>
+        <li>The borrower credential can be tokenized. Access can be revoked.</li>
       </ol>
     </div>
   </section>
@@ -197,7 +209,7 @@
       <div class="grid md:grid-cols-2 gap-6" style="margin-top:1.4rem;">
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Loan file</h3><p class="text-sage/70 text-sm mt-2">A loan file can be minted as a tokenized loan asset. Sensitive data stays private and off-chain.</p></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">eNote</h3><p class="text-sage/70 text-sm mt-2">An eNote can be tokenized with the loan. The note stays part of the private record.</p></article>
-        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Title record</h3><p class="text-sage/70 text-sm mt-2">Title and lien records can be tokenized, with a history that stays with the loan.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Title record</h3><p class="text-sage/70 text-sm mt-2">Title and lien records can be tokenized. The property’s history can stay with the home across owners.</p></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Borrower credential</h3><p class="text-sage/70 text-sm mt-2">The borrower’s Web3 ID can be tokenized. Personal data stays private.</p></article>
       </div>
       <p class="tok-note">The records are anchored on XRPL. Sensitive data stays private and off-chain.</p>
@@ -217,22 +229,23 @@
 
       <div class="added-kicker" style="margin-top:2.6rem;">Transfer and liquidity</div>
       <h2 class="tok-h2">Reimagine Liquidity</h2>
-      <p class="added-lead">A tokenized loan can move from originator to investor to servicer, and its history grows with each transfer. That gives verifiable provenance, a clearer chain of title, and faster due diligence. The tokens represent records and loan assets.</p>
+      <p class="added-lead">A tokenized loan can move from originator to investor to servicer, and the loan’s history grows with each transfer. That gives verifiable provenance and faster due diligence. The tokens represent records and loan assets.</p>
       <div class="grid md:grid-cols-2 gap-6" style="margin-top:1.4rem;">
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Transfers</h3><p class="text-sage/70 text-sm mt-2">A change of holder stays visible in the loan’s history.</p></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Due diligence</h3><p class="text-sage/70 text-sm mt-2">Buyers can review provenance without treating the public record as the loan file.</p></article>
       </div>
 
       <div class="added-kicker" style="margin-top:2.6rem;">Title</div>
-      <h2 class="tok-h2">Title and lien records, with a history.</h2>
-      <p class="added-lead">Title and lien records can be tokenized so the history stays with the loan, including a later release. No title company is named here.</p>
+      <h2 class="tok-h2">Two histories: the loan, and the home.</h2>
+      <p class="added-lead">The loan’s history follows the loan through sales, transfers, and servicing changes. The property’s title and lien history stays with the home itself, even when the home is sold. Liens attach to the property, and not only to a particular loan. A second lien, a tax lien, or an HOA lien can stay on the home until it is released.</p>
+      <p class="added-lead">Title and lien records can be tokenized. So tokenized history can stay with the loan and/or the property. Tokenized title and lien records give the property a continuous, verifiable history across owners. Lien releases are recorded as part of that history.</p>
 
       <div class="added-kicker" style="margin-top:2.6rem;">After close</div>
       <h2 class="tok-h2">Servicing, payoff, and the next loan.</h2>
       <div class="record clip">
-        <div class="record-row reveal-step"><span>Servicing</span><span>Servicing can continue on the same tokenized loan</span></div>
-        <div class="record-row reveal-step"><span>Payoff and lien release</span><span>Payoff and release become part of the loan’s history</span></div>
-        <div class="record-row reveal-step"><span>Refinance or next loan</span><span>The verified Web3 ID can be reused. Personal data stays private</span></div>
+        <div class="record-row reveal-step"><span>Servicing</span><span>The loan’s history continues through servicing changes</span></div>
+        <div class="record-row reveal-step"><span>Payoff and lien release</span><span>Payoff stays with the loan. A lien release is recorded in the property’s history</span></div>
+        <div class="record-row reveal-step"><span>Refinance, sale, or next loan</span><span>A new owner or loan can link to the same property history. The verified Web3 ID can be reused. Personal data stays private</span></div>
       </div>
 
       <div class="added-kicker" style="margin-top:2.6rem;">Questions</div>
@@ -325,7 +338,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701011545"></script>
+<script src="/js/added.js?v=202701011810"></script>
 <script src="/js/nav.js"></script>
 
 </body>

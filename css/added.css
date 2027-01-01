@@ -154,6 +154,7 @@ body.tok-page,
   opacity: 0.28;
 }
 .tok-prov li.is-on { opacity: 1; color: #E4EEEA; }
+#tok-next { z-index: 5; }
 .tok-link {
   position: absolute;
   left: 0;
@@ -168,7 +169,7 @@ body.tok-page,
 #tok-id .id-mini { display: none; }
 @media (max-width: 800px) {
   .tok-pin { justify-content: flex-start; padding-top: calc(3.5rem + env(safe-area-inset-top, 0px) + 0.35rem); padding-left: 0.65rem; padding-right: 0.65rem; }
-  .tok-page .story-copy { min-height: 5.5rem; }
+  .tok-page .story-copy { min-height: 6.6rem; }
   .tok-page .story-slide h2 { font-size: 1.45rem; }
   .tok-page .story-slide p { font-size: 0.84rem; }
 }

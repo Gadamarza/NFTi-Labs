@@ -979,7 +979,7 @@
       ['origin', 'Originator', 'The originator holds the token. Its history begins.'],
       ['investor', 'Investor', 'The token moves to the investor. The history grows.'],
       ['servicer', 'Servicer', 'The token moves to the servicer. Earlier holders stay in the history.'],
-      ['title', 'Title', 'Title can be tokenized with the same loan.'],
+      ['title', 'Title', 'The property history stays with the home. The loan token can move on, and a new owner or loan can link to the same property history.'],
       ['web3', 'Web3 ID', 'The borrower credential can be tokenized. Access can be revoked.']
     ];
     var tokNarration = tokSteps.map(function (step) { return [step[1], step[2]]; });
@@ -1001,7 +1001,7 @@
         idW = idH * 1.586;
       }
       tokLayout = { w: w, h: h, cardW: cardW, cardH: cardH, idW: idW, idH: idH };
-      ['tok-file', 'tok-title'].forEach(function (id) {
+      ['tok-file', 'tok-title', 'tok-next'].forEach(function (id) {
         var card = document.getElementById(id);
         card.style.width = cardW + 'px';
         card.style.height = cardH + 'px';
@@ -1016,6 +1016,7 @@
         document.getElementById(id).style.width = partyW + 'px';
       });
       document.getElementById('tok-prov').style.width = Math.min(w - 8, 280) + 'px';
+      document.getElementById('tok-home').style.width = Math.min(w - 8, 220) + 'px';
     }
     function renderTok(index, local) {
       if (!tokLayout || tokLayout.w !== tokBoard.clientWidth || tokLayout.h !== tokBoard.clientHeight) measureTok();
@@ -1031,6 +1032,8 @@
       var servicer = document.getElementById('tok-servicer');
       var prov = document.getElementById('tok-prov');
       var title = document.getElementById('tok-title');
+      var next = document.getElementById('tok-next');
+      var home = document.getElementById('tok-home');
       var link = document.getElementById('tok-link');
       var idCard = document.getElementById('tok-id');
       var mint = paperSpan(p, 1.05, 1.55);
@@ -1038,8 +1041,11 @@
       var partiesIn = paperSpan(p, 3.02, 3.35);
       var toInvestor = paperSpan(p, 4.08, 4.62);
       var toServicer = paperSpan(p, 5.08, 5.62);
-      var titleIn = paperSpan(p, 6.05, 6.5);
-      var idIn = paperSpan(p, 7.05, 7.5);
+      var titleClear = paperSpan(p, 6.02, 6.16);
+      var titleIn = paperSpan(p, 6.12, 6.32);
+      var homeLeave = paperSpan(p, 6.4, 6.54);
+      var nextIn = paperSpan(p, 6.54, 6.66);
+      var idIn = paperSpan(p, 7.12, 7.52);
       var centerX = (L.w - L.cardW) / 2;
       var centerY = Math.max(6, (L.h - L.cardH) / 2 - 8);
       var fileX = centerX;
@@ -1062,18 +1068,25 @@
         fileX = paperLerp(centerX, slotX, partiesIn);
         fileY = paperLerp(fileY, partyY + 28, partiesIn);
       }
+      var pairScale = 0.78;
+      var pair = L.cardW * pairScale * 2 + 28;
+      var left = Math.max(2, (L.w - pair) / 2);
+      var right = left + L.cardW * pairScale + 28;
+      if (right + L.cardW * pairScale > L.w - 2) right = L.w - L.cardW * pairScale - 2;
+      var pairY = Math.max(4, (L.h - L.cardH * pairScale) / 2 - (idIn > 0 ? 36 : 0));
       if (titleIn > 0) {
-        var pair = L.cardW * 2 + 28;
-        var left = Math.max(2, (L.w - pair) / 2);
-        fileScale = paperLerp(fileScale, 0.78, titleIn);
+        fileScale = paperLerp(fileScale, pairScale, titleIn);
         fileX = paperLerp(fileX, left, titleIn);
-        fileY = paperLerp(fileY, Math.max(4, (L.h - L.cardH * 0.78) / 2 - (idIn > 0 ? 36 : 0)), titleIn);
+        fileY = paperLerp(fileY, pairY, titleIn);
+      }
+      if (homeLeave > 0) {
+        fileX = paperLerp(fileX, -L.cardW * pairScale - 12, homeLeave);
       }
       if (idIn > 0) {
         fileY = paperLerp(fileY, 4, idIn);
         fileScale = paperLerp(fileScale, Math.min(fileScale, 0.62), idIn);
       }
-      paperPlace(file, fileX, fileY, fileScale, 1);
+      paperPlace(file, fileX, fileY, fileScale, 1 - homeLeave);
       file.style.zIndex = '4';
       sealedFace.style.opacity = String(1 - mint);
       tokenFace.style.opacity = String(mint);
@@ -1087,9 +1100,9 @@
       ledger.style.zIndex = '3';
       if (tick) tick.style.opacity = String(paperSpan(p, 2.4, 2.7) * (1 - partiesIn));
 
-      paperPlace(origin, partyX, partyY, 1, partiesIn * (1 - titleIn));
-      paperPlace(investor, partyX + partyW + partyGap, partyY, 1, partiesIn * (1 - titleIn));
-      paperPlace(servicer, partyX + (partyW + partyGap) * 2, partyY, 1, partiesIn * (1 - titleIn));
+      paperPlace(origin, partyX, partyY, 1, partiesIn * (1 - titleClear));
+      paperPlace(investor, partyX + partyW + partyGap, partyY, 1, partiesIn * (1 - titleClear));
+      paperPlace(servicer, partyX + (partyW + partyGap) * 2, partyY, 1, partiesIn * (1 - titleClear));
       origin.classList.toggle('is-on', partiesIn > 0.6 && toInvestor < 0.5);
       investor.classList.toggle('is-on', toInvestor >= 0.5 && toServicer < 0.5);
       servicer.classList.toggle('is-on', toServicer >= 0.5);
@@ -1097,26 +1110,53 @@
       var provY = fileY + L.cardH * fileScale + 8;
       var provX = (L.w - (prov.offsetWidth || 220)) / 2;
       if (provY + 64 > L.h) provY = Math.max(partyY + 28 + L.cardH * fileScale + 6, L.h - 66);
-      paperPlace(prov, provX, provY, 1, partiesIn * (1 - titleIn));
+      paperPlace(prov, provX, provY, 1, partiesIn * (1 - titleClear));
       prov.querySelectorAll('li').forEach(function (item, i) {
         var on = i === 0 ? partiesIn > 0.7 : (i === 1 ? toInvestor > 0.7 : toServicer > 0.7);
         item.classList.toggle('is-on', on);
       });
 
-      var titleScale = idIn > 0 ? fileScale : 0.78;
-      var titleX = fileX + L.cardW * fileScale + 28;
-      var titleY = fileY;
-      if (titleX + L.cardW * titleScale > L.w - 2) titleX = L.w - L.cardW * titleScale - 2;
+      var titleScale = pairScale;
+      var titleX = paperLerp(L.w + 8, right, titleIn);
+      var titleY = pairY;
+      if (idIn > 0) {
+        titleY = paperLerp(pairY, 4, idIn);
+        titleScale = paperLerp(pairScale, 0.62, idIn);
+        titleX = paperLerp(right, Math.max(2, L.w - L.cardW * titleScale - 2), idIn);
+      }
       paperPlace(title, titleX, titleY, titleScale, titleIn);
       title.style.zIndex = '4';
-      var linkX = fileX + L.cardW * fileScale + 4;
+
+      var nextScale = titleScale;
+      var nextX = paperLerp(-L.cardW * nextScale - 8, idIn > 0 ? 2 : left, nextIn);
+      var nextY = titleY;
+      paperPlace(next, nextX, nextY, nextScale, nextIn);
+      next.style.zIndex = '5';
+
+      var linked = nextIn > 0.2;
+      var linkFromX = linked ? nextX : fileX;
+      var linkFromScale = linked ? nextScale : fileScale;
+      var linkX = linkFromX + L.cardW * linkFromScale + 4;
       var linkW = Math.max(8, titleX - linkX - 4);
+      var linkOn = titleIn * (linked ? nextIn : (1 - homeLeave));
+      if (titleX < linkX + 8) linkOn = 0;
       link.style.width = linkW + 'px';
-      paperPlace(link, linkX, titleY + L.cardH * titleScale * 0.45, 1, titleIn);
-      link.style.transform = 'translate(' + linkX.toFixed(1) + 'px,' + (titleY + L.cardH * titleScale * 0.45).toFixed(1) + 'px) scaleX(' + titleIn.toFixed(3) + ')';
+      paperPlace(link, linkX, titleY + L.cardH * titleScale * 0.45, 1, linkOn);
+      link.style.transform = 'translate(' + linkX.toFixed(1) + 'px,' + (titleY + L.cardH * titleScale * 0.45).toFixed(1) + 'px) scaleX(' + linkOn.toFixed(3) + ')';
+
+      var homeOn = paperSpan(p, 6.32, 6.42) * (1 - paperSpan(p, 7.0, 7.1));
+      var homeY = titleY + L.cardH * titleScale + 8;
+      var homeX = Math.max(2, Math.min((L.w - (home.offsetWidth || 160)) / 2, L.w - (home.offsetWidth || 160) - 2));
+      if (homeY + 64 > L.h) homeY = Math.max(titleY + L.cardH * titleScale + 4, L.h - 66);
+      paperPlace(home, homeX, homeY, 1, homeOn);
+      home.querySelectorAll('li').forEach(function (item, i) {
+        var on = i === 0 ? homeOn > 0.6 : (i === 1 ? homeOn > 0.8 : nextIn > 0.7);
+        item.classList.toggle('is-on', on);
+      });
 
       var idX = (L.w - L.idW) / 2;
-      var cardsBottom = fileY + L.cardH * Math.max(fileScale, titleIn > 0 ? titleScale : fileScale);
+      var cardsBottom = titleY + L.cardH * Math.max(titleScale, nextIn > 0 ? nextScale : titleScale);
+      if (titleIn === 0) cardsBottom = fileY + L.cardH * fileScale;
       var idY = cardsBottom + 12;
       if (idY + L.idH > L.h - 2) idY = Math.max(cardsBottom + 8, L.h - L.idH - 2);
       paperPlace(idCard, idX, idY, 1, idIn);
