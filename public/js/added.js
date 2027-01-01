@@ -385,22 +385,43 @@
       });
 
       var id = document.getElementById('las-id');
-      var idEnter = paperSpan(p, 5.05, 5.4);
-      var idBind = paperSpan(p, 5.45, 5.9);
+      var idEnter = paperSpan(p, 5.02, 5.2);
+      var idFocus = paperSpan(p, 5.2, 5.36);
+      var idLeave = paperSpan(p, 5.78, 5.96);
+      var focus = idFocus * (1 - idLeave);
+      var fit = Math.min((L.w - 12) / L.cardW, (L.h - 12) / L.cardH, 2.05);
+      var idScale = paperLerp(1, fit, focus);
       var idX = paperLerp(L.w + 12, leftX, idEnter);
       var idY = centerY;
-      var idScale = 1;
-      if (idBind > 0) {
-        idX = paperLerp(leftX, stackX + L.cardW * 0.62, idBind);
-        idY = paperLerp(centerY, stackY - 8, idBind);
-        idScale = paperLerp(1, 0.34, idBind);
+      if (focus > 0) {
+        idX = paperLerp(leftX, (L.w - L.cardW * idScale) / 2, focus);
+        idY = paperLerp(centerY, Math.max(4, (L.h - L.cardH * idScale) / 2), focus);
       }
-      paperPlace(id, idX, idY, idScale, p < 5.05 ? 0 : idEnter);
+      if (idLeave > 0) {
+        idX = paperLerp((L.w - L.cardW * idScale) / 2, stackX + L.cardW * 0.58, idLeave);
+        idY = paperLerp(Math.max(4, (L.h - L.cardH * idScale) / 2), stackY + L.cardH * 0.62, idLeave);
+        idScale = paperLerp(fit, 0.34, idLeave);
+      }
+      paperPlace(id, idX, idY, idScale, p < 5.02 ? 0 : idEnter);
       id.style.zIndex = '6';
+      var reveal = paperClamp((p - 5.34) / 0.4);
+      id.querySelectorAll('.id-on, .id-off').forEach(function (line) {
+        line.style.opacity = (focus > 0.15 && idLeave < 0.35) || (p > 5.34 && idLeave < 0.35) ? '' : '0';
+      });
+      id.querySelectorAll('.id-on').forEach(function (line, i) {
+        line.classList.toggle('is-on', reveal > i * 0.16 || p > 6);
+      });
+      if (focus > 0.05) {
+        paperPlace(record, stackX, stackY, 1, paperLerp(1, 0.12, focus));
+        ['credit', 'employment', 'asset'].forEach(function (name, i) {
+          var card = lasBoard.querySelector('[data-paper="' + name + '"]');
+          paperPlace(card, stackX + 8 + i * 5, stackY + 8 + i * 5, 1, paperLerp(1, 0, focus));
+        });
+      }
       var web3 = record.querySelector('[data-field="web3"]');
-      if (web3) web3.classList.toggle('is-on', idBind > 0.8 || p > 6);
+      if (web3) web3.classList.toggle('is-on', idLeave > 0.8 || p > 6);
       var seal = document.getElementById('las-seal');
-      if (seal) seal.style.opacity = idBind > 0.85 || p > 6 ? '1' : '0';
+      if (seal) seal.style.opacity = idLeave > 0.85 || p > 6 ? '1' : '0';
 
       var verified = p > 6.15;
       lasBadge.textContent = verified ? 'VERIFIED' : 'IN REVIEW';
@@ -425,7 +446,7 @@
           var card = lasBoard.querySelector('[data-paper="' + name + '"]');
           paperPlace(card, paperLerp(stackX + 8 + i * 5, leftX + 8 + i * 5, land), centerY + 8 + i * 5, 1, 1);
         });
-        paperPlace(id, leftX + L.cardW * 0.62, centerY - 8, 0.34, 1 - land);
+        paperPlace(id, leftX + L.cardW * 0.58, centerY + L.cardH * 0.62, 0.34, 1 - land);
       }
 
       paintNarration('las-slide-now', 'las-slide-next', 'las-count', lasNarration, index, local);

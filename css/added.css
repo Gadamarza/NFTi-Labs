@@ -493,8 +493,8 @@ body.las-page {
 .las-page .hero-las .page-hero-inner { grid-template-columns: 1fr; }
 .las-story {
   position: relative;
-  height: calc(100svh + 432svh);
-  height: calc(100dvh + 432dvh);
+  height: calc(100svh + 560svh);
+  height: calc(100dvh + 560dvh);
   background: #1C2120;
 }
 .las-pin {
@@ -1271,6 +1271,20 @@ body.los-page {
 .paper-card.is-clear-income [data-cond="income"],
 .paper-card.is-clear-asset [data-cond="asset"],
 .paper-card.is-clear-title [data-cond="title"] { opacity: 1; color: #39FF7A; }
+#las-id { padding: 0.38rem 0.36rem 0.3rem; }
+#las-id .id-on, #las-id .id-off {
+  margin-top: 0.08rem;
+  font-size: 0.42rem;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+#las-id .id-on { color: #39FF7A; opacity: 0.35; }
+#las-id .id-on.is-on { opacity: 1; }
+#las-id .id-off {
+  color: #7E908C;
+  opacity: 0.7;
+  text-decoration: line-through;
+}
 @media (prefers-reduced-motion: reduce) {
   .reveal-step { opacity: 1; transform: none; transition: none; }
   .pulse, .connector-pulse { animation: none; }
