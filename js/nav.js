@@ -3,26 +3,26 @@
     {
       title: 'Products',
       items: [
-        { label: 'Overview', desc: 'The product set, from application through the loan lifecycle.', view: 'products', href: '/?view=products' },
-        { label: 'LAS', desc: 'Loan Application System. Capture, review, consent, and the sealed handoff.', href: '/products/las/' },
-        { label: 'LOS', desc: 'Loan Origination System. One shared file from receipt through closing.', href: '/products/los/' },
-        { label: 'Rocky', desc: 'The agentic assistant that works every file.', href: '/products/rocky/' }
+        { label: 'Overview', desc: 'The product set, from application through the loan lifecycle.', short: 'The product set, from application through the loan.', view: 'products', href: '/?view=products' },
+        { label: 'LAS', desc: 'Loan Application System. Capture, review, consent, and the sealed handoff.', short: 'How borrowers apply once and get verified', href: '/products/las/' },
+        { label: 'LOS', desc: 'Loan Origination System. One shared file from receipt through closing.', short: 'One shared file from receipt through closing', href: '/products/los/' },
+        { label: 'Rocky', desc: 'The agentic assistant that works every file.', short: 'The assistant that works every loan file', href: '/products/rocky/' }
       ]
     },
     {
       title: 'Platform',
       items: [
-        { label: 'How it works', desc: 'How the borrower credential and the loan path fit together.', href: '/how-it-works/' },
-        { label: 'Tokenize', desc: 'What tokenization unlocks for the loan and the property.', href: '/tokenize/' },
-        { label: 'Security & audit trail', desc: 'Private records, with a hash only on the public chain.', href: '/security/' }
+        { label: 'How it works', desc: 'How the borrower credential and the loan path fit together.', short: 'How the credential and the loan path fit together', href: '/how-it-works/' },
+        { label: 'Tokenize', desc: 'What tokenization unlocks for the loan and the property.', short: 'What gets tokenized and why it matters', href: '/tokenize/' },
+        { label: 'Security & audit trail', desc: 'Private records, with a hash only on the public chain.', short: 'Private records, with a hash only on the public chain', href: '/security/' }
       ]
     },
     {
       title: 'Company',
       items: [
-        { label: 'For lenders', desc: 'How lenders use the application and origination systems.', href: '/lenders/' },
-        { label: 'About', desc: 'Who NFTi Labs is and what the company builds.', href: '/about/' },
-        { label: 'Contact', desc: 'Request a brief from the team.', href: '/#contact', contact: true }
+        { label: 'For lenders', desc: 'How lenders use the application and origination systems.', short: 'How lenders use the application and origination systems', href: '/lenders/' },
+        { label: 'About', desc: 'Who NFTi Labs is and what the company builds.', short: 'Who NFTi Labs is and who founded it', href: '/about/' },
+        { label: 'Contact', desc: 'Request a brief from the team.', short: 'Request a brief from the team', href: '/#contact', contact: true }
       ]
     }
   ];
@@ -41,7 +41,8 @@
   function linkHtml(item, home) {
     var view = item.view && onHome ? ' data-view-link="' + item.view + '"' : '';
     var cls = home ? 'nav-home' : 'nav-item';
-    return '<a class="' + cls + '" href="' + itemHref(item) + '"' + view + '><strong>' + item.label + '</strong><span>' + item.desc + '</span></a>';
+    var short = item.short ? '<span class="nav-desc-desktop">' + item.short + '</span>' : '';
+    return '<a class="' + cls + '" href="' + itemHref(item) + '"' + view + '><strong>' + item.label + '</strong><span>' + item.desc + '</span>' + short + '</a>';
   }
 
   function buildMenu() {

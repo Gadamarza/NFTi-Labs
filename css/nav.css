@@ -147,6 +147,7 @@
 .nav-item.is-active strong,
 .nav-home.is-active strong { color: #39FF7A; }
 .nav-item.is-active span { color: #C9D3D0; }
+.nav-item .nav-desc-desktop { display: none; }
 .nav-sheet .sheet-cta {
   display: block;
   margin-top: 1.3rem;
@@ -219,8 +220,61 @@ html.story-cursor-hidden:not(:has(#cursor-block)) label {
   .nav-item strong { font-size: 1.05rem; }
   .nav-sheet .sheet-cta { max-width: 22rem; }
 }
+@media (min-width: 980px) and (hover: hover) and (pointer: fine) {
+  .nav-columns { align-items: stretch; }
+  .nav-group {
+    min-height: 24rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .nav-group h2 {
+    margin: 0 0 1.1rem;
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.6rem, 4.2vw, 3.8rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    text-transform: none;
+    transition: font-size .3s ease, letter-spacing .3s ease, color .3s ease, margin .3s ease;
+  }
+  .nav-group .nav-item {
+    max-height: 0;
+    opacity: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+    border-bottom-color: transparent;
+    pointer-events: none;
+    transition: max-height .32s ease, opacity .28s ease, padding .32s ease, border-color .28s ease;
+  }
+  .nav-group .nav-item > span:not(.nav-desc-desktop) { display: none; }
+  .nav-group .nav-desc-desktop { display: block; }
+  .nav-group:hover h2,
+  .nav-group:focus-within h2 {
+    margin-bottom: .45rem;
+    color: #2DA8FF;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .62rem;
+    font-weight: 500;
+    letter-spacing: .16em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .nav-group:hover .nav-item,
+  .nav-group:focus-within .nav-item {
+    max-height: 5.6rem;
+    opacity: 1;
+    padding-top: .7rem;
+    padding-bottom: .7rem;
+    border-bottom-color: rgba(126, 144, 140, .14);
+    pointer-events: auto;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .nav-sheet { transition: none; transform: none; }
+  .nav-group h2,
+  .nav-group .nav-item { transition: none; }
   html.story-cursor-hidden:not(:has(#cursor-block)),
   html.story-cursor-hidden:not(:has(#cursor-block)) body,
   html.story-cursor-hidden:not(:has(#cursor-block)) a,
