@@ -5,7 +5,8 @@
       items: [
         { label: 'Overview', desc: 'The product set, from application through the loan lifecycle.', view: 'products', href: '/?view=products' },
         { label: 'LAS', desc: 'Loan Application System. Capture, review, consent, and the sealed handoff.', href: '/products/las/' },
-        { label: 'LOS', desc: 'Loan Origination System. One shared file from receipt through closing.', href: '/products/los/' }
+        { label: 'LOS', desc: 'Loan Origination System. One shared file from receipt through closing.', href: '/products/los/' },
+        { label: 'Rocky', desc: 'The agentic assistant that works every file.', href: '/products/rocky/' }
       ]
     },
     {
@@ -20,7 +21,7 @@
       title: 'Company',
       items: [
         { label: 'For lenders', desc: 'How lenders use the application and origination systems.', href: '/lenders/' },
-        { label: 'About', desc: 'Who NFTi Labs is and what the company builds.', view: 'about', href: '/?view=about' },
+        { label: 'About', desc: 'Who NFTi Labs is and what the company builds.', href: '/about/' },
         { label: 'Contact', desc: 'Request a brief from the team.', href: '/#contact', contact: true }
       ]
     }
@@ -200,7 +201,7 @@
   var mouseSeen = false;
 
   function pinnedStoryActive() {
-    var pin = document.querySelector('#las-pin, #los-pin, #orbit-pin, #tok-pin');
+    var pin = document.querySelector('#las-pin, #los-pin, #orbit-pin, #tok-pin, #rocky-pin');
     if (!pin) return false;
     var style = window.getComputedStyle(pin);
     if (style.position === 'static' || style.display === 'none') return false;

@@ -1318,6 +1318,43 @@
       background: rgba(12,15,14,.62);
       padding: 1.25rem 1.1rem;
     }
+    .founder-section {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 1.2rem;
+      align-items: start;
+      margin-top: 2.4rem;
+      padding: 1.25rem 1.15rem 1.35rem;
+      border: 1px solid rgba(126,144,140,.28);
+      background: rgba(12,15,14,.62);
+    }
+    .founder-monogram {
+      width: 88px;
+      height: 88px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #39FF7A;
+      color: #39FF7A;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.08em;
+    }
+    .founder-section h2 {
+      margin: 0;
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+      font-weight: 600;
+    }
+    .founder-section p {
+      margin: 0.8rem 0 0;
+      color: rgba(168,184,180,.86);
+      font-size: 0.95rem;
+      line-height: 1.65;
+    }
+    @media (max-width: 640px) {
+      .founder-section { grid-template-columns: 1fr; }
+    }
     .brand-abs {
       display: inline-block;
       font-size: .74em;
@@ -1573,7 +1610,7 @@
     html.nfti-skip-intro #scatter-canvas { display:none !important; }
     html.nfti-skip-intro #site { display:block !important; opacity:1 !important; }
   </style>
-  <link rel="stylesheet" href="/css/nav.css?v=202701012400" />
+  <link rel="stylesheet" href="/css/nav.css?v=202701012500" />
 </head>
 
 <body>
@@ -1652,6 +1689,7 @@
             <a href="#" data-view-link="products" role="menuitem">Overview</a>
             <a href="/products/las/" role="menuitem">LAS</a>
             <a href="/products/los/" role="menuitem">LOS</a>
+            <a href="/products/rocky/" role="menuitem">Rocky</a>
           </div>
         </div>
         <div class="nav-drop">
@@ -1683,6 +1721,7 @@
           <a href="#" data-view-link="products">Overview</a>
           <a href="/products/las/">LAS</a>
           <a href="/products/los/">LOS</a>
+          <a href="/products/rocky/">Rocky</a>
         </div>
         <button class="group-toggle" type="button" aria-expanded="false" aria-controls="sheet-platform">Platform</button>
         <div class="group-panel" id="sheet-platform">
@@ -2016,6 +2055,7 @@
         <div class="reveal grid md:grid-cols-2 gap-6">
           <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym"><span class="acronym-lockup">LAS</span></div><div class="text-xs tracking-[0.2em] uppercase text-gray-400 mt-3">Loan Application System</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Structured Intake</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">Captures borrower intent, required data, and eligibility signals in a lender-ready structure.</p></article>
           <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym"><span class="acronym-lockup">LOS</span></div><div class="text-xs tracking-[0.2em] uppercase text-gray-400 mt-3">Loan Origination System</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Origination Orchestration</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">Moves validated applications through underwriting, decisions, and close with operational control.</p></article>
+          <p class="reveal mt-8 text-sm leading-relaxed" style="color:#5C706C;">Rocky works every LOS file after the LAS handoff. <a href="/products/rocky/" style="color:#2DA8FF;">Meet Rocky</a>.</p>
           <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym"><span class="acronym-lockup">UNA</span></div><div class="text-xs tracking-[0.2em] uppercase text-gray-400 mt-3">Unified Network Authority</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Audit &amp; Reference Control</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">The accountability layer where accountants, audits, and blockchain reference records are managed, and where UNA tokens can be purchased.</p></article>
           <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym"><span class="acronym-lockup">UNO</span></div><div class="text-xs tracking-[0.2em] uppercase text-gray-400 mt-3">Unified Network Orchestrator</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Secondary Market Operations</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">Handles downstream execution across secondary market activity, lock desk processes, and orchestration of post-origination liquidity flows.</p></article>
         </div>
@@ -2039,7 +2079,7 @@
         </div>
         <div class="reveal suite-panel p-8">
           <div class="audience-panel active" data-audience-panel="investors"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">Investor View</div><h3 class="font-grotesk text-white text-2xl mt-3">Institutional-grade transparency from source to yield</h3><p class="text-sage/70 mt-4 max-w-3xl"><span class="acronym-lockup">LAS</span>/<span class="acronym-lockup">LOS</span> establish verified loan quality at origination. <span class="acronym-lockup">UNA</span> structures assets into compliant liquidity products, while <span class="acronym-lockup">UNO</span> enforces governance, reporting, and post-issuance controls.</p></div>
-          <div class="audience-panel" data-audience-panel="mortgage"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">Originator View</div><h3 class="font-grotesk text-white text-2xl mt-3">Faster loan throughput with lower operational drag</h3><p class="text-sage/70 mt-4 max-w-3xl"><span class="acronym-lockup">LAS</span> digitizes borrower intake and qualification workflows. <span class="acronym-lockup">LOS</span> orchestrates origination and compliance handoff. <span class="acronym-lockup">UNA</span> creates downstream marketability while <span class="acronym-lockup">UNO</span> reduces governance overhead through automated controls.</p></div>
+          <div class="audience-panel" data-audience-panel="mortgage"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">Originator View</div><h3 class="font-grotesk text-white text-2xl mt-3">Faster loan throughput with lower operational drag</h3><p class="text-sage/70 mt-4 max-w-3xl"><span class="acronym-lockup">LAS</span> digitizes borrower intake and qualification workflows. <span class="acronym-lockup">LOS</span> orchestrates origination and compliance handoff. Rocky works every LOS file. <span class="acronym-lockup">UNA</span> creates downstream marketability while <span class="acronym-lockup">UNO</span> reduces governance overhead through automated controls.</p></div>
           <div class="audience-panel" data-audience-panel="consumers"><div class="text-sage-light font-mono text-xs tracking-[0.2em] uppercase">Consumer View</div><h3 class="font-grotesk text-white text-2xl mt-3">Clearer borrowing pathways and broader capital access</h3><p class="text-sage/70 mt-4 max-w-3xl"><span class="acronym-lockup">LAS</span> simplifies onboarding and document collection. <span class="acronym-lockup">LOS</span> improves decision speed and communication. <span class="acronym-lockup">UNA</span>/<span class="acronym-lockup">UNO</span> expand capital pathways behind the scenes, helping lenders offer more responsive products with clearer status visibility.</p></div>
         </div>
       </div>
@@ -2093,6 +2133,14 @@
             data spine and accountable control points at each stage.
           </p>
         </div>
+
+        <section class="reveal founder-section" aria-labelledby="founder-heading">
+          <div class="founder-monogram" aria-hidden="true">AG</div>
+          <div>
+            <h2 id="founder-heading">Adam Garza, Founder &amp; CEO</h2>
+            <p>Adam has spent his career where real estate, lending and technology meet. He started building with AI in 2017, developing mortgage technology on IBM Watson, years before “AI lending” was a category. As a loan officer and then executive system administrator at a growing bank, he led its Black Knight loan origination system implementation from testing through production. He worked alongside Black Knight's teams and trained more than 70 users across the bank, which grew from about $260M to over $1B in volume during his tenure. He then moved to mortgage capital-markets and product pricing engine technology, implementing and supporting institutional pricing platforms and managing a book of lender clients. Today he's a licensed mortgage broker and an Illinois real estate broker for residential and commercial properties. He works directly with borrowers, their CPAs, family offices and private equity groups, so he sees every day where the process breaks. In 2023 he founded NFTi Labs to fix that by pairing agentic AI with blockchain tokenization. The goal is a loan file that's verified once, works itself, and carries a tamper-evident record from application through the secondary market.</p>
+          </div>
+        </section>
       </div>
     </section>
   </div>
@@ -2159,6 +2207,7 @@
         <a href="#" data-view-link="products">Products</a>
         <a href="/products/las/">LAS</a>
         <a href="/products/los/">LOS</a>
+        <a href="/products/rocky/">Rocky</a>
         <a href="/how-it-works/">How it works</a>
         <a href="/tokenize/">Tokenize</a>
         <a href="/security/">Security</a>
@@ -4031,6 +4080,6 @@ function handleSubmit(e) {
   else if (btn) btn.hidden = false; /* static markup, revealed only while the intro plays */
 })();
 </script>
-<script src="/js/nav.js?v=202701012400"></script>
+<script src="/js/nav.js?v=202701012500"></script>
 </body>
 </html>

@@ -275,7 +275,7 @@
       ['credit', 'Credit', 'Credit is optional. Only if the borrower agrees, administrators and the bank decide which loans go to AUS.'],
       ['web3', 'Web3 ID', 'The Web3 ID is created and bound to the file.'],
       ['seal', 'Sealed record', 'The sealed record stays private. The public chain receives a hash only.'],
-      ['handoff', 'Handoff', 'The sealed application is sent to the loan officer in the LOS, who is notified.']
+      ['handoff', 'Handoff', 'The sealed application is sent to the loan officer in the LOS. Rocky notifies the loan officer.']
     ];
     var lasNarration = lasSteps.map(function (step) { return [step[1], step[2]]; });
     var lasLayout = null;
@@ -625,7 +625,7 @@
     var losBadge = document.getElementById('los-badge');
     var losSteps = [
       ['received', 'File received', 'The sealed application lands with the loan officer. If OCR or credit did not happen in LAS, they run here.'],
-      ['processing', 'Processing', 'If there is no processor, the agent can request documents and file them. Every task leaves proof.'],
+      ['processing', 'Processing', 'If there is no processor, Rocky can request documents and file them. Every task leaves proof.'],
       ['underwriting', 'Underwriting', 'Underwriting builds on the earlier credit and AUS results.'],
       ['conditions', 'Conditions', 'Additional documents are requested and cleared on the same file.'],
       ['clear', 'Clear to close', 'The file is clear to close.'],
@@ -1268,5 +1268,95 @@
     window.addEventListener('scroll', updateTok, { passive: true });
     window.addEventListener('resize', function () { measureTok(); updateTok(); });
     window.addEventListener('orientationchange', function () { measureTok(); updateTok(); });
+  }
+
+  var rockyStory = document.getElementById('rocky-story');
+  if (rockyStory) {
+    var rockyPin = document.getElementById('rocky-pin');
+    var rockyBoard = document.getElementById('rocky-board');
+    var rockySteps = [
+      ['file', 'VA file', 'A VA file is in processing. Rocky works the file.'],
+      ['ask', 'Ask borrower', 'The VA asks for a DD-214. Rocky asks the borrower for a copy.'],
+      ['branch', 'Two paths', 'If the borrower has one, it is uploaded and filed. If not, Rocky requests the record from the VA and follows up.'],
+      ['coe', 'COE added', 'Rocky adds the Certificate of Eligibility. Rocky knows the next step.'],
+      ['proof', 'Proof filed', 'Every task leaves proof: a timestamped capture filed with the loan. Tokenized proof. Tamper-evident by design.']
+    ];
+    var rockyNarration = rockySteps.map(function (step) { return [step[1], step[2]]; });
+    var rockyLayout = null;
+    function measureRocky() {
+      rockyLayout = { w: rockyBoard.clientWidth, h: rockyBoard.clientHeight };
+    }
+    function showRockyCard(card, x, y, w, on, done) {
+      if (!card) return;
+      card.style.width = w + 'px';
+      paperPlace(card, x, y, 1, on);
+      card.classList.toggle('is-done', !!done && on > 0.4);
+      card.classList.toggle('is-proof', !!done && on > 0.55);
+      card.style.zIndex = '6';
+    }
+    function renderRocky(index, local) {
+      if (!rockyLayout || rockyLayout.w !== rockyBoard.clientWidth || rockyLayout.h !== rockyBoard.clientHeight) measureRocky();
+      var p = index + local;
+      var L = rockyLayout;
+      var narrow = L.w < 720;
+      var file = document.getElementById('rocky-file');
+      var cardW = Math.min(narrow ? L.w - 8 : 210, 168);
+      var cardH = cardW / 0.77;
+      if (cardH > L.h * 0.42) {
+        cardH = L.h * 0.42;
+        cardW = cardH * 0.77;
+      }
+      file.style.width = cardW + 'px';
+      file.style.height = cardH + 'px';
+      var fileX = narrow ? (L.w - cardW) / 2 : Math.max(8, (L.w - cardW - 250) / 2);
+      var fileY = narrow ? 8 : Math.max(12, (L.h - cardH) / 2 - 24);
+      paperPlace(file, fileX, fileY, 1, 1);
+      file.style.zIndex = '4';
+      file.querySelector('[data-rocky="file"]').classList.toggle('is-on', p > 0.15);
+      file.querySelector('[data-rocky="ask"]').classList.toggle('is-on', p > 1.35);
+      file.querySelector('[data-rocky="coe"]').classList.toggle('is-on', p > 3.35);
+      document.getElementById('rocky-proof-line').classList.toggle('is-on', p > 4.2);
+      document.getElementById('rocky-badge').textContent = p > 3.4 ? 'COE' : 'PROCESSING';
+      var taskW = Math.min(L.w - 8, narrow ? L.w - 8 : 240);
+      var taskX = narrow ? (L.w - taskW) / 2 : Math.min(L.w - taskW - 4, fileX + cardW + 12);
+      var taskY = narrow ? fileY + cardH + 10 : Math.max(16, fileY);
+      var askOn = paperSpan(p, 1.05, 1.25) * (1 - paperSpan(p, 1.85, 2.05));
+      var branchOn = paperSpan(p, 2.05, 2.25) * (1 - paperSpan(p, 2.85, 3.05));
+      var coeOn = paperSpan(p, 3.05, 3.25) * (1 - paperSpan(p, 3.85, 4.05));
+      showRockyCard(document.getElementById('rocky-ask'), taskX, taskY, taskW, askOn, p > 1.4);
+      var half = narrow ? L.w - 8 : 200;
+      showRockyCard(document.getElementById('rocky-upload'), narrow ? 4 : taskX, taskY, half, branchOn * (p > 2.45 ? 0.72 : 1), p > 2.35);
+      showRockyCard(document.getElementById('rocky-request'), narrow ? 4 : taskX, taskY + (narrow ? 108 : 118), half, branchOn, p > 2.5);
+      showRockyCard(document.getElementById('rocky-coe'), taskX, taskY, taskW, coeOn, p > 3.4);
+      var signoff = document.getElementById('rocky-signoff');
+      signoff.style.width = Math.min(L.w - 8, 360) + 'px';
+      paperPlace(signoff, (L.w - Math.min(L.w - 8, 360)) / 2, Math.max(4, L.h - 58), 1, paperSpan(p, 0.2, 0.45));
+      paintNarration('rocky-slide-now', 'rocky-slide-next', 'rocky-count', rockyNarration, index, local);
+    }
+    function updateRocky() {
+      if (reduced) {
+        measureRocky();
+        renderRocky(rockySteps.length - 1, 1);
+        var list = document.getElementById('rocky-static-steps');
+        if (list) list.hidden = false;
+        return;
+      }
+      var rect = rockyStory.getBoundingClientRect();
+      var scrollable = Math.max(1, rockyStory.offsetHeight - rockyPin.offsetHeight);
+      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      var scaled = progress * rockySteps.length;
+      var index = Math.min(rockySteps.length - 1, Math.floor(scaled));
+      var local = scaled - index;
+      if (progress >= 1) {
+        index = rockySteps.length - 1;
+        local = 1;
+      }
+      renderRocky(index, local);
+    }
+    measureRocky();
+    updateRocky();
+    window.addEventListener('scroll', updateRocky, { passive: true });
+    window.addEventListener('resize', function () { measureRocky(); updateRocky(); });
+    window.addEventListener('orientationchange', function () { measureRocky(); updateRocky(); });
   }
 })();
