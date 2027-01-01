@@ -2439,13 +2439,21 @@ body.rocky-page {
   .docs-board, .docs-meter { display: none; }
   .docs-static { display: grid; }
 }
-@media (max-width: 800px), (hover: none), (pointer: coarse) {
+@media (max-width: 899px), (pointer: coarse) {
+  html { scroll-behavior: auto; }
   .tok-story, .las-story, .rocky-story { height: calc(100svh + 860svh); }
   .los-story { height: calc(100svh + 1720svh); }
   .orbit-story { height: calc(100svh + 1620svh); }
   .docs-story { height: calc(100svh + 700svh); }
-  .tok-pin, .las-pin, .los-pin, .rocky-pin, .orbit-pin, .docs-pin { height: 100svh; }
+  .tok-pin, .las-pin, .los-pin, .rocky-pin, .orbit-pin, .docs-pin {
+    height: 100svh;
+    padding-bottom: max(4.6rem, calc(env(safe-area-inset-bottom, 0px) + 3.6rem));
+  }
   .orbit-stage svg { max-height: calc(100svh - 15.6rem); }
+  .story-play { display: none !important; }
+  .story-controls {
+    bottom: max(0.7rem, env(safe-area-inset-bottom, 0px));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .tok-story, .las-story, .los-story, .rocky-story, .docs-story { height: auto; }

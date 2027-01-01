@@ -1,15 +1,25 @@
 (function () {
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  var stackedStories = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 900;
-  if (stackedStories) document.documentElement.classList.add('story-stacked');
-  window.addEventListener('resize', function () {
-    var next = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 900;
-    if (next !== stackedStories) location.reload();
-  });
+  var mobileStory = coarsePointer || window.innerWidth < 900;
+  var stackedStories = false;
+  if (mobileStory) document.documentElement.classList.add('story-mobile');
   var stableViewport = { w: window.innerWidth, h: window.innerHeight };
   function viewportHeight() {
-    return coarsePointer ? stableViewport.h : window.innerHeight;
+    return mobileStory ? stableViewport.h : window.innerHeight;
+  }
+  function rafScroll(update) {
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        update();
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
   }
   function rememberViewport() {
     stableViewport.w = window.innerWidth;
@@ -18,7 +28,7 @@
   var viewportCommitQueued = false;
   function ignoreToolbarResize() {
     var widthChanged = window.innerWidth !== stableViewport.w;
-    if (!widthChanged && coarsePointer) return true;
+    if (!widthChanged && mobileStory) return true;
     if (!viewportCommitQueued) {
       viewportCommitQueued = true;
       requestAnimationFrame(function () {
@@ -436,7 +446,7 @@
       var review = document.getElementById('las-review');
       var branch = document.getElementById('las-branch');
       var accountOn = p < 1.08 ? 1 : 1 - paperSpan(p, 1.02, 1.16);
-      var docsOn = paperSpan(p, 1.18, 1.36) * (1 - paperSpan(p, 1.85, 2.1));
+      var docsOn = paperSpan(p, 1.18, 1.36) * (1 - paperSpan(p, 2.02, 2.22));
       var desktopTypes = L.w > 800;
       var typeCards = Array.prototype.slice.call(lasBoard.querySelectorAll('.las-type-card'));
       var chosenLoan = 0;
@@ -500,12 +510,12 @@
           item.classList.toggle('is-on', p > 1.2 + i * 0.12);
         });
       }
-      var reviewOn = paperSpan(p, 3.05, 3.3) * (1 - paperSpan(p, 3.85, 4.05));
+      var reviewOn = paperSpan(p, 3.05, 3.3) * (1 - paperSpan(p, 4.02, 4.22));
       if (review) {
         review.style.width = Math.min(L.w - 8, 280) + 'px';
         paperPlace(review, (L.w - Math.min(L.w - 8, 280)) / 2, Math.min(L.h - 70, centerY + L.cardH + 8), 1, reviewOn);
       }
-      var branchOn = paperSpan(p, 4.05, 4.3) * (1 - paperSpan(p, 4.85, 5.02));
+      var branchOn = paperSpan(p, 4.05, 4.3) * (1 - paperSpan(p, 5.02, 5.22));
       if (branch) {
         branch.style.width = Math.min(L.w - 8, 300) + 'px';
         paperPlace(branch, (L.w - Math.min(L.w - 8, 300)) / 2, Math.min(L.h - 92, centerY + L.cardH + 8), 1, branchOn);
@@ -654,7 +664,7 @@
         });
       }
       if (p >= 4.92 && p < 6.12) {
-        var recordBack = p < 5.04 ? 1 - paperSpan(p, 4.92, 5.04) : 0;
+        var recordBack = p < 5.04 ? 1 - paperSpan(p, 5.02, 5.16) : 0;
         if (dock > 0.82) recordBack = paperLerp(0, 1, (dock - 0.82) / 0.18);
         paperPlace(record, p < 5.04 ? rightX : stackX, stackY, 1, recordBack);
         paperPlace(doc, intakeX, intakeY, 1, 0);
@@ -760,7 +770,7 @@
     }
     measureLas();
     updateLas();
-    window.addEventListener('scroll', updateLas, { passive: true });
+    rafScroll(updateLas);
     window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureLas(); updateLas(); });
     window.addEventListener('orientationchange', function () { measureLas(); updateLas(); });
     }
@@ -865,7 +875,7 @@
         if (processY < 36) processY = 36;
         paperPlace(process, (L.w - Math.min(L.w - 8, 320)) / 2, processY, 1, processOn);
       }
-      var taskPhase = paperSpan(p, 1.04, 1.1) * (1 - paperSpan(p, 1.86, 1.94));
+      var taskPhase = paperSpan(p, 1.04, 1.1) * (1 - paperSpan(p, 2.02, 2.16));
       if (taskPhase > 0) {
         fileY = 36;
         paperPlace(file, fileX, fileY, narrow ? 0.86 : 1, 1);
@@ -1009,7 +1019,7 @@
     }
     measureLos();
     updateLos();
-    window.addEventListener('scroll', updateLos, { passive: true });
+    rafScroll(updateLos);
     window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureLos(); updateLos(); });
     window.addEventListener('orientationchange', function () { measureLos(); updateLos(); });
     }
@@ -1225,7 +1235,7 @@
   } else if (stages.length && label && bar) {
     measureOrbit();
     update();
-    window.addEventListener('scroll', update, { passive: true });
+    rafScroll(update);
     window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureOrbit(); update(); });
   }
 
@@ -1396,7 +1406,7 @@
         item.style.opacity = String(on);
         item.style.marginBottom = (on * 2).toFixed(1) + 'px';
       });
-      var diligenceOn = paperSpan(p, 4.2, 4.5) * (1 - paperSpan(p, 4.92, 5.08));
+      var diligenceOn = paperSpan(p, 4.2, 4.5) * (1 - paperSpan(p, 5.02, 5.18));
       var diligenceW = diligence.offsetWidth || Math.min(L.w - 8, 280);
       var diligenceX = (L.w - diligenceW) / 2;
       var diligenceY = fileY + L.cardH * fileScale + 8;
@@ -1469,7 +1479,7 @@
     }
     measureTok();
     updateTok();
-    window.addEventListener('scroll', updateTok, { passive: true });
+    rafScroll(updateTok);
     window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureTok(); updateTok(); });
     window.addEventListener('orientationchange', function () { measureTok(); updateTok(); });
     }
@@ -1537,9 +1547,9 @@
       var taskW = Math.min(L.w - 8, narrow ? L.w - 8 : 240);
       var taskX = narrow ? (L.w - taskW) / 2 : Math.min(L.w - taskW - 4, fileX + cardW + 12);
       var taskY = narrow ? fileY + cardH + 10 : Math.max(16, fileY);
-      var askOn = paperSpan(p, 1.05, 1.25) * (1 - paperSpan(p, 1.85, 2.05));
-      var branchOn = paperSpan(p, 2.05, 2.25) * (1 - paperSpan(p, 2.85, 3.05));
-      var coeOn = paperSpan(p, 3.05, 3.25) * (1 - paperSpan(p, 3.85, 4.05));
+      var askOn = paperSpan(p, 1.05, 1.25) * (1 - paperSpan(p, 2.02, 2.18));
+      var branchOn = paperSpan(p, 2.05, 2.25) * (1 - paperSpan(p, 3.02, 3.18));
+      var coeOn = paperSpan(p, 3.05, 3.25) * (1 - paperSpan(p, 4.02, 4.18));
       showRockyCard(document.getElementById('rocky-ask'), taskX, taskY, taskW, askOn, p > 1.4);
       var half = narrow ? L.w - 8 : 200;
       showRockyCard(document.getElementById('rocky-upload'), narrow ? 4 : taskX, taskY, half, branchOn * (p > 2.45 ? 0.72 : 1), p > 2.35);
@@ -1566,7 +1576,7 @@
     }
     measureRocky();
     updateRocky();
-    window.addEventListener('scroll', updateRocky, { passive: true });
+    rafScroll(updateRocky);
     window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureRocky(); updateRocky(); });
     window.addEventListener('orientationchange', function () { measureRocky(); updateRocky(); });
     }
@@ -1856,7 +1866,7 @@
     }
     measureDocs();
     updateDocs();
-    window.addEventListener('scroll', updateDocs, { passive: true });
+    rafScroll(updateDocs);
     window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureDocs(); updateDocs(); });
     window.addEventListener('orientationchange', function () { measureDocs(); updateDocs(); });
     }
@@ -1866,7 +1876,7 @@
   var storyPlay = document.getElementById('story-play');
   var storyControls = document.getElementById('story-controls');
   var storySections = Array.prototype.slice.call(document.querySelectorAll('#las-story, #los-story, #orbit-story, #tok-story, #docs-story, #rocky-story'));
-  if (storySkip && storySections.length && !stackedStories) {
+  if (storySkip && storySections.length) {
     var activeStory = null;
     var storyCounts = { 'las-story': 8, 'los-story': 8, 'orbit-story': 10, 'tok-story': 8, 'docs-story': 3, 'rocky-story': 5 };
     var heavyStages = {
@@ -2031,7 +2041,7 @@
       });
     }
     function startAutoplay(story, resume) {
-      if (!story || reduced) {
+      if (!story || reduced || mobileStory) {
         setPlayLabel();
         return;
       }
@@ -2099,16 +2109,16 @@
         }
         autoplay.story = activeStory;
         setPlayLabel();
-        if (!reduced && !coarsePointer && !autoplay.userPaused) scheduleDesktopAutoplay();
+        if (!reduced && !mobileStory && !autoplay.userPaused) scheduleDesktopAutoplay();
       }
     }
     function scheduleDesktopAutoplay() {
       clearAutoStart();
-      if (reduced || coarsePointer || !activeStory || autoplay.userPaused || autoplay.playing || autoplay.ended) return;
+      if (reduced || mobileStory || !activeStory || autoplay.userPaused || autoplay.playing || autoplay.ended) return;
       var wait = userBusy() ? Math.max(40, 1500 - (performance.now() - lastUserInput)) : 0;
       autoplay.startTimer = setTimeout(function () {
         autoplay.startTimer = 0;
-        if (reduced || coarsePointer || !activeStory || autoplay.userPaused || autoplay.playing || autoplay.ended) return;
+        if (reduced || mobileStory || !activeStory || autoplay.userPaused || autoplay.playing || autoplay.ended) return;
         if (userBusy()) {
           scheduleDesktopAutoplay();
           return;
@@ -2129,6 +2139,12 @@
       pauseAutoplay(true);
       var next = activeStory.nextElementSibling;
       if (!next) return;
+      if (!next.id) next.id = activeStory.id + '-after';
+      if (mobileStory) {
+        next.style.scrollMarginTop = '4.6rem';
+        location.hash = next.id;
+        return;
+      }
       var top = next.getBoundingClientRect().top + window.scrollY - 56;
       window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
     });
@@ -2136,7 +2152,7 @@
       storyPlay.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
-        if (!activeStory || reduced) {
+        if (!activeStory || reduced || mobileStory) {
           setPlayLabel();
           return;
         }
@@ -2149,7 +2165,8 @@
       });
     }
     updateStorySkip();
-    window.addEventListener('scroll', updateStorySkip, { passive: true });
+    rafScroll(updateStorySkip);
+    if (mobileStory && storyPlay) storyPlay.hidden = true;
     window.addEventListener('resize', function () {
       if (ignoreToolbarResize()) return;
       updateStorySkip();
