@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701013100" />
-  <link rel="stylesheet" href="/css/nav.css?v=202701013100" />
+  <link rel="stylesheet" href="/css/added.css?v=202701013200" />
+  <link rel="stylesheet" href="/css/nav.css?v=202701013200" />
 </head>
 <body class="los-page">
 <div id="site">
@@ -120,7 +120,7 @@
           <em data-field="received">From LAS</em>
           <em data-field="processing">Prep for underwriting</em>
           <em id="los-filed-now"></em>
-          <em data-field="underwriting">Credit and AUS results</em>
+          <em data-field="underwriting">Prepped file, AUS and credit</em>
           <em data-field="conditions">Conditions cleared</em>
           <em data-field="clear">Clear to close</em>
           <em data-field="closing">Closing complete</em>
@@ -146,6 +146,25 @@
           <article class="los-task" data-branch="coe"><span>COE</span><b>COE added to file</b><i>Rocky knows the next step. No one has to tell Rocky.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:55</span></strong></article>
         </div>
         <p class="los-signoff" id="los-signoff">Every task leaves proof: a timestamped capture filed with the loan. Tokenized proof. Tamper-evident by design. A person signs off where identity or approval is required.</p>
+        <article class="los-uw" id="los-uw">
+          <span>UNDERWRITER</span>
+          <b>Prepped file</b>
+          <ul>
+            <li data-uw="0">Guidelines</li>
+            <li data-uw="1">Agency guides</li>
+            <li data-uw="2">Lender overlays</li>
+            <li data-uw="3">Income</li>
+            <li data-uw="4">Assets</li>
+            <li data-uw="5">Collateral</li>
+          </ul>
+          <div class="los-uw-chips">
+            <i data-uw-chip="findings">AUS findings</i>
+            <i data-uw-chip="credit">Consented credit</i>
+            <i data-uw-chip="conditions">Conditions to Rocky</i>
+          </div>
+          <strong data-uw-decision>Decision recorded</strong>
+          <em>The underwriter makes the call. Rocky never does.</em>
+        </article>
         <div class="los-roles" id="los-roles">
           <span>Loan officer</span>
           <span>Processor or Rocky</span>
@@ -165,7 +184,7 @@
       <ol class="las-static-steps" id="los-static-steps" hidden>
         <li>The sealed application lands with the loan officer. If OCR or credit did not happen in LAS, they run here.</li>
         <li>If there is no processor, Rocky can request documents, run a CAIVRS check, and follow a DD-214 request through to the Certificate of Eligibility. Every task leaves proof: a timestamped capture filed with the loan. Tokenized proof. Tamper-evident by design. A person signs off where identity or approval is required.</li>
-        <li>Underwriting builds on the earlier credit and AUS results.</li>
+        <li>The underwriter receives a file Rocky has already prepped against guidelines, agency guides, and lender overlays. AUS findings and the consented credit data are in the file. The underwriter reviews income, assets, and collateral. Conditions go back to Rocky. The underwriter makes the call. Rocky never does. Every decision is recorded as a tokenized milestone.</li>
         <li>Additional documents are requested and cleared on the same file.</li>
         <li>The file is clear to close.</li>
         <li>Closing uses closing agents, notaries, e-signature, and document control.</li>
@@ -181,7 +200,7 @@
       <p class="added-lead">The loan officer, the processor or Rocky in that role, and the underwriter work from the same file.</p>
       <div class="grid md:grid-cols-2 gap-6" style="margin-top:1.4rem;">
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Processing</h3><p class="text-sage/70 text-sm mt-2">When a lender has no processor, Rocky can fill that role and prep the loan for underwriting. Rocky can request IRS tax transcripts, employment verifications, flood certifications, and payoff statements, run the CAIVRS check and file the result, and follow up with the borrower for missing documents. If the VA asks for a DD-214, Rocky asks the borrower. If the borrower has one, it is uploaded and filed. If not, Rocky requests the record, follows up, tracks it, and files it when it arrives, then adds the Certificate of Eligibility to the file. Rocky knows the next step without someone having to tell Rocky. Every task leaves proof: a timestamped capture filed with the loan and recorded as a tokenized milestone. Once Rocky's task proof is tokenized, any change to the data or the image no longer matches its anchored fingerprint, so tampering is detectable instantly. Tokenized proof. Tamper-evident by design. A person signs off where identity or approval is required. Rocky also helps the loan officer review income and program fit against underwriting guidelines, agency guides from Fannie Mae, Freddie Mac, and Ginnie Mae, and lender overlays, including non-QM.</p></article>
-        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Underwriting</h3><p class="text-sage/70 text-sm mt-2">Underwriting builds on the earlier credit and AUS results.</p></article>
+        <article class="glow-card clip reveal-step los-uw-card"><h3 class="text-white text-xl">Underwriting</h3><p class="text-sage text-sm mt-2">The underwriter receives a file Rocky has already prepped against guidelines, agency guides from Fannie Mae, Freddie Mac, and Ginnie Mae, and lender overlays, including non-QM. AUS findings and the consented credit data are in the file. The underwriter reviews income, assets, and collateral. Conditions issued go straight back to Rocky to chase. Every decision is recorded as a tokenized milestone. Tamper-evident by design. The underwriter makes the call. Rocky never does.</p><ul class="los-uw-list"><li>Guidelines and overlays checked</li><li>Income, assets, and collateral reviewed</li><li>AUS findings and consented credit in the file</li><li>Conditions sent back to Rocky</li></ul><div class="los-uw-chips"><i>AUS findings</i><i>Consented credit</i><i>Conditions to Rocky</i></div><strong>Decision recorded · tokenized milestone</strong></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Conditions</h3><p class="text-sage/70 text-sm mt-2">Additional documents are requested and cleared on the same file.</p></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Clear to close</h3><p class="text-sage/70 text-sm mt-2">When conditions are cleared, the file is clear to close.</p></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Closing</h3><p class="text-sage/70 text-sm mt-2">Closing agents and notaries, e-signature, and document control.</p></article>
@@ -270,9 +289,12 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<button class="story-skip" id="story-skip" type="button" hidden>Skip example</button>
-<script src="/js/added.js?v=202701013100"></script>
-<script src="/js/nav.js?v=202701013100"></script>
+<div class="story-controls" id="story-controls" hidden>
+  <button class="story-play" id="story-play" type="button" aria-pressed="false">Play</button>
+  <button class="story-skip" id="story-skip" type="button">Skip example</button>
+</div>
+<script src="/js/added.js?v=202701013200"></script>
+<script src="/js/nav.js?v=202701013200"></script>
 
 
 </body>

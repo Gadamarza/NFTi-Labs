@@ -682,7 +682,7 @@
     var losSteps = [
       ['received', 'File received', 'The sealed application lands with the loan officer. If OCR or credit did not happen in LAS, they run here.'],
       ['processing', 'Processing', 'If there is no processor, Rocky can request documents and file them. Every task leaves proof.'],
-      ['underwriting', 'Underwriting', 'Underwriting builds on the earlier credit and AUS results.'],
+      ['underwriting', 'Underwriting', 'The underwriter reviews a file Rocky has already prepped. The underwriter makes the call.'],
       ['conditions', 'Conditions', 'Additional documents are requested and cleared on the same file.'],
       ['clear', 'Clear to close', 'The file is clear to close.'],
       ['closing', 'Closing', 'Closing agents and notaries, e-signature, and document control.'],
@@ -860,7 +860,31 @@
         signoff.style.width = Math.min(L.w - 8, 360) + 'px';
         paperPlace(signoff, (L.w - Math.min(L.w - 8, 360)) / 2, Math.max(4, L.h - 68), 1, taskOn);
       }
-      paintNarration('los-slide-now', 'los-slide-next', 'los-count', losNarration, index, local, index === 1 ? 0.88 : 0.68);
+      var uw = document.getElementById('los-uw');
+      var uwOn = paperSpan(p, 2.04, 2.2) * (1 - paperSpan(p, 3.04, 3.18));
+      if (uw) {
+        if (uwOn > 0) {
+          fileY = 36;
+          paperPlace(file, fileX, fileY, narrow ? 0.82 : 1, 1);
+        }
+        var uwW = Math.min(L.w - 8, narrow ? L.w - 8 : 268);
+        var uwX = narrow ? (L.w - uwW) / 2 : Math.min(L.w - uwW - 4, fileX + L.cardW + 12);
+        var uwY = narrow ? fileY + L.cardH * (narrow ? 0.82 : 1) + 8 : Math.max(40, fileY);
+        if (uwY + 210 > L.h - 8) uwY = Math.max(8, L.h - 218);
+        uw.style.width = uwW + 'px';
+        paperPlace(uw, uwX, uwY, 1, uwOn);
+        uw.style.zIndex = '6';
+        uw.querySelectorAll('[data-uw]').forEach(function (item, i) {
+          item.classList.toggle('is-on', p > 2.14 + i * 0.06);
+        });
+        uw.querySelectorAll('[data-uw-chip]').forEach(function (chip, i) {
+          chip.classList.toggle('is-on', p > 2.5 + i * 0.06);
+        });
+        var decision = uw.querySelector('[data-uw-decision]');
+        if (decision) decision.classList.toggle('is-on', p > 2.68);
+        if (miles && uwOn > 0) miles.style.opacity = String(Math.min(Number(miles.style.opacity || 0), 1 - uwOn * 0.92));
+      }
+      paintNarration('los-slide-now', 'los-slide-next', 'los-count', losNarration, index, local, index === 1 || index === 2 ? 0.88 : 0.68);
     }
     function updateLos() {
       if (reduced) {
@@ -1674,9 +1698,31 @@
   }
 
   var storySkip = document.getElementById('story-skip');
+  var storyPlay = document.getElementById('story-play');
+  var storyControls = document.getElementById('story-controls');
   var storySections = Array.prototype.slice.call(document.querySelectorAll('#las-story, #los-story, #orbit-story, #tok-story, #docs-story, #rocky-story'));
   if (storySkip && storySections.length) {
     var activeStory = null;
+    var storyCounts = { 'las-story': 8, 'los-story': 8, 'orbit-story': 10, 'tok-story': 8, 'docs-story': 3, 'rocky-story': 5 };
+    var heavyStages = {
+      'las-story': { 1: 1, 3: 1, 5: 1 },
+      'los-story': { 1: 1, 2: 1 },
+      'orbit-story': { 3: 1, 4: 1 },
+      'tok-story': { 4: 1 },
+      'docs-story': { 0: 1, 1: 1 },
+      'rocky-story': { 2: 1, 4: 1 }
+    };
+    var autoplay = {
+      story: null,
+      playing: false,
+      userPaused: false,
+      ended: false,
+      raf: 0,
+      holdTimer: 0,
+      gen: 0,
+      holdLeft: 0,
+      holdStarted: 0
+    };
     function storyInView(story) {
       var rect = story.getBoundingClientRect();
       var next = story.nextElementSibling;
@@ -1686,7 +1732,157 @@
       if (pinned) return rect.top <= 96 && nextTop > window.innerHeight * 0.42 && rect.bottom > 80;
       return rect.top < window.innerHeight * 0.78 && rect.bottom > 96 && nextTop > 88;
     }
+    function menuIsOpen() {
+      return document.getElementById('nav-sheet') && document.getElementById('nav-sheet').classList.contains('open');
+    }
+    function setPlayLabel() {
+      if (!storyPlay) return;
+      var playing = autoplay.playing;
+      storyPlay.textContent = playing ? 'Pause' : 'Play';
+      storyPlay.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      storyPlay.setAttribute('aria-label', playing ? 'Pause story' : 'Play story');
+    }
+    function storyPin(story) {
+      return story.querySelector('[id$="-pin"]');
+    }
+    function storyScrollable(story) {
+      var pin = storyPin(story);
+      return Math.max(1, story.offsetHeight - (pin ? pin.offsetHeight : window.innerHeight));
+    }
+    function storyProgress(story) {
+      var rect = story.getBoundingClientRect();
+      return Math.max(0, Math.min(1, -rect.top / storyScrollable(story)));
+    }
+    function progressY(story, progress) {
+      return story.getBoundingClientRect().top + window.scrollY + storyScrollable(story) * progress;
+    }
+    function stageCount(story) {
+      return storyCounts[story.id] || 1;
+    }
+    function settledProgress(story, index) {
+      var count = stageCount(story);
+      var settled = (index + 0.82) / count;
+      if (index >= count - 1) settled = Math.min(0.96, (index + 0.78) / count);
+      return Math.min(0.985, settled);
+    }
+    function stageTiming(story, index) {
+      var heavy = heavyStages[story.id] && heavyStages[story.id][index];
+      return { move: heavy ? 2400 : 1900, hold: heavy ? 3400 : 2800 };
+    }
+    function stopAutoplayMotion() {
+      autoplay.gen += 1;
+      if (autoplay.raf) cancelAnimationFrame(autoplay.raf);
+      autoplay.raf = 0;
+      if (autoplay.holdTimer) clearTimeout(autoplay.holdTimer);
+      autoplay.holdTimer = 0;
+      document.documentElement.classList.remove('story-autoplay');
+    }
+    function pauseAutoplay(fromUser) {
+      if (autoplay.playing && autoplay.holdStarted) {
+        autoplay.holdLeft = Math.max(0, autoplay.holdLeft - (performance.now() - autoplay.holdStarted));
+      }
+      autoplay.playing = false;
+      if (fromUser) autoplay.userPaused = true;
+      stopAutoplayMotion();
+      setPlayLabel();
+    }
+    function endAutoplay() {
+      autoplay.playing = false;
+      autoplay.ended = true;
+      autoplay.holdLeft = 0;
+      stopAutoplayMotion();
+      setPlayLabel();
+    }
+    function easeScroll(t) {
+      t = Math.max(0, Math.min(1, t));
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+    function scrollStoryTo(story, targetY, duration, done) {
+      var gen = autoplay.gen;
+      var startY = window.scrollY;
+      var delta = targetY - startY;
+      if (Math.abs(delta) < 1.5 || duration < 16) {
+        window.scrollTo(0, Math.round(targetY));
+        done();
+        return;
+      }
+      var start = performance.now();
+      document.documentElement.classList.add('story-autoplay');
+      function frame(now) {
+        if (gen !== autoplay.gen || !autoplay.playing) return;
+        var t = Math.min(1, (now - start) / duration);
+        window.scrollTo(0, Math.round(startY + delta * easeScroll(t)));
+        if (t < 1) autoplay.raf = requestAnimationFrame(frame);
+        else {
+          autoplay.raf = 0;
+          done();
+        }
+      }
+      autoplay.raf = requestAnimationFrame(frame);
+    }
+    function holdThenAdvance(story, index) {
+      var timing = stageTiming(story, index);
+      var wait = autoplay.holdLeft > 0 ? autoplay.holdLeft : timing.hold;
+      autoplay.holdLeft = wait;
+      autoplay.holdStarted = performance.now();
+      var gen = autoplay.gen;
+      autoplay.holdTimer = setTimeout(function () {
+        if (gen !== autoplay.gen || !autoplay.playing) return;
+        autoplay.holdTimer = 0;
+        autoplay.holdLeft = 0;
+        autoplay.holdStarted = 0;
+        if (index >= stageCount(story) - 1) {
+          endAutoplay();
+          return;
+        }
+        advanceStory(story, index + 1);
+      }, wait);
+    }
+    function advanceStory(story, index) {
+      if (!autoplay.playing || autoplay.story !== story) return;
+      var target = settledProgress(story, index);
+      var current = storyProgress(story);
+      var timing = stageTiming(story, index);
+      var distance = Math.abs(target - current);
+      var duration = Math.max(700, timing.move * Math.min(1, distance / (0.7 / stageCount(story))));
+      scrollStoryTo(story, progressY(story, target), duration, function () {
+        if (!autoplay.playing || autoplay.story !== story) return;
+        autoplay.holdLeft = 0;
+        holdThenAdvance(story, index);
+      });
+    }
+    function startAutoplay(story, resume) {
+      if (!story || reduced) {
+        setPlayLabel();
+        return;
+      }
+      var pin = storyPin(story);
+      if (!pin || getComputedStyle(pin).position === 'static') return;
+      stopAutoplayMotion();
+      autoplay.story = story;
+      autoplay.playing = true;
+      autoplay.userPaused = false;
+      autoplay.ended = false;
+      setPlayLabel();
+      var progress = storyProgress(story);
+      var count = stageCount(story);
+      var scaled = Math.min(count - 0.001, progress * count);
+      var index = Math.max(0, Math.floor(scaled));
+      var raw = scaled - index;
+      if (progress >= settledProgress(story, count - 1) - 0.01) {
+        endAutoplay();
+        return;
+      }
+      if (resume && autoplay.holdLeft > 0 && raw >= 0.64) {
+        holdThenAdvance(story, index);
+        return;
+      }
+      autoplay.holdLeft = 0;
+      if (raw >= 0.78) holdThenAdvance(story, index);
+      else advanceStory(story, index);
+    }
     function updateStorySkip() {
+      var previous = activeStory;
       activeStory = null;
       for (var i = 0; i < storySections.length; i++) {
         if (storyInView(storySections[i])) {
@@ -1694,19 +1890,69 @@
           break;
         }
       }
-      var menuOpen = document.getElementById('nav-sheet') && document.getElementById('nav-sheet').classList.contains('open');
-      storySkip.hidden = !activeStory || menuOpen;
+      var open = menuIsOpen();
+      if (storyControls) storyControls.hidden = !activeStory || open;
+      else storySkip.hidden = !activeStory || open;
+      if (open && autoplay.playing) pauseAutoplay(true);
+      if (!activeStory) {
+        if (autoplay.playing) pauseAutoplay(false);
+        autoplay.story = null;
+        autoplay.userPaused = false;
+        autoplay.ended = false;
+        autoplay.holdLeft = 0;
+        setPlayLabel();
+        return;
+      }
+      if (previous !== activeStory) {
+        if (autoplay.playing) pauseAutoplay(false);
+        autoplay.userPaused = false;
+        autoplay.ended = false;
+        autoplay.holdLeft = 0;
+        autoplay.story = activeStory;
+        if (!reduced) startAutoplay(activeStory, false);
+        else setPlayLabel();
+      }
+    }
+    function userTakesControl(event) {
+      if (!autoplay.playing) return;
+      if (event && storyControls && event.target && storyControls.contains(event.target)) return;
+      pauseAutoplay(true);
     }
     storySkip.addEventListener('click', function () {
       if (!activeStory) return;
+      pauseAutoplay(true);
       var next = activeStory.nextElementSibling;
       if (!next) return;
       var top = next.getBoundingClientRect().top + window.scrollY - 56;
       window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
     });
+    if (storyPlay) {
+      storyPlay.addEventListener('click', function () {
+        if (!activeStory) return;
+        if (autoplay.playing) {
+          pauseAutoplay(true);
+          return;
+        }
+        if (reduced) return;
+        startAutoplay(activeStory, true);
+      });
+    }
     updateStorySkip();
     window.addEventListener('scroll', updateStorySkip, { passive: true });
     window.addEventListener('resize', updateStorySkip);
     document.addEventListener('click', function () { setTimeout(updateStorySkip, 0); });
+    window.addEventListener('wheel', userTakesControl, { passive: true });
+    window.addEventListener('touchstart', userTakesControl, { passive: true });
+    window.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'touch') return;
+      userTakesControl(event);
+    });
+    window.addEventListener('keydown', function (event) {
+      var keys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1, Spacebar: 1 };
+      if (keys[event.key]) userTakesControl(event);
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && autoplay.playing) pauseAutoplay(true);
+    });
   }
 })();

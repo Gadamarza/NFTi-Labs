@@ -1427,11 +1427,19 @@ body.los-page {
   margin-bottom: 0.12rem;
 }
 .rocky-task-logo img { filter: none; }
-.story-skip {
+.story-controls {
   position: fixed;
   right: max(1rem, env(safe-area-inset-right, 0px));
   bottom: max(1rem, env(safe-area-inset-bottom, 0px));
   z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.story-controls[hidden] { display: none; }
+html.story-autoplay { scroll-behavior: auto; }
+.story-skip,
+.story-play {
   border: 1px solid rgba(168,184,180,.45);
   background: #161b1a;
   color: #E4EEEA;
@@ -1444,19 +1452,76 @@ body.los-page {
 }
 .story-skip[hidden] { display: none; }
 .story-skip:hover,
-.story-skip:focus-visible {
+.story-skip:focus-visible,
+.story-play:hover,
+.story-play:focus-visible {
   border-color: #2DA8FF;
   color: #fff;
   outline: 2px solid #2DA8FF;
   outline-offset: 2px;
 }
+.los-uw {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  padding: 0.55rem 0.6rem 0.5rem;
+  border: 1px solid #A8B8B4;
+  background: #161b1a;
+  color: #E4EEEA;
+  opacity: 0;
+  transform-origin: top left;
+  will-change: transform, opacity;
+}
+.los-uw span { display: block; color: #2DA8FF; font-family: 'JetBrains Mono', monospace; font-size: 0.52rem; letter-spacing: 0.12em; }
+.los-uw b { display: block; margin-top: 0.16rem; color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 0.92rem; }
+.los-uw ul { margin: 0.35rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.18rem 0.4rem; }
+.los-uw li { color: #C9D3D0; font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; }
+.los-uw li::before { content: ''; display: inline-block; width: 0.42rem; margin-right: 0.22rem; }
+.los-uw li.is-on { color: #E4EEEA; }
+.los-uw li.is-on::before { content: '✓'; color: #39FF7A; }
+.los-uw-chips { display: flex; flex-wrap: wrap; gap: 0.28rem; margin-top: 0.4rem; }
+.los-uw-chips i,
+.los-uw-card .los-uw-chips i {
+  border: 1px solid rgba(168,184,180,.55);
+  color: #C9D3D0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.52rem;
+  font-style: normal;
+  padding: 0.16rem 0.3rem;
+}
+.los-uw-chips i.is-on,
+.los-uw-card .los-uw-chips i { border-color: #39FF7A; color: #39FF7A; }
+.los-uw strong,
+.los-uw-card strong {
+  display: block;
+  margin-top: 0.38rem;
+  color: #7E908C;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.los-uw strong.is-on,
+.los-uw-card strong { color: #39FF7A; }
+.los-uw em { display: block; margin-top: 0.28rem; color: #E4EEEA; font-family: 'JetBrains Mono', monospace; font-size: 0.54rem; font-style: normal; }
+.los-uw-card { border-color: rgba(168,184,180,.55); background: #121716; }
+.los-uw-card p { color: #C9D3D0; }
+.los-uw-list { margin: 0.7rem 0 0; padding: 0; list-style: none; }
+.los-uw-list li { color: #E4EEEA; font-size: 0.82rem; margin-top: 0.28rem; }
+.los-uw-list li::before { content: '✓'; color: #39FF7A; margin-right: 0.4rem; }
+.los-uw-card .los-uw-chips { margin-top: 0.7rem; }
 @media (max-width: 800px) {
-  .story-skip {
+  .story-controls {
     right: max(0.7rem, env(safe-area-inset-right, 0px));
     bottom: max(0.7rem, env(safe-area-inset-bottom, 0px));
+  }
+  .story-skip,
+  .story-play {
     font-size: 0.68rem;
     padding: 0.46rem 0.68rem;
   }
+  .los-uw ul { grid-template-columns: 1fr 1fr; }
 }
 .rocky-hero-visual i {
   width: 16px;
