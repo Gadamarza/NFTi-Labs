@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701011900" />
+  <link rel="stylesheet" href="/css/added.css?v=202701012130" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body class="las-page">
@@ -82,8 +82,8 @@
     <div class="page-hero-inner">
       <div>
         <div class="added-kicker">Loan Application System</div>
-        <h1 class="added-title">Structured intake, documents, Web3 ID.</h1>
-        <p class="added-lead">OCR data capture removes manual entry. LAS covers application, the handoff into origination, and processing.</p>
+        <h1 class="added-title">Application, review, and a sealed handoff.</h1>
+        <p class="added-lead">LAS covers application capture, verification, borrower review and consent, the optional credit and AUS decision, the Web3 ID, and the sealed handoff to the loan officer.</p>
         <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
       </div>
     </div>
@@ -91,19 +91,40 @@
   <section class="las-story" id="las-story">
     <div class="las-pin" id="las-pin">
       <header class="story-head" id="las-head">
-        <span class="story-count" id="las-count">1/9</span>
+        <span class="story-count" id="las-count">1/8</span>
         <div class="story-copy">
           <div class="story-slide" id="las-slide-now">
-            <h2>Intake document</h2>
-            <p>The loan file starts as one intake document.</p>
+            <h2>Account</h2>
+            <p>The borrower signs up, verifies identity, and chooses a loan type.</p>
           </div>
           <div class="story-slide" id="las-slide-next" aria-hidden="true">
-            <h2>Scanning documents</h2>
-            <p>OCR reads the intake document.</p>
+            <h2>Documents</h2>
+            <p>A checklist for that loan. Each document is safety-checked.</p>
           </div>
         </div>
       </header>
-      <div class="paper-stage" id="las-board" data-step="intake">
+      <div class="paper-stage" id="las-board" data-step="account">
+        <article class="paper-card" id="las-account">
+          <span>ACCOUNT</span>
+          <i class="paper-rule" aria-hidden="true"></i>
+          <em>Identity verified</em>
+          <em id="las-loan-type">Purchase</em>
+          <i class="paper-rule paper-rule-short" aria-hidden="true"></i>
+        </article>
+        <div class="las-types" id="las-types">
+          <span data-type="0">Purchase</span>
+          <span data-type="1">Refinance</span>
+          <span data-type="2">Cash-out</span>
+          <span data-type="3">Second mortgage</span>
+        </div>
+        <article class="paper-card" id="las-docs">
+          <span>DOCUMENTS</span>
+          <i class="paper-rule" aria-hidden="true"></i>
+          <em data-doc="0">Paystub · checked</em>
+          <em data-doc="1">Tax return · checked</em>
+          <em data-doc="2">Bank statement · checked</em>
+          <em data-doc="3">ID · checked</em>
+        </article>
         <article class="paper-card" id="las-doc">
           <span>INTAKE</span>
           <i class="paper-rule" aria-hidden="true"></i>
@@ -127,9 +148,13 @@
           <em data-field="web3">Web3 ID</em>
           <i class="paper-seal" id="las-seal" aria-hidden="true"></i>
         </article>
-        <article class="paper-card" data-paper="credit"><span>CREDIT REPORT</span><i class="paper-rule"></i><em>Score •••</em><em>Tradelines ••••</em><i class="paper-rule paper-rule-short"></i></article>
-        <article class="paper-card" data-paper="employment"><span>EMPLOYMENT</span><i class="paper-rule"></i><em>Employer ••••</em><em>VOE ••••</em><i class="paper-rule paper-rule-short"></i></article>
-        <article class="paper-card" data-paper="asset"><span>ASSET / APPRAISAL</span><i class="paper-rule"></i><em>Property ••••</em><em>Value $•••</em><i class="paper-rule paper-rule-short"></i></article>
+        <div class="las-branch" id="las-branch">
+          <span>OPTIONAL CREDIT</span>
+          <b>Borrower consent</b>
+          <em>If the borrower agrees, administrators and the bank decide which loans go to AUS.</em>
+          <i>Not automatic</i>
+        </div>
+        <article class="paper-card" data-paper="credit"><span>CREDIT</span><i class="paper-rule"></i><em>Borrower consented</em><em>AUS decision</em><i class="paper-rule paper-rule-short"></i></article>
         <article class="id-card" id="las-id">
           <div class="id-card-body">
             <div class="id-band"><span>WEB3 ID</span><i class="id-chip" aria-hidden="true"></i></div>
@@ -165,7 +190,12 @@
           <p class="id-off-note">These stay in the private, encrypted record.</p>
         </div>
         <div class="ledger-strip" id="las-ledger"><span>PUBLIC LEDGER</span><b>hash only · 7c2a…e91b</b><i class="ledger-tick" id="las-ledger-tick"></i></div>
-        <article class="paper-card" id="las-underwrite"><span>UNDERWRITING</span><i class="paper-rule"></i><em>LOS</em><em>Same loan file</em><i class="paper-rule paper-rule-short"></i></article>
+        <article class="paper-card" id="las-underwrite"><span>LOAN OFFICER</span><i class="paper-rule"></i><em>LOS</em><em>Notified</em><i class="paper-rule paper-rule-short"></i></article>
+        <div class="las-review" id="las-review">
+          <span>BORROWER REVIEW</span>
+          <b>Consent and e-sign</b>
+          <em>Gaps filled. Application signed.</em>
+        </div>
         <b class="paper-chip" data-chip="borrower">Borrower ••••</b>
         <b class="paper-chip" data-chip="income">Income $•••</b>
         <b class="paper-chip" data-chip="property">Property ••••</b>
@@ -176,24 +206,32 @@
         <b class="paper-hash" id="las-hash">7c2a…e91b</b>
       </div>
       <ol class="las-static-steps" id="las-static-steps" hidden>
-        <li>One intake document is scanned, then masked fields lift off the page.</li>
-        <li>The application checklist appears, and those fields tick off the items they fulfill.</li>
-        <li>Credit, employment, and asset checks confirm the fields. The Web3 ID binds to the file.</li>
-        <li>The record is verified and sealed. The public chain receives a hash only. PII stays off the chain.</li>
-        <li>The sealed record moves to underwriting in the LOS.</li>
+        <li>The borrower signs up, verifies identity, and chooses a loan type.</li>
+        <li>Documents for that loan are uploaded or pulled, and each one is safety-checked.</li>
+        <li>OCR fills the application, with no re-keying.</li>
+        <li>The borrower reviews the filled application, fills any gaps, then consents and e-signs.</li>
+        <li>Credit is optional and only if the borrower agrees. Administrators and the bank decide which loans go to AUS.</li>
+        <li>The Web3 ID is created and bound to the file.</li>
+        <li>The record is sealed. The public chain receives a hash only.</li>
+        <li>The sealed application is sent to the loan officer in the LOS, who is notified.</li>
       </ol>
     </div>
   </section>
   <section class="page-body">
     <div class="max-w-7xl mx-auto px-6">
-      <div class="grid md:grid-cols-3 gap-6">
-        <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></div><h3 class="text-white mt-4">01 Application</h3><p class="text-sage/70 text-sm mt-2">Structured intake, documents, Web3 ID.</p></article>
-        <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h12"/><path d="M13 8l4 4-4 4"/></svg></div><h3 class="text-white mt-4">02 Origination</h3><p class="text-sage/70 text-sm mt-2">Lender-ready application in the LOS.</p></article>
-        <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="6" width="16" height="12"/><path d="M4 12h16"/></svg></div><h3 class="text-white mt-4">03 Processing</h3><p class="text-sage/70 text-sm mt-2">OCR, form fields, third-party checks.</p></article>
+      <div class="added-kicker">LAS scope</div>
+      <h2 class="tok-h2">From account to the sealed handoff.</h2>
+      <div class="grid md:grid-cols-3 gap-6" style="margin-top:1.4rem;">
+        <article class="glow-card clip reveal-step"><h3 class="text-white mt-4">Application capture</h3><p class="text-sage/70 text-sm mt-2">The borrower signs up, verifies identity, and chooses purchase, refinance, cash-out, or a second mortgage.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white mt-4">Verification</h3><p class="text-sage/70 text-sm mt-2">Documents for that loan are uploaded or pulled from payroll, tax, and bank sources. Each one is safety-checked. OCR fills the application, with no re-keying.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white mt-4">Borrower review and consent</h3><p class="text-sage/70 text-sm mt-2">The borrower reviews the filled application, fills any gaps, then gives consent and e-signs.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white mt-4">Optional credit and AUS decision</h3><p class="text-sage/70 text-sm mt-2">Credit runs only if the borrower agrees. Administrators and the bank decide which loans are pushed through AUS.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white mt-4">Web3 ID</h3><p class="text-sage/70 text-sm mt-2">The Web3 ID is created and bound to the application. Personal data stays private.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white mt-4">Sealed handoff</h3><p class="text-sage/70 text-sm mt-2">The sealed application is sent to the loan officer in the LOS, who is notified. LAS ends at that handoff.</p></article>
       </div>
       <div class="split-visual">
         <article class="glow-card clip reveal-step"><div class="added-kicker">Manual entry</div><p class="metric">Re-keying<span>Borrower documents and application data entered by hand.</span></p></article>
-        <article class="glow-card clip reveal-step"><div class="added-kicker">LAS</div><p class="metric">OCR<span>OCR and form-field integration removes manual data entry. Cost bucket: Processing.</span></p></article>
+        <article class="glow-card clip reveal-step"><div class="added-kicker">LAS</div><p class="metric">OCR<span>OCR fills the application, with no re-keying. Manual data entry drops out of the application cost.</span></p></article>
       </div>
     </div>
   </section>
@@ -271,7 +309,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701011900"></script>
+<script src="/js/added.js?v=202701012130"></script>
 <script src="/js/nav.js"></script>
 
 

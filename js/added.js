@@ -267,15 +267,14 @@
     var lasBoard = document.getElementById('las-board');
     var lasBadge = document.getElementById('las-badge');
     var lasSteps = [
-      ['intake', 'Intake document', 'The loan file starts as one intake document.'],
-      ['scan', 'Scanning documents', 'OCR reads the intake document.'],
-      ['extract', 'Extracting OCR fields', 'Masked fields lift off the document.'],
-      ['structure', 'Building the record', 'Extracted fields move onto the checklist and tick off what they fulfill.'],
-      ['checks', 'Third-party checks', 'Credit, employment, and asset checks confirm the fields.'],
-      ['web3', 'Web3 ID', 'The Web3 ID binds to the file and ties back to the borrower DID.'],
-      ['verified', 'Verified', 'The checks are complete. The record is verified.'],
-      ['seal', 'Sealed and anchored', 'The sealed record stays private. The public chain receives a hash only.'],
-      ['handoff', 'Handed to underwriting', 'The sealed record moves to underwriting in the LOS.']
+      ['account', 'Account', 'The borrower signs up, verifies identity, and chooses a loan type.'],
+      ['documents', 'Documents', 'A checklist for that loan. Documents are uploaded or pulled, and each one is safety-checked.'],
+      ['scan', 'Scan', 'OCR fills the application, with no re-keying.'],
+      ['review', 'Borrower review', 'The borrower reviews the filled application, fills any gaps, then consents and e-signs.'],
+      ['credit', 'Credit', 'Credit is optional. Only if the borrower agrees, administrators and the bank decide which loans go to AUS.'],
+      ['web3', 'Web3 ID', 'The Web3 ID is created and bound to the file.'],
+      ['seal', 'Sealed record', 'The sealed record stays private. The public chain receives a hash only.'],
+      ['handoff', 'Handoff', 'The sealed application is sent to the loan officer in the LOS, who is notified.']
     ];
     var lasNarration = lasSteps.map(function (step) { return [step[1], step[2]]; });
     var lasLayout = null;
@@ -289,7 +288,7 @@
         cardH = h * 0.78;
         cardW = cardH * 0.77;
       }
-      var idW = Math.min(w - 8, w > 800 ? 372 : 348);
+      var idW = Math.min(w - 8, w > 800 ? 372 : w - 8);
       var idH = idW / 1.586;
       if (idH > h * 0.46) {
         idH = h * 0.46;
@@ -324,35 +323,73 @@
       var scan = document.getElementById('las-scan');
       lasBoard.setAttribute('data-step', lasSteps[index][0]);
 
-      var split = paperSpan(p, 3.0, 3.45);
+      var account = document.getElementById('las-account');
+      var types = document.getElementById('las-types');
+      var docsCard = document.getElementById('las-docs');
+      var review = document.getElementById('las-review');
+      var branch = document.getElementById('las-branch');
+      var accountOn = p < 1.08 ? 1 : 1 - paperSpan(p, 1.02, 1.16);
+      var docsOn = paperSpan(p, 1.18, 1.36) * (1 - paperSpan(p, 1.85, 2.1));
+      paperPlace(account, centerX, centerY, 1, p < 0.02 ? 1 : accountOn);
+      if (account) account.style.zIndex = '4';
+      if (types) {
+        types.style.width = Math.min(L.w - 8, 320) + 'px';
+        paperPlace(types, (L.w - Math.min(L.w - 8, 320)) / 2, Math.min(L.h - 54, centerY + L.cardH + 10), 1, accountOn);
+        types.querySelectorAll('span').forEach(function (item, i) {
+          item.classList.toggle('is-on', p > 0.18 + i * 0.12);
+        });
+      }
+      paperPlace(docsCard, centerX, centerY, 1, docsOn);
+      if (docsCard) {
+        docsCard.style.zIndex = '4';
+        docsCard.querySelectorAll('[data-doc]').forEach(function (item, i) {
+          item.classList.toggle('is-on', p > 1.2 + i * 0.12);
+        });
+      }
+      var reviewOn = paperSpan(p, 3.05, 3.3) * (1 - paperSpan(p, 3.85, 4.05));
+      if (review) {
+        review.style.width = Math.min(L.w - 8, 280) + 'px';
+        paperPlace(review, (L.w - Math.min(L.w - 8, 280)) / 2, Math.min(L.h - 70, centerY + L.cardH + 8), 1, reviewOn);
+      }
+      var branchOn = paperSpan(p, 4.05, 4.3) * (1 - paperSpan(p, 4.85, 5.02));
+      if (branch) {
+        branch.style.width = Math.min(L.w - 8, 300) + 'px';
+        paperPlace(branch, (L.w - Math.min(L.w - 8, 300)) / 2, Math.min(L.h - 92, centerY + L.cardH + 8), 1, branchOn);
+      }
+
+      var split = paperSpan(p, 2.55, 2.9);
       var intakeX = paperLerp(centerX, leftX, split);
-      var intakeY = centerY;
-      var intakeOpacity = 1;
-      if (p > 2.15) intakeOpacity = paperLerp(1, 0.42, paperSpan(p, 2.15, 2.8));
-      if (p > 4.2) intakeOpacity = paperLerp(0.42, 0, paperSpan(p, 4.2, 4.7));
+      var scanLift = paperSpan(p, 2.05, 2.28) * (1 - paperSpan(p, 3.0, 3.25));
+      var intakeY = paperLerp(centerY, Math.max(6, centerY - 52), scanLift);
+      var intakeOpacity = paperSpan(p, 2.02, 2.2);
+      if (p > 2.7) intakeOpacity = paperLerp(intakeOpacity, 0.42, paperSpan(p, 2.7, 3.0));
+      if (p > 3.0) intakeOpacity = paperLerp(0.42, 0, paperSpan(p, 3.0, 3.25));
       paperPlace(doc, intakeX, intakeY, 1, intakeOpacity);
       if (scan) {
-        scan.style.opacity = p > 1 && p < 2 ? '1' : '0';
-        scan.style.transform = 'translateY(' + (paperSpan(p, 1, 2) * (L.cardH - 16)).toFixed(1) + 'px)';
+        scan.style.opacity = p > 2 && p < 2.7 ? '1' : '0';
+        scan.style.transform = 'translateY(' + (paperSpan(p, 2, 2.7) * (L.cardH - 16)).toFixed(1) + 'px)';
       }
       ['borrower', 'income', 'property', 'employer'].forEach(function (name) {
         var line = doc.querySelector('[data-line="' + name + '"]');
         if (line) line.style.opacity = p > 2.2 ? '0.45' : '1';
       });
 
-      var recordIn = paperSpan(p, 3.0, 3.5);
+      var recordIn = paperSpan(p, 2.7, 3.05);
       var recordX = paperLerp(L.w + 8, rightX, recordIn);
-      var recordOpacity = p < 3 ? 0 : recordIn;
+      var recordOpacity = p < 2.7 ? 0 : recordIn;
       var stackScale = 1;
       var stackX = rightX;
-      var stackY = centerY;
-      if (p > 7.2) {
-        var sealMove = paperSpan(p, 7.2, 7.8);
+      var stackY = paperLerp(centerY, intakeY, split * (1 - paperSpan(p, 3.28, 3.55)));
+      if (p > 6.2) {
+        var sealMove = paperSpan(p, 6.2, 6.8);
         stackX = paperLerp(rightX, centerX, sealMove);
       }
-      if (p > 8.15) {
-        var hand = paperSpan(p, 8.15, 8.85);
+      if (p > 7.15) {
+        var hand = paperSpan(p, 7.15, 7.85);
         stackX = paperLerp(centerX, leftX, hand);
+      }
+      if (p > 3.28 && p < 5.0) {
+        stackX = paperLerp(rightX, centerX, paperSpan(p, 3.28, 3.55));
       }
       paperPlace(record, stackX, stackY, stackScale, recordOpacity);
       record.style.zIndex = '4';
@@ -362,13 +399,12 @@
         var chip = lasBoard.querySelector('[data-chip="' + name + '"]');
         var line = doc.querySelector('[data-line="' + name + '"]');
         var field = record.querySelector('[data-field="' + name + '"]');
-        var lift = paperSpan(p, 2.05 + i * 0.16, 2.28 + i * 0.16);
-        var fly = paperSpan(p, 3.15 + i * 0.12, 3.45 + i * 0.12);
+        var lift = paperSpan(p, 2.35 + i * 0.12, 2.52 + i * 0.12);
+        var fly = paperSpan(p, 2.72 + i * 0.08, 2.95 + i * 0.08);
         var startX = intakeX + (line ? line.offsetLeft : 12);
         var startY = intakeY + (line ? line.offsetTop : 28 + i * 16);
-        var holdX = intakeX + 8;
-        var holdY = intakeY + L.cardH + 10 + i * 22;
-        if (holdY + 16 > L.h) holdY = intakeY + 36 + i * 18;
+        var holdX = intakeX + (i % 2) * 78;
+        var holdY = intakeY + L.cardH + 8 + Math.floor(i / 2) * 24;
         var endX = stackX + (field ? field.offsetLeft : 12);
         var endY = stackY + (field ? field.offsetTop : 28 + i * 16);
         var x = paperLerp(startX, holdX, lift);
@@ -378,37 +414,24 @@
           y = paperLerp(holdY, endY, fly);
         }
         var opacity = lift > 0.05 && fly < 0.92 ? 1 : 0;
-        if (p < 2.05) opacity = 0;
+        if (p < 2.35) opacity = 0;
         paperPlace(chip, x, y, 1, opacity);
-        if (field) field.classList.toggle('is-on', fly > 0.85 || p > 4);
+        if (field) field.classList.toggle('is-on', fly > 0.85 || p > 3.05);
       });
 
-      ['credit', 'employment', 'asset'].forEach(function (name, i) {
+      ['credit'].forEach(function (name) {
         var card = lasBoard.querySelector('[data-paper="' + name + '"]');
-        var chip = lasBoard.querySelector('[data-chip="' + name + '"]');
         var field = record.querySelector('[data-field="' + name + '"]');
-        var enter = paperSpan(p, 4.05 + i * 0.28, 4.28 + i * 0.28);
-        var stack = paperSpan(p, 4.22 + i * 0.28, 4.48 + i * 0.28);
-        var fromX = L.w + 12;
-        var fromY = centerY;
-        var showX = paperLerp(leftX, rightX, 0);
-        var midX = leftX;
-        var x = paperLerp(fromX, midX, enter);
-        var y = fromY;
-        if (stack > 0) {
-          x = paperLerp(midX, stackX + 8 + i * 5, stack);
-          y = paperLerp(fromY, stackY + 8 + i * 5, stack);
-        }
-        var opacity = p < 4.05 + i * 0.28 ? 0 : enter;
-        if (stack > 0.85) opacity = 1;
-        if (stack > 0.96 || p > 4.62) opacity = 0;
-        paperPlace(card, x, y, 1, opacity);
-        card.querySelectorAll('span, em, i').forEach(function (bit) { bit.style.opacity = stack > 0.7 ? '0' : '1'; });
-        card.style.zIndex = String(3 - i);
-        var fly = paperSpan(p, 4.18 + i * 0.28, 4.4 + i * 0.28);
-        var chipOpacity = fly > 0.04 && fly < 0.9 ? 1 : 0;
-        paperPlace(chip, paperLerp(midX + 16, stackX + 14, fly), paperLerp(centerY + 48, stackY + 70, fly), 1, chipOpacity);
-        if (field) field.classList.toggle('is-on', fly > 0.82 || p > 5);
+        var enter = paperSpan(p, 4.2, 4.45);
+        var opacity = p < 4.2 ? 0 : enter * (1 - paperSpan(p, 4.7, 4.95));
+        if (card) paperPlace(card, leftX, centerY, 1, 0);
+        if (field) field.classList.toggle('is-on', p > 4.55);
+      });
+      ['employment', 'asset'].forEach(function (name) {
+        var chip = lasBoard.querySelector('[data-chip="' + name + '"]');
+        if (chip) paperPlace(chip, 0, 0, 1, 0);
+        var field = record.querySelector('[data-field="' + name + '"]');
+        if (field) field.classList.toggle('is-on', p > 3.05);
       });
 
       var id = document.getElementById('las-id');
@@ -423,10 +446,10 @@
       var miniW = Math.min(L.cardW - 16, L.w > 800 ? 128 : 116);
       var tabScale = miniW / L.idW;
       var settle = idLeave > 0 ? 1 : 0;
-      if (settle > 0 && p < 7.05) stackX = centerX;
+      if (settle > 0 && p < 6.05) stackX = centerX;
       var idScale = 1;
-      var idX = paperLerp(L.w + 12, detailX, idEnter);
-      var idY = detailY;
+      var idX = detailX;
+      var idY = paperLerp(detailY + 16, detailY, idEnter);
       var shrink = paperClamp(idLeave / 0.72);
       var dock = paperClamp((idLeave - 0.72) / 0.28);
       function slotFor(scale, originX, originY) {
@@ -481,7 +504,7 @@
         if (dock > 0.82) recordBack = paperLerp(0, 1, (dock - 0.82) / 0.18);
         paperPlace(record, p < 5.04 ? rightX : stackX, stackY, 1, recordBack);
         paperPlace(doc, intakeX, intakeY, 1, 0);
-      } else if (settle > 0 && p < 7.05) {
+      } else if (settle > 0 && p < 6.05) {
         paperPlace(record, stackX, stackY, 1, 1);
       }
       if (web3) web3.classList.toggle('is-on', idLeave > 0.82 || p > 6.05);
@@ -504,9 +527,9 @@
       lasBadge.classList.toggle('is-verified', verifiedOp > 0.5);
       lasBadge.style.borderColor = verifiedOp > 0 ? '#39FF7A' : '#2DA8FF';
       lasBadge.style.color = verifiedOp > 0 ? '#39FF7A' : '#2DA8FF';
-      document.getElementById('las-title').textContent = p > 7.15 ? 'SEALED' : 'RECORD';
+      document.getElementById('las-title').textContent = p > 6.15 ? 'SEALED' : 'RECORD';
 
-      var end = paperSpan(p, 7.05, 7.4);
+      var end = paperSpan(p, 6.05, 6.4);
       var recordEndX = (L.w - L.cardW) / 2;
       var recordEndY = 4;
       var ledgerH = 34;
@@ -531,31 +554,31 @@
       }
 
       var ledger = document.getElementById('las-ledger');
-      var ledgerIn = paperSpan(p, 7.28, 7.58);
+      var ledgerIn = paperSpan(p, 6.28, 6.58);
       var ledgerW = ledger.offsetWidth || Math.min(L.w - 12, 420);
       var ledgerX = (L.w - ledgerW) / 2;
       var shownRecordH = L.cardH * shownScale;
       var ledgerY = recordEndY + shownRecordH + gap;
-      var ledgerOpacity = p < 7.28 ? 0 : ledgerIn;
+      var ledgerOpacity = p < 6.28 ? 0 : ledgerIn;
       paperPlace(ledger, ledgerX, ledgerY, 1, ledgerOpacity);
       ledger.style.zIndex = '6';
       var hash = document.getElementById('las-hash');
-      var hashT = paperSpan(p, 7.48, 7.92);
-      paperPlace(hash, paperLerp(stackX + 16, ledgerX + ledgerW - 78, hashT), paperLerp(stackY + shownRecordH - 26, ledgerY + 8, hashT), 1, hashT > 0.02 && hashT < 0.92 ? 1 : 0);
+      var hashT = paperSpan(p, 6.48, 6.92);
+      paperPlace(hash, paperLerp(stackX + 16, ledgerX + ledgerW - 78, hashT), paperLerp(stackY + shownRecordH - 26, ledgerY + 8, hashT), 1, hashT > 0.02 && hashT < 0.78 ? 1 : 0);
       hash.style.zIndex = '9';
       var tick = document.getElementById('las-ledger-tick');
-      if (tick) tick.style.opacity = String(paperSpan(p, 7.9, 8.08));
+      if (tick) tick.style.opacity = String(paperSpan(p, 6.9, 7.08));
 
       var under = document.getElementById('las-underwrite');
-      var underIn = paperSpan(p, 8.12, 8.42);
+      var underIn = paperSpan(p, 7.12, 7.42);
       var underScale = recordScale;
       var underX = (L.w - L.cardW * underScale) / 2;
       var underY = ledgerY + ledgerH + gap;
       if (underY + L.cardH * underScale > L.h - 2) underY = Math.max(ledgerY + ledgerH + 6, L.h - L.cardH * underScale - 2);
       paperPlace(under, underX, underY, underScale, underIn);
       under.style.zIndex = '7';
-      if (p > 8.42) {
-        var land = paperSpan(p, 8.42, 8.9);
+      if (p > 7.42) {
+        var land = paperSpan(p, 7.42, 7.9);
         var landY = paperLerp(recordEndY, Math.max(recordEndY, ledgerY - L.cardH * recordScale - 8), land);
         paperPlace(record, recordEndX, landY, recordScale, 1);
         record.style.zIndex = '5';
@@ -600,17 +623,14 @@
     var losBoard = document.getElementById('los-board');
     var losBadge = document.getElementById('los-badge');
     var losSteps = [
-      ['pending', 'File pending', 'A lender-ready application arrives from LAS after the borrower DID grant.'],
-      ['origination', 'Origination', 'The lender-ready application is in the LOS.'],
-      ['processing', 'Processing', 'OCR, form fields, and third-party checks stay on the same loan file.'],
-      ['underwriting', 'Underwriting', 'Credit, AUS, and the decision stay on the same loan record.'],
-      ['conditions', 'Conditions', 'Underwriting conditions clear on the same loan record.'],
-      ['approval', 'Approval', 'The file becomes a traceable, lender-approved asset.'],
-      ['roles', 'Role views', 'Borrower, lender, and processor see the same file.'],
-      ['closing', 'Closing and funding', 'e-sign / RON, document control, and disbursement stay on the same record.'],
-      ['anchored', 'Sealed and anchored', 'The audit record is updated. The public chain receives a hash only.'],
-      ['funded', 'Funded', 'Disbursement is posted on the same record. The file is complete.'],
-      ['carry', 'Carry forward', 'The borrower DID carries the file to a refinance or the next lender.']
+      ['received', 'File received', 'The sealed application lands with the loan officer. If OCR or credit did not happen in LAS, they run here.'],
+      ['processing', 'Processing', 'With or without a processor, the loan is prepped for underwriting, including lender overlays and non-QM.'],
+      ['underwriting', 'Underwriting', 'Underwriting builds on the earlier credit and AUS results.'],
+      ['conditions', 'Conditions', 'Additional documents are requested and cleared on the same file.'],
+      ['clear', 'Clear to close', 'The file is clear to close.'],
+      ['closing', 'Closing', 'Closing agents and notaries, e-signature, and document control.'],
+      ['funding', 'Handoff to funding', 'The closed file passes to funding, which is outside the LOS.'],
+      ['milestones', 'Milestones', 'Each milestone is stamped as a token, to mitigate data corruption, shortcuts, and bias.']
     ];
     var losNarration = losSteps.map(function (step) { return [step[1], step[2]]; });
     var losLayout = null;
@@ -620,8 +640,8 @@
       var cardW = Math.min((w - 18) / 2, 168);
       if (w > 800) cardW = Math.min(210, (w - 48) / 2);
       var cardH = cardW / 0.77;
-      if (cardH > h * 0.72) {
-        cardH = h * 0.72;
+      if (cardH > h * 0.52) {
+        cardH = h * 0.52;
         cardW = cardH * 0.77;
       }
       var idW = Math.min(w - 12, w > 800 ? 372 : 328);
@@ -635,109 +655,82 @@
         card.style.width = cardW + 'px';
         card.style.height = cardH + 'px';
       });
-      var nextCard = document.getElementById('los-next');
-      if (nextCard) {
-        nextCard.style.width = idW + 'px';
-        nextCard.style.height = idH + 'px';
+      var fund = document.getElementById('los-fund');
+      if (fund) {
+        fund.style.width = cardW + 'px';
+        fund.style.height = cardH + 'px';
       }
-      var strip = document.getElementById('los-ledger');
-      if (strip) strip.style.width = Math.min(w - 12, w > 800 ? 420 : w - 12) + 'px';
-    }
-    function losCard(name) {
-      return losBoard.querySelector('[data-paper="' + name + '"]');
     }
     function renderLos(index, local) {
       if (!losLayout || losLayout.w !== losBoard.clientWidth || losLayout.h !== losBoard.clientHeight) measureLos();
       var p = index + local;
       var L = losLayout;
-      var gap = 10;
       var centerX = (L.w - L.cardW) / 2;
-      var centerY = Math.max(8, (L.h - L.cardH) / 2);
-      var leftX = Math.max(4, (L.w - L.cardW * 2 - gap) / 2);
-      var rightX = leftX + L.cardW + gap;
+      var centerY = Math.max(8, (L.h - L.cardH) / 2 - 18);
       losBoard.setAttribute('data-step', losSteps[index][0]);
-      var arrive = document.getElementById('los-arrive');
       var file = document.getElementById('los-file');
-      var arriveIn = p < 1 ? 1 : 1 - paperSpan(p, 1.0, 1.35);
-      var arriveY = paperLerp(-L.cardH - 8, centerY, paperSpan(p, 0, 0.45));
-      if (p >= 1) arriveY = centerY;
-      paperPlace(arrive, p >= 10 ? leftX : centerX, p >= 10 ? centerY : arriveY, 1, p >= 10 ? 1 - paperSpan(p, 10.05, 10.4) : arriveIn);
-      var fileIn = paperSpan(p, 1.0, 1.4);
-      var fileX = paperLerp(L.w + 8, rightX, fileIn);
-      var fileOpacity = p < 1 ? 0 : (p > 10 ? 1 - paperSpan(p, 10, 10.3) : fileIn);
-      paperPlace(file, fileX, centerY, 1, fileOpacity);
+      var fileIn = paperSpan(p, 0.02, 0.35);
+      var fileY = paperLerp(-L.cardH - 8, centerY, fileIn);
+      var handoff = paperSpan(p, 6.15, 6.55);
+      var narrow = L.w < 720;
+      var fileX = centerX;
+      if (handoff > 0 && !narrow) fileX = paperLerp(centerX, Math.max(4, (L.w - L.cardW * 2 - 12) / 2), handoff);
+      if (handoff > 0 && narrow) fileY = paperLerp(fileY, 38, handoff);
+      paperPlace(file, fileX, fileY, 1, 1);
       file.style.zIndex = '4';
+      var tab = document.getElementById('los-id-tab');
+      if (tab) tab.style.opacity = String(paperSpan(p, 0.2, 0.45));
 
-      var stageAt = { origination: 1, processing: 2, underwriting: 3, conditions: 4, approval: 5, closing: 7 };
-      Object.keys(stageAt).forEach(function (name) {
-        var card = losCard(name);
-        var at = stageAt[name];
-        var enter = paperSpan(p, at + 0.02, at + 0.32);
-        var stack = paperSpan(p, at + 0.28, at + 0.55);
-        var x = paperLerp(-L.cardW - 8, leftX, enter);
-        var y = centerY;
-        var opacity = p < at ? 0 : enter;
-        if (p > at + 1 && name !== 'conditions') opacity = paperLerp(opacity, 0, paperSpan(p, at + 1, at + 1.25));
-        if (name === 'conditions' && p > 5) opacity = paperLerp(1, 0, paperSpan(p, 5, 5.3));
-        if (p > 9.2) opacity = 0;
-        paperPlace(card, x, y, 1, opacity);
-      });
-      ['income', 'asset', 'title'].forEach(function (name, i) {
-        var card = losCard('conditions');
-        if (card) card.classList.toggle('is-clear-' + name, p > 4.25 + i * 0.2);
-      });
-      var fieldAt = { application: 1.4, processing: 2.4, underwriting: 3.4, approval: 5.4, closing: 7.35, funding: 7.7 };
+      var fieldAt = { received: 0.25, processing: 1.35, underwriting: 2.35, conditions: 3.35, clear: 4.35, closing: 5.35 };
       Object.keys(fieldAt).forEach(function (name) {
         var field = file.querySelector('[data-field="' + name + '"]');
         if (field) field.classList.toggle('is-on', p > fieldAt[name]);
       });
+      var badges = ['RECEIVED', 'PROCESSING', 'UNDERWRITING', 'CONDITIONS', 'CLEAR', 'CLOSING', 'CLOSED', 'MILESTONES'];
+      losBadge.textContent = badges[Math.min(badges.length - 1, index)];
+      losBadge.classList.toggle('is-verified', index >= 4);
+      document.getElementById('los-title').textContent = index >= 6 ? 'CLOSED FILE' : 'SEALED FILE';
 
-      ['borrower', 'lender', 'processor'].forEach(function (name, i) {
-        var card = losCard(name);
-        var enter = paperSpan(p, 6.05 + i * 0.18, 6.28 + i * 0.18);
-        var x = paperLerp(L.w + 8, leftX, enter);
-        var y = Math.min(L.h - L.cardH - 2, 8 + i * 16);
-        var opacity = p < 6.05 + i * 0.18 ? 0 : enter;
-        if (p > 7) opacity = paperLerp(opacity, 0, paperSpan(p, 7, 7.3));
-        paperPlace(card, x, y, 1, Math.min(opacity, 1));
-      });
-
-      var audit = document.getElementById('los-audit');
-      var auditIn = paperSpan(p, 8.02, 8.35);
-      paperPlace(audit, leftX, centerY, 1, p < 8 ? 0 : (p > 10 ? 0 : auditIn));
-      [['arrive', 8.15], ['decision', 8.3], ['close', 8.45], ['hash', 8.7]].forEach(function (pair) {
-        var row = audit.querySelector('[data-log="' + pair[0] + '"]');
-        if (row) row.classList.toggle('is-on', p > pair[1]);
-      });
-      var ledger = document.getElementById('los-ledger');
-      var ledgerIn = paperSpan(p, 8.45, 8.8);
-      var ledgerW = ledger.offsetWidth || Math.min(L.w - 12, 420);
-      var ledgerX = (L.w - ledgerW) / 2;
-      var ledgerY = Math.min(L.h - 40, centerY + L.cardH + 10);
-      paperPlace(ledger, ledgerX, ledgerY, 1, p < 8.45 ? 0 : (p > 10 ? 0 : ledgerIn));
-      var hash = document.getElementById('los-hash');
-      var hashT = paperSpan(p, 8.55, 8.95);
-      paperPlace(hash, paperLerp(leftX + 16, ledgerX + 18, hashT), paperLerp(centerY + L.cardH - 30, ledgerY + 8, hashT), 1, hashT > 0.05 && hashT < 0.95 ? 1 : 0);
-      var losTick = document.getElementById('los-ledger-tick');
-      if (losTick) losTick.style.opacity = String(p > 8.95 && p < 10 ? 1 : 0);
-
-      var funded = p > 9.2;
-      losBadge.textContent = funded ? 'FUNDED' : (p > 1 ? 'IN PROGRESS' : 'PENDING');
-      losBadge.classList.toggle('is-verified', funded);
-      document.getElementById('los-title').textContent = funded ? 'FUNDED FILE' : 'LOAN FILE';
-      if (p > 9 && p < 10) paperPlace(file, rightX, centerY, 1, 1);
-
-      var next = document.getElementById('los-next');
-      var nextIn = paperSpan(p, 10.05, 10.45);
-      paperPlace(next, (L.w - L.idW) / 2, Math.max(6, (L.h - L.idH) / 2), 1, p < 10 ? 0 : nextIn);
-      next.style.zIndex = '6';
-      var note = document.getElementById('los-arrive-note');
-      if (note) note.textContent = p >= 10 ? 'Carried by the borrower DID' : 'Arrives from LAS';
-
-      var support = losSteps[index][2];
-      if (index === 7) support = local > 0.55 ? 'Funding posts disbursement on the same record.' : 'Closing uses e-sign / RON and document control.';
-      else if (index === 8) support = p > 8.7 ? 'A hash is anchored to the public ledger. The public chain receives a hash only. PII stays off the chain.' : 'Intake, the decision, and the close are recorded on the audit record.';
-      losNarration[index] = [losSteps[index][1], support];
+      var process = document.getElementById('los-process');
+      var processOn = paperSpan(p, 1.05, 1.3) * (1 - paperSpan(p, 1.85, 2.05));
+      if (process) {
+        process.style.width = Math.min(L.w - 8, 320) + 'px';
+        var processH = process.offsetHeight || 128;
+        var mileTop = Math.max(4, L.h - 78);
+        var processY = Math.min(mileTop - processH - 10, centerY + L.cardH + 8);
+        if (processY < 36) processY = 36;
+        paperPlace(process, (L.w - Math.min(L.w - 8, 320)) / 2, processY, 1, processOn);
+        if (processOn > 0.4 && fileY + L.cardH + 8 > processY) {
+          fileY = Math.max(36, processY - L.cardH - 8);
+          paperPlace(file, fileX, fileY, 1, 1);
+        }
+      }
+      var roles = document.getElementById('los-roles');
+      if (roles) {
+        roles.style.width = Math.min(L.w - 8, 340) + 'px';
+        paperPlace(roles, (L.w - Math.min(L.w - 8, 340)) / 2, 4, 1, paperSpan(p, 0.35, 0.6) * (1 - paperSpan(p, 6.05, 6.25)));
+        roles.querySelectorAll('span').forEach(function (item, i) {
+          var on = i === 0 ? p > 0.4 : i === 1 ? p > 1.15 : p > 2.15;
+          item.classList.toggle('is-on', on);
+        });
+      }
+      var miles = document.getElementById('los-miles');
+      if (miles) {
+        miles.style.width = Math.min(L.w - 8, 360) + 'px';
+        var mileY = Math.max(4, L.h - 78);
+        paperPlace(miles, (L.w - Math.min(L.w - 8, 360)) / 2, mileY, 1, paperSpan(p, 0.15, 0.4));
+        miles.querySelectorAll('li').forEach(function (item, i) {
+          item.classList.toggle('is-on', p > 0.45 + i);
+        });
+      }
+      var fund = document.getElementById('los-fund');
+      var fundIn = paperSpan(p, 6.2, 6.55);
+      if (fund) {
+        var fundX = narrow ? centerX : fileX + L.cardW + 12;
+        var fundY = narrow ? Math.min(L.h - L.cardH - 82, fileY + L.cardH + 8) : centerY;
+        paperPlace(fund, fundX, fundY, 1, fundIn);
+        fund.style.zIndex = '5';
+      }
       paintNarration('los-slide-now', 'los-slide-next', 'los-count', losNarration, index, local);
     }
     function updateLos() {

@@ -733,10 +733,44 @@ body.las-page {
 .las-page .hero-las .page-hero-inner { grid-template-columns: 1fr; }
 .las-story {
   position: relative;
-  height: calc(100svh + 560svh);
-  height: calc(100dvh + 560dvh);
+  height: calc(100svh + 520svh);
+  height: calc(100dvh + 520dvh);
   background: #1C2120;
 }
+.las-types, .las-review, .las-branch {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  opacity: 0;
+  transform-origin: top left;
+  will-change: transform, opacity;
+}
+.las-types { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.las-types span {
+  border: 1px solid rgba(168,184,180,.4);
+  color: #7E908C;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  padding: 0.28rem 0.4rem;
+}
+.las-types span.is-on { border-color: #39FF7A; color: #39FF7A; }
+.las-review, .las-branch {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid rgba(57,255,122,.4);
+  background: #161b1a;
+}
+.las-review span, .las-branch span {
+  display: block;
+  color: #39FF7A;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+}
+.las-review b, .las-branch b { display: block; margin-top: 0.2rem; color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 0.92rem; }
+.las-review em, .las-branch em, .las-branch i { display: block; margin-top: 0.18rem; color: #C9D3D0; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-style: normal; }
+#las-docs [data-doc] { opacity: 0; }
+#las-docs [data-doc].is-on { opacity: 1; color: #39FF7A; }
 .las-pin {
   position: -webkit-sticky;
   position: sticky;
@@ -1189,10 +1223,42 @@ body.los-page {
 .los-page .hero-los .page-hero-inner { grid-template-columns: 1fr; }
 .los-story {
   position: relative;
-  height: calc(100svh + 528svh);
-  height: calc(100dvh + 528dvh);
+  height: calc(100svh + 520svh);
+  height: calc(100dvh + 520dvh);
   background: #1C2120;
 }
+.los-id-tab {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.12rem 0.3rem;
+  border: 1px solid #39FF7A;
+  color: #39FF7A;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  opacity: 0;
+}
+.los-process, .los-roles, .los-miles {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  opacity: 0;
+  transform-origin: top left;
+  will-change: transform, opacity;
+}
+.los-process {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid rgba(57,255,122,.45);
+  background: #161b1a;
+}
+.los-process span { display: block; color: #39FF7A; font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 0.08em; }
+.los-process b { display: block; margin-top: 0.2rem; color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 0.95rem; }
+.los-process em, .los-process i { display: block; margin-top: 0.16rem; color: #C9D3D0; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-style: normal; }
+#los-roles.los-roles { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: center; }
+.los-roles span { border: 1px solid rgba(168,184,180,.4); color: #C9D3D0; font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; padding: 0.22rem 0.36rem; }
+.los-miles { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.28rem; justify-content: center; }
+.los-miles li { border: 1px solid rgba(168,184,180,.35); color: #7E908C; font-family: 'JetBrains Mono', monospace; font-size: 0.55rem; padding: 0.18rem 0.3rem; opacity: 0.35; }
+.los-miles li.is-on { opacity: 1; border-color: #39FF7A; color: #39FF7A; }
 .los-pin {
   position: -webkit-sticky;
   position: sticky;
@@ -1521,6 +1587,11 @@ body.los-page {
 .paper-card [data-field].is-on,
 .paper-card [data-cond].is-on,
 .paper-card [data-log].is-on { opacity: 1; }
+#las-record [data-field],
+#los-file [data-field] { opacity: 0; }
+#las-record [data-field].is-on,
+#los-file [data-field].is-on { opacity: 1; }
+#los-file .paper-badge { font-size: 0.46rem; letter-spacing: 0.04em; padding: 0.06rem 0.18rem; }
 .paper-card.is-clear-income [data-cond="income"],
 .paper-card.is-clear-asset [data-cond="asset"],
 .paper-card.is-clear-title [data-cond="title"] { opacity: 1; color: #39FF7A; }
