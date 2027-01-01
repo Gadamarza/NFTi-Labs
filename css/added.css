@@ -107,8 +107,59 @@
 .orbit-node-label.is-lit { fill: #fff; }
 .next-ring.is-on { stroke: #39FF7A; }
 #orbit-next.is-on { opacity: 1; }
-.how-page .hero-how { min-height: 0; }
+.how-page .hero-how { min-height: 0; padding-bottom: 2.2rem; }
+.how-page .hero-how .page-hero-inner { grid-template-columns: 1fr; }
 .how-page .hero-visual { min-height: 0; }
+.orbit-story {
+  position: relative;
+  height: calc(100svh + 520svh);
+  height: calc(100dvh + 520dvh);
+  background: #1C2120;
+}
+.orbit-pin {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 4.65rem 1.25rem 0.85rem;
+  background: #1C2120;
+  z-index: 15;
+}
+.orbit-pin .flow-progress {
+  position: relative;
+  top: auto;
+  flex: 0 0 auto;
+  width: min(100%, 28rem);
+  margin: 0 auto 0.4rem;
+}
+.orbit-pin .flow-progress::before { display: none; }
+.orbit-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.orbit-stage svg {
+  width: min(100%, 34rem);
+  height: auto;
+  max-height: calc(100dvh - 13.5rem);
+  display: block;
+}
+.orbit-live {
+  margin: 0.35rem 0 0;
+  max-width: 28rem;
+  color: #D5E0DC;
+  text-align: center;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  min-height: 2.6em;
+}
+.flow-shell-cards { display: block; margin-top: 0.5rem; }
 .sec-hash { animation: sec-hash 7s ease-in-out infinite; }
 @keyframes sec-hash {
   0% { transform: translateX(0); opacity: 0; }
@@ -180,7 +231,10 @@
 .how-page .page-body,
 .how-page .page-body > div,
 .how-page .flow-shell,
-.how-page .flow-steps {
+.how-page .flow-steps,
+.how-page .orbit-story,
+.how-page .orbit-pin,
+.how-page .orbit-stage {
   overflow: visible;
 }
 html:has(body.how-page),
@@ -212,14 +266,30 @@ body.how-page {
 @media (max-width: 800px) {
   .flow-shell, .split-visual { grid-template-columns: 1fr; }
   .how-page .flow-shell { display: block; }
-  .flow-progress {
-    position: -webkit-sticky;
-    position: sticky;
-    top: 4.65rem;
-    z-index: 20;
-    margin-bottom: 1rem;
-  }
+  .orbit-pin { padding: 4.55rem 0.9rem 0.7rem; }
+  .orbit-pin .flow-progress { width: 100%; padding: 0.75rem 0.85rem; }
+  .orbit-stage svg { width: min(100%, 24.5rem); max-height: calc(100dvh - 14.2rem); }
+  .orbit-live { font-size: 0.84rem; max-width: 22rem; }
   .orbit-node-label { font-size: 9px; }
+}
+@media (min-width: 801px) {
+  .orbit-pin { padding: 5.1rem 2rem 1.2rem; }
+  .orbit-pin .flow-progress {
+    position: absolute;
+    left: max(1.5rem, calc(50% - 36rem));
+    top: 5.4rem;
+    width: 13.5rem;
+    margin: 0;
+  }
+  .orbit-stage svg { width: min(42vw, 32rem); max-height: calc(100dvh - 9.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-story { height: auto; }
+  .orbit-pin {
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal-step { opacity: 1; transform: none; transition: none; }

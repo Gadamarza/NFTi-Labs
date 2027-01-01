@@ -204,45 +204,36 @@
     else setOrbit(parseInt(phaseAttr, 10) || 0, travel);
   }
 
+  function ease(t) {
+    t = Math.max(0, Math.min(1, t));
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
   function update() {
-    var pinRect = pin ? pin.getBoundingClientRect() : null;
-    var phone = window.innerWidth <= 800;
-    var edge = pinRect ? (phone ? pinRect.bottom : pinRect.top + 24) : window.innerHeight * 0.42;
-    var firstTop = stages[0].getBoundingClientRect().top;
+    if (reduced) {
+      showStage(stages[stages.length - 1], stages.length - 1);
+      driveOrbit('next', 1);
+      return;
+    }
+    var track = document.getElementById('orbit-story');
+    var hold = document.getElementById('orbit-pin');
     var current = 0;
-    var pinStuck = pinRect && Math.abs(pinRect.top - parseFloat(getComputedStyle(pin).top)) < 2;
-    if (pinRect && (phone ? firstTop < edge : pinStuck)) {
-      current = stages.length - 1;
-      for (var s = 0; s < stages.length; s++) {
-        var box = stages[s].getBoundingClientRect();
-        if (phone ? box.top >= edge - 2 : box.bottom > edge) {
-          current = s;
-          break;
-        }
+    var travel = 0;
+    if (track && hold) {
+      var rect = track.getBoundingClientRect();
+      var scrollable = Math.max(1, track.offsetHeight - hold.offsetHeight);
+      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      var scaled = progress * stages.length;
+      current = Math.min(stages.length - 1, Math.floor(scaled));
+      var local = scaled - current;
+      if (progress >= 1) {
+        current = stages.length - 1;
+        local = 1;
       }
+      travel = ease(local);
     }
     var active = stages[current];
     showStage(active, current);
-
-    var orbitBox = orbit ? orbit.getBoundingClientRect() : null;
-    if (orbitBox && orbitBox.bottom > 120) {
-      var span = Math.max(220, window.scrollY + orbitBox.bottom - 160);
-      var heroTravel = Math.max(0, Math.min(1, window.scrollY / span));
-      if (heroTravel < 0.28) driveOrbit('grant', heroTravel / 0.28);
-      else if (heroTravel < 0.84) {
-        var ring = (heroTravel - 0.28) / 0.56;
-        var scaled = ring * 8;
-        var index = Math.min(7, Math.floor(scaled));
-        driveOrbit(String(index), scaled - index);
-      } else {
-        driveOrbit('next', (heroTravel - 0.84) / 0.16);
-      }
-      return;
-    }
-
-    var rect = active.getBoundingClientRect();
-    var travel = (edge - rect.top) / Math.max(120, rect.height);
-    travel = Math.max(0, Math.min(1, travel));
     driveOrbit(active.getAttribute('data-phase'), travel);
   }
   update();
