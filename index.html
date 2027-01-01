@@ -3,6 +3,27 @@
 <!-- NFTi LABS - v5.0.2 -->
 <html lang="en">
 <head>
+  <script>
+  (function () {
+    function deepLink() {
+      var view = new URLSearchParams(location.search).get('view');
+      var hash = (location.hash || '').replace(/^#/, '');
+      return view === 'about' || view === 'products' || hash === 'about' || hash === 'products';
+    }
+    function internal() {
+      try {
+        if (!document.referrer) return false;
+        return new URL(document.referrer).origin === location.origin;
+      } catch (e) { return false; }
+    }
+    var played = false;
+    try { played = sessionStorage.getItem('nfti_intro_played') === '1'; } catch (e) {}
+    if (played || internal() || deepLink()) {
+      document.documentElement.classList.add('nfti-skip-intro');
+      window.__nftiSkipIntroOnLoad = true;
+    }
+  })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NFTi LABS — Product Suite v5.0.2</title>
@@ -1547,6 +1568,10 @@
     #skip-intro[hidden] { display:none; }
     #skip-intro kbd { font-family:inherit; font-size:.62rem; padding:1px 5px; border:1px solid rgba(126,144,140,.35); color:#7E908C; letter-spacing:.08em; }
     @media (prefers-reduced-motion: reduce) { #preloader, #scatter-canvas, #skip-intro { display:none !important; } #site { display:block !important; opacity:1 !important; } }
+    html.nfti-skip-intro #preloader,
+    html.nfti-skip-intro #skip-intro,
+    html.nfti-skip-intro #scatter-canvas { display:none !important; }
+    html.nfti-skip-intro #site { display:block !important; opacity:1 !important; }
   </style>
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
@@ -2195,6 +2220,7 @@ function setPreloaderLogoIReady(isReadyPhase) {
 }
 
 function initPreloaderTerminal() {
+  if (window.__nftiSkipIntroOnLoad) return;
   const terminal = document.getElementById('terminal');
   if (!terminal) return;
   let activeCursor = null;
@@ -2667,6 +2693,7 @@ function startDisintegration() {
 
     /* ── DONE ── */
     canvas.style.display = 'none';
+    try { sessionStorage.setItem('nfti_intro_played', '1'); } catch (e) {}
     initSite();
   }
 
@@ -3973,13 +4000,18 @@ function handleSubmit(e) {
 </script>
 
 <script id="skip-intro-js">
-/* skippable intro: button, Esc, reduced-motion. The intro plays on every visit. */
+/* skippable intro: button, Esc, reduced-motion. Fresh arrivals play it. Internal navigation and view deep links skip it. */
 (function () {
   var btn = document.getElementById('skip-intro');
+  function markPlayed() {
+    try { sessionStorage.setItem('nfti_intro_played', '1'); } catch (e) {}
+  }
   function skip() {
     var pre = document.getElementById('preloader');
-    if (!pre || pre.style.display === 'none' || window.__nftiIntroSkipped) return;
+    if (!pre || window.__nftiIntroSkipped) return;
+    if (pre.style.display === 'none' && !window.__nftiSkipIntroOnLoad) return;
     window.__nftiIntroSkipped = true;
+    markPlayed();
     pre.style.display = 'none';
     var cv = document.getElementById('scatter-canvas'); if (cv) cv.style.display = 'none';
     var site = document.getElementById('site'); if (site) { site.style.display = 'block'; site.style.opacity = '1'; }
@@ -3992,7 +4024,7 @@ function handleSubmit(e) {
   if (tok) tok.addEventListener('click', function () { if (btn) btn.remove(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') skip(); });
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) skip();
+  if (window.__nftiSkipIntroOnLoad || reduced) skip();
   else if (btn) btn.hidden = false; /* static markup, revealed only while the intro plays */
 })();
 </script>

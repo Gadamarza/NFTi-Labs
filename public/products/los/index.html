@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/css/added.css" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
-<body>
+<body class="los-page">
 <div id="site">
 
   <nav class="fixed top-0 left-0 right-0 z-50 bg-charcoal/95 backdrop-blur-sm">
@@ -84,21 +84,62 @@
         <p class="added-lead">Origination through closing. Agentic workflows unify fragmented steps. Four products, from application to post-close, with an XRPL-anchored audit trail.</p>
         <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
       </div>
-      <div class="hero-visual">
-<svg viewBox="0 0 520 300" role="img" aria-label="A loan file flowing through origination stages">
-  <path d="M36 168 H484" stroke="rgba(126,144,140,.35)" stroke-width="1.5"/>
-  <g class="los-stage los-stage-1"><rect x="28" y="78" width="78" height="54" fill="none" stroke="#7E908C"/><text x="40" y="110" fill="#C9D3D0" font-size="12" font-family="Space Grotesk">Originate</text></g>
-  <g class="los-stage los-stage-2"><rect x="122" y="78" width="86" height="54" fill="none" stroke="#7E908C"/><text x="132" y="110" fill="#C9D3D0" font-size="12" font-family="Space Grotesk">Underwrite</text></g>
-  <g class="los-stage los-stage-3"><rect x="224" y="78" width="78" height="54" fill="none" stroke="#7E908C"/><text x="238" y="110" fill="#C9D3D0" font-size="12" font-family="Space Grotesk">Approve</text></g>
-  <g class="los-stage los-stage-4"><rect x="318" y="78" width="70" height="54" fill="none" stroke="#7E908C"/><text x="334" y="110" fill="#C9D3D0" font-size="12" font-family="Space Grotesk">Close</text></g>
-  <g class="los-stage los-stage-5"><rect x="404" y="78" width="70" height="54" fill="none" stroke="#7E908C"/><text x="422" y="110" fill="#C9D3D0" font-size="12" font-family="Space Grotesk">Fund</text></g>
-  <g class="los-file">
-    <rect x="36" y="148" width="54" height="40" fill="#1C2120" stroke="#2DA8FF"/>
-    <path d="M46 162 H76 M46 174 H70" stroke="#2DA8FF"/>
-  </g>
-  <text x="36" y="230" fill="#7E908C" font-size="12" font-family="JetBrains Mono">SAME LOAN RECORD · ORIGINATION THROUGH CLOSING</text>
-</svg>
-</div>
+    </div>
+  </section>
+  <section class="los-story" id="los-story">
+    <div class="los-pin" id="los-pin">
+      <header class="story-head" id="los-head">
+        <span class="story-count" id="los-count">1/8</span>
+        <div class="story-copy">
+          <div class="story-slide" id="los-slide-now">
+            <h2>File pending</h2>
+            <p>A lender-ready application arrives from LAS after the borrower DID grant.</p>
+          </div>
+          <div class="story-slide" id="los-slide-next" aria-hidden="true">
+            <h2>Origination</h2>
+            <p>The lender-ready application is in the LOS.</p>
+          </div>
+        </div>
+      </header>
+      <div class="los-board" id="los-board" data-step="pending">
+        <div class="los-chips" id="los-chips">
+          <span data-chip="origination">Origination</span>
+          <span data-chip="processing">Processing</span>
+          <span data-chip="underwriting">Underwriting</span>
+          <span data-chip="approval">Approval</span>
+          <span data-chip="closing">Closing</span>
+          <span data-chip="funding">Funding</span>
+        </div>
+        <div class="las-record">
+          <div class="las-record-top">
+            <span id="los-title">LOAN FILE</span>
+            <span class="las-badge" id="los-badge">PENDING</span>
+          </div>
+          <ul class="las-checks">
+            <li data-check="application"><span></span>Lender-ready application</li>
+            <li data-check="processing"><span></span>OCR, form fields, third-party checks</li>
+            <li data-check="underwriting"><span></span>Credit, AUS, decision control</li>
+            <li data-check="approval"><span></span>Lender-approved asset</li>
+            <li data-check="closing"><span></span>e-sign / RON, document control</li>
+            <li data-check="funding"><span></span>Disbursement on the same record</li>
+          </ul>
+          <div class="las-trail" id="los-trail">
+            <p data-trail="intake">Intake recorded · same loan record</p>
+            <p data-trail="decision">Decision recorded · credit, AUS, decision control</p>
+            <p data-trail="close">Close recorded · document control</p>
+            <p data-trail="hash">Hash anchored · public ledger · hash only</p>
+          </div>
+        </div>
+      </div>
+      <ol class="las-static-steps" id="los-static-steps" hidden>
+        <li>A lender-ready application arrives from LAS after the borrower DID grant. The file starts pending.</li>
+        <li>Origination places that application in the LOS.</li>
+        <li>Processing keeps OCR, form fields, and third-party checks on the same loan file.</li>
+        <li>Underwriting keeps credit, AUS, and the decision on the same loan record.</li>
+        <li>Approval records a traceable, lender-approved asset.</li>
+        <li>Closing uses e-sign / RON and document control. Funding posts disbursement on the same record.</li>
+        <li>The audit record is updated. The public chain receives a hash only. PII stays off the chain.</li>
+      </ol>
     </div>
   </section>
   <section class="page-body">

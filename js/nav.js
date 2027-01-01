@@ -86,13 +86,15 @@
     });
   });
 
-  var view = new URLSearchParams(location.search).get('view');
+  var hash = (location.hash || '').replace(/^#/, '');
+  var view = new URLSearchParams(location.search).get('view') || (hash === 'about' || hash === 'products' || hash === 'home' ? hash : '');
   if (view === 'products' || view === 'about' || view === 'home') {
     var tries = 0;
     (function wait() {
-      var link = document.querySelector('[data-view-link="' + view + '"]');
-      if (link && (link.dataset.viewBound === '1' || typeof window.initSite !== 'function')) {
-        link.click();
+      var site = document.getElementById('site');
+      var ready = site && site.style.display !== 'none' && typeof setActiveView === 'function';
+      if (ready) {
+        setActiveView(view);
         return;
       }
       if (tries++ < 80) setTimeout(wait, 100);

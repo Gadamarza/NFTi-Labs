@@ -95,6 +95,19 @@
         <div class="flow-bar"><i id="flow-bar"></i></div>
       </aside>
       <div class="orbit-stage">
+        <header class="story-head" id="orbit-head">
+          <span class="story-count" id="orbit-count">1/10</span>
+          <div class="story-copy">
+            <div class="story-slide" id="orbit-slide-now">
+              <h2>Access grant</h2>
+              <p>The borrower grants access. Data stays accessible, not handed over.</p>
+            </div>
+            <div class="story-slide" id="orbit-slide-next" aria-hidden="true">
+              <h2>Application</h2>
+              <p>Structured intake, documents, and Web3 ID.</p>
+            </div>
+          </div>
+        </header>
         <svg id="did-orbit" viewBox="0 0 520 500" role="img" aria-label="Borrower DID granting access to an institution, then reuse across refinance, a new purchase, and another lender in the network">
           <circle class="orbit-ring" cx="260" cy="196" r="112" fill="none" stroke="rgba(126,144,140,.4)"/>
           <circle cx="260" cy="196" r="78" fill="none" stroke="rgba(45,168,255,.16)"/>
@@ -121,7 +134,6 @@
             <text x="260" y="468" text-anchor="middle" fill="#7E908C" font-size="11" font-family="JetBrains Mono">SAME DID · ACCESS RE-GRANTED · HASH ONLY</text>
           </g>
         </svg>
-        <p class="orbit-live" id="orbit-caption">Access granted. Data stays accessible, not handed over.</p>
       </div>
     </div>
   </section>

@@ -132,25 +132,62 @@
     });
   }
 
+  var orbitNarration = [
+    ['Access grant', 'The borrower grants access. Data stays accessible, not handed over.'],
+    ['Application', 'Structured intake, documents, and Web3 ID.'],
+    ['Origination', 'A lender-ready application moves into the LOS.'],
+    ['Processing', 'OCR, form fields, and third-party checks.'],
+    ['Underwriting', 'Credit, AUS, and decision control.'],
+    ['Approval', 'A traceable, lender-approved asset.'],
+    ['Closing', 'e-sign, RON, and document control.'],
+    ['Funding', 'Disbursement on the same record.'],
+    ['Post-close', 'Tracking and audit. UNA and UNO are in development.'],
+    ['Next loan', 'The same DID re-grants access. Verified data is reused. The public chain receives a hash only.']
+  ];
+
+  function paintNarration(nowId, nextId, countId, steps, index, local) {
+    var now = document.getElementById(nowId);
+    var upcoming = document.getElementById(nextId);
+    var count = document.getElementById(countId);
+    if (!now || !count) return;
+    var blend = 0;
+    if (!reduced && index < steps.length - 1 && local > 0.68) {
+      blend = Math.max(0, Math.min(1, (local - 0.68) / 0.32));
+    }
+    var shown = blend > 0.5 ? Math.min(steps.length - 1, index + 1) : index;
+    count.textContent = (shown + 1) + '/' + steps.length;
+    now.querySelector('h2').textContent = steps[index][0];
+    now.querySelector('p').textContent = steps[index][1];
+    now.style.opacity = String(1 - blend);
+    now.style.transform = 'translateY(' + (-12 * blend) + 'px)';
+    if (upcoming) {
+      var nextStep = steps[Math.min(steps.length - 1, index + 1)];
+      upcoming.querySelector('h2').textContent = nextStep[0];
+      upcoming.querySelector('p').textContent = nextStep[1];
+      upcoming.style.opacity = String(blend);
+      upcoming.style.transform = 'translateY(' + (14 * (1 - blend)) + 'px)';
+    }
+  }
+
   function setOrbit(phase, travel) {
     if (!orbit || !nodes.length) return;
     var pulse = document.getElementById('orbit-pulse');
-    var caption = document.getElementById('orbit-caption');
     var next = document.getElementById('orbit-next');
     var litUntil = -1;
     var px = 260;
     var py = 188;
+    var narrIndex = 0;
     if (phase === 'grant') {
       var t = Math.max(0, Math.min(1, travel));
       px = 260;
       py = 188 + (84 - 188) * t;
-      if (caption) caption.textContent = 'Access granted. Data stays accessible, not handed over.';
+      narrIndex = 0;
       if (next) next.classList.remove('is-on');
     } else if (phase === 'next') {
       litUntil = 7;
       px = nodes[7].x;
       py = nodes[7].y;
-      if (caption) caption.textContent = 'Same DID. Access re-granted. Verified data reused.';
+      narrIndex = 9;
       if (next) next.classList.add('is-on');
       document.querySelectorAll('.next-ring').forEach(function (ring, i) {
         ring.classList.toggle('is-on', travel > i * 0.28);
@@ -163,9 +200,10 @@
       px = prev.x + (dest.x - prev.x) * u;
       py = prev.y + (dest.y - prev.y) * u;
       litUntil = u > 0.85 ? index : index - 1;
-      if (caption) caption.textContent = actors[index][1] + ' · record builds · hash only on the public chain';
+      narrIndex = index + 1;
       if (next) next.classList.remove('is-on');
     }
+    paintNarration('orbit-slide-now', 'orbit-slide-next', 'orbit-count', orbitNarration, narrIndex, reduced ? 0 : travel);
     nodes.forEach(function (item, i) {
       var on = i <= litUntil || (phase === 'grant' && travel > 0.92 && i === 0);
       item.node.classList.toggle('is-lit', on);
@@ -182,21 +220,16 @@
     var lasPin = document.getElementById('las-pin');
     var lasBoard = document.getElementById('las-board');
     var lasBadge = document.getElementById('las-badge');
-    var lasCaption = document.getElementById('las-caption');
     var lasSteps = [
-      ['review', 'The loan file is in review. The record is not verified yet.'],
-      ['docs', 'Borrower documents feed into the application file.'],
-      ['ocr', 'OCR reads the documents and fills the form fields.'],
-      ['application', 'Structured intake is recorded on the loan file.'],
-      ['documents', 'Documents are attached to the same loan file.'],
-      ['ocrfields', 'OCR form fields are added to the record.'],
-      ['checks', 'Third-party checks are recorded on the file.'],
-      ['web3', 'The Web3 ID is attached to the record.'],
-      ['verified', 'The checks are complete. The record is verified.'],
-      ['seal', 'The verified record is sealed into the loan audit record.'],
-      ['hash', 'A hash is anchored to the public ledger. The public chain receives a hash only. PII stays off the chain.'],
-      ['handoff', 'The record moves to underwriting in the LOS.']
+      ['review', 'Loan file in review', 'The record is not verified yet.'],
+      ['docs', 'Documents feed in', 'Borrower documents enter the application file.'],
+      ['ocr', 'Extracting OCR fields', 'OCR reads the documents and fills the form fields.'],
+      ['checks', 'Checking the record', 'Application, documents, OCR fields, third-party checks, and Web3 ID.'],
+      ['verified', 'Verified', 'The checks are complete. The record is verified.'],
+      ['seal', 'Sealed and anchored', 'The verified record is sealed into the loan audit record. A hash is anchored. The public chain receives a hash only.'],
+      ['handoff', 'Handed to underwriting', 'The record moves to underwriting in the LOS.']
     ];
+    var lasNarration = lasSteps.map(function (step) { return [step[1], step[2]]; });
     var checkOrder = ['application', 'documents', 'ocrfields', 'checks', 'web3'];
     function lasEase(t) {
       t = Math.max(0, Math.min(1, t));
@@ -218,20 +251,37 @@
       if (field) field.style.width = (index > 2 ? 100 : index === 2 ? Math.round(local * 100) : 0) + '%';
       checkOrder.forEach(function (name, i) {
         var item = lasBoard.querySelector('[data-check="' + name + '"]');
-        var checkIndex = 3 + i;
-        var on = index > checkIndex || (index === checkIndex && local > 0.45);
+        var on = index > 3 || (index === 3 && local > (i + 0.45) / checkOrder.length);
         if (item) item.classList.toggle('is-on', on);
       });
-      var verified = index > 8 || (index === 8 && local > 0.35);
+      var verified = index > 4 || (index === 4 && local > 0.12) || (index === 3 && local > 0.78);
       lasBadge.textContent = verified ? 'VERIFIED' : 'IN REVIEW';
       lasBadge.classList.toggle('is-verified', verified);
       document.getElementById('las-title').textContent = verified ? 'VERIFIED RECORD' : 'RECORD';
-      ['seal', 'hash', 'handoff'].forEach(function (name, i) {
-        var row = lasBoard.querySelector('[data-trail="' + name + '"]');
-        var trailIndex = 9 + i;
-        if (row) row.classList.toggle('is-on', index > trailIndex || (index === trailIndex && local > 0.3));
-      });
-      lasCaption.textContent = lasSteps[index][1];
+      var sealOn = index > 5 || (index === 5 && local > 0.22);
+      var hashOn = index > 5 || (index === 5 && local > 0.58);
+      var handoffOn = index > 6 || (index === 6 && local > 0.3);
+      var seal = lasBoard.querySelector('[data-trail="seal"]');
+      var hash = lasBoard.querySelector('[data-trail="hash"]');
+      var handoff = lasBoard.querySelector('[data-trail="handoff"]');
+      if (seal) seal.classList.toggle('is-on', sealOn);
+      if (hash) hash.classList.toggle('is-on', hashOn);
+      if (handoff) handoff.classList.toggle('is-on', handoffOn);
+      var support = lasSteps[index][2];
+      if (index === 3) {
+        var labels = ['Application is recorded on the loan file.', 'Documents are attached to the same loan file.', 'OCR form fields are added to the record.', 'Third-party checks are recorded on the file.', 'The Web3 ID is attached to the record.'];
+        var lit = 0;
+        checkOrder.forEach(function (name, i) {
+          if (local > (i + 0.45) / checkOrder.length) lit = i;
+        });
+        support = labels[lit];
+      } else if (index === 5) {
+        support = hashOn
+          ? 'A hash is anchored to the public ledger. The public chain receives a hash only. PII stays off the chain.'
+          : 'The verified record is sealed into the loan audit record.';
+      }
+      lasNarration[index] = [lasSteps[index][1], support];
+      paintNarration('las-slide-now', 'las-slide-next', 'las-count', lasNarration, index, local);
     }
     function updateLas() {
       if (reduced) {
@@ -255,6 +305,96 @@
     updateLas();
     window.addEventListener('scroll', updateLas, { passive: true });
     window.addEventListener('resize', updateLas);
+  }
+
+  var losStory = document.getElementById('los-story');
+  if (losStory) {
+    var losPin = document.getElementById('los-pin');
+    var losBoard = document.getElementById('los-board');
+    var losBadge = document.getElementById('los-badge');
+    var losSteps = [
+      ['pending', 'File pending', 'A lender-ready application arrives from LAS after the borrower DID grant.'],
+      ['origination', 'Origination', 'The lender-ready application is in the LOS.'],
+      ['processing', 'Processing', 'OCR, form fields, and third-party checks stay on the same loan file.'],
+      ['underwriting', 'Underwriting', 'Credit, AUS, and the decision stay on the same loan record.'],
+      ['approval', 'Approval', 'The file becomes a traceable, lender-approved asset.'],
+      ['closing', 'Closing and funding', 'e-sign / RON, document control, and disbursement stay on the same record.'],
+      ['anchored', 'Sealed and anchored', 'The audit record is updated. The public chain receives a hash only.'],
+      ['funded', 'Funded', 'Disbursement is posted on the same record. The file is complete.']
+    ];
+    var losNarration = losSteps.map(function (step) { return [step[1], step[2]]; });
+    var losChecks = ['application', 'processing', 'underwriting', 'approval', 'closing', 'funding'];
+    var losChips = ['origination', 'processing', 'underwriting', 'approval', 'closing', 'funding'];
+    function losEase(t) {
+      t = Math.max(0, Math.min(1, t));
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+    function renderLos(index, local) {
+      losBoard.setAttribute('data-step', losSteps[index][0]);
+      losChecks.forEach(function (name, i) {
+        var item = losBoard.querySelector('[data-check="' + name + '"]');
+        var stepIndex = i + 1;
+        var on = index > stepIndex || (index === stepIndex && local > 0.4) || (index === 5 && name === 'funding' && local > 0.62);
+        if (name === 'closing') on = index > 5 || (index === 5 && local > 0.28);
+        if (name === 'funding') on = index > 5 || (index === 5 && local > 0.62) || index > 6;
+        if (item) item.classList.toggle('is-on', on);
+      });
+      losChips.forEach(function (name, i) {
+        var chip = losBoard.querySelector('[data-chip="' + name + '"]');
+        var stepIndex = name === 'funding' ? 5 : i + 1;
+        var on = index > stepIndex || (index === stepIndex && local > 0.25) || (name === 'funding' && index === 5 && local > 0.55) || index >= 6;
+        if (chip) chip.classList.toggle('is-on', on);
+        if (chip) chip.classList.toggle('is-now', index === stepIndex || (name === 'funding' && index === 5 && local > 0.5));
+      });
+      var funded = index > 7 || (index === 7 && local > 0.2);
+      var moving = index > 0;
+      losBadge.textContent = funded ? 'FUNDED' : moving ? 'IN PROGRESS' : 'PENDING';
+      losBadge.classList.toggle('is-verified', funded);
+      losBadge.classList.toggle('is-progress', moving && !funded);
+      document.getElementById('los-title').textContent = funded ? 'FUNDED FILE' : 'LOAN FILE';
+      var intakeOn = index > 1 || (index === 1 && local > 0.35);
+      var decisionOn = index > 3 || (index === 3 && local > 0.45);
+      var closeOn = index > 5 || (index === 5 && local > 0.4);
+      var hashOn = index > 6 || (index === 6 && local > 0.35);
+      [['intake', intakeOn], ['decision', decisionOn], ['close', closeOn], ['hash', hashOn]].forEach(function (pair) {
+        var row = losBoard.querySelector('[data-trail="' + pair[0] + '"]');
+        if (row) row.classList.toggle('is-on', pair[1]);
+      });
+      var support = losSteps[index][2];
+      if (index === 5) {
+        support = local > 0.55
+          ? 'Funding posts disbursement on the same record.'
+          : 'Closing uses e-sign / RON and document control.';
+      } else if (index === 6) {
+        support = hashOn
+          ? 'A hash is anchored to the public ledger. The public chain receives a hash only. PII stays off the chain.'
+          : 'Intake, the decision, and the close are recorded on the audit record.';
+      }
+      losNarration[index] = [losSteps[index][1], support];
+      paintNarration('los-slide-now', 'los-slide-next', 'los-count', losNarration, index, local);
+    }
+    function updateLos() {
+      if (reduced) {
+        renderLos(losSteps.length - 1, 1);
+        var list = document.getElementById('los-static-steps');
+        if (list) list.hidden = false;
+        return;
+      }
+      var rect = losStory.getBoundingClientRect();
+      var scrollable = Math.max(1, losStory.offsetHeight - losPin.offsetHeight);
+      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      var scaled = progress * losSteps.length;
+      var index = Math.min(losSteps.length - 1, Math.floor(scaled));
+      var local = scaled - index;
+      if (progress >= 1) {
+        index = losSteps.length - 1;
+        local = 1;
+      }
+      renderLos(index, losEase(local));
+    }
+    updateLos();
+    window.addEventListener('scroll', updateLos, { passive: true });
+    window.addEventListener('resize', updateLos);
   }
 
   if (!stages.length || !label || !bar) {
@@ -293,6 +433,7 @@
     if (reduced) {
       showStage(stages[stages.length - 1], stages.length - 1);
       driveOrbit('next', 1);
+      paintNarration('orbit-slide-now', 'orbit-slide-next', 'orbit-count', orbitNarration, orbitNarration.length - 1, 0);
       return;
     }
     var track = document.getElementById('orbit-story');
