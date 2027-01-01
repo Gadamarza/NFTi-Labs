@@ -8,6 +8,24 @@
   function viewportHeight() {
     return mobileStory ? stableViewport.h : window.innerHeight;
   }
+  var lockedStoryScroll = {};
+  function lockedScrollable(story, pin) {
+    var key = story.id || 'story';
+    var width = window.innerWidth;
+    if (!lockedStoryScroll[key] || lockedStoryScroll[key].width !== width) {
+      lockedStoryScroll[key] = {
+        width: width,
+        value: Math.max(1, story.offsetHeight - (pin ? pin.offsetHeight : viewportHeight()))
+      };
+    }
+    return lockedStoryScroll[key].value;
+  }
+  function unlockStoryScroll() {
+    lockedStoryScroll = {};
+  }
+  window.addEventListener('orientationchange', function () {
+    setTimeout(unlockStoryScroll, 320);
+  });
   function rafScroll(update) {
     var ticking = false;
     function onScroll() {
@@ -205,25 +223,34 @@
     var upcoming = document.getElementById(nextId);
     var count = document.getElementById(countId);
     if (!now || !count) return;
-    var startBlend = blendAt == null ? 0.68 : blendAt;
-    var blend = 0;
-    if (!reduced && !storyRest && index < steps.length - 1 && local > startBlend) {
-      blend = Math.max(0, Math.min(1, (local - startBlend) / Math.max(0.08, 1 - startBlend)));
+    var fade = 0;
+    if (!reduced && index > 0 && local < 0.28) {
+      fade = 1 - Math.max(0, Math.min(1, local / 0.28));
     }
-    var fadeOut = blend < 0.5 ? blend * 2 : 1;
-    var fadeIn = blend < 0.5 ? 0 : (blend - 0.5) * 2;
-    var shown = blend > 0.5 ? Math.min(steps.length - 1, index + 1) : index;
-    count.textContent = (shown + 1) + '/' + steps.length;
-    now.querySelector('h2').textContent = steps[index][0];
-    now.querySelector('p').textContent = steps[index][1];
-    now.style.opacity = String(1 - fadeOut);
-    now.style.transform = 'translateY(' + (-10 * fadeOut) + 'px)';
-    if (upcoming) {
-      var nextStep = steps[Math.min(steps.length - 1, index + 1)];
-      upcoming.querySelector('h2').textContent = nextStep[0];
-      upcoming.querySelector('p').textContent = nextStep[1];
-      upcoming.style.opacity = String(fadeIn);
-      upcoming.style.transform = 'translateY(' + (10 * (1 - fadeIn)) + 'px)';
+    var prev = steps[Math.max(0, index - 1)];
+    var cur = steps[index];
+    var showPrev = fade > 0.5;
+    count.textContent = ((showPrev ? index - 1 : index) + 1) + '/' + steps.length;
+    if (fade > 0) {
+      now.querySelector('h2').textContent = prev[0];
+      now.querySelector('p').textContent = prev[1];
+      now.style.opacity = String(fade);
+      now.style.transform = 'translateY(' + (-10 * (1 - fade)) + 'px)';
+      if (upcoming) {
+        upcoming.querySelector('h2').textContent = cur[0];
+        upcoming.querySelector('p').textContent = cur[1];
+        upcoming.style.opacity = String(1 - fade);
+        upcoming.style.transform = 'translateY(' + (10 * fade) + 'px)';
+      }
+    } else {
+      now.querySelector('h2').textContent = cur[0];
+      now.querySelector('p').textContent = cur[1];
+      now.style.opacity = '1';
+      now.style.transform = 'translateY(0px)';
+      if (upcoming) {
+        upcoming.style.opacity = '0';
+        upcoming.style.transform = 'translateY(10px)';
+      }
     }
   }
 
@@ -313,7 +340,7 @@
     var scaled = Math.max(0, Math.min(1, progress)) * count;
     var index = Math.min(count - 1, Math.floor(scaled));
     var raw = scaled - index;
-    var play = 0.64;
+    var play = mobileStory ? 0.6 : 0.64;
     storyRest = raw >= play;
     var local = storyRest ? 1 : raw / play;
     return { index: index, local: local };
@@ -763,7 +790,7 @@
         return;
       }
       var rect = lasStory.getBoundingClientRect();
-      var scrollable = Math.max(1, lasStory.offsetHeight - lasPin.offsetHeight);
+      var scrollable = lockedScrollable(lasStory, lasPin);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
       var paced = storyPace(progress, lasSteps.length);
       renderLas(paced.index, paced.local);
@@ -1012,7 +1039,7 @@
         return;
       }
       var rect = losStory.getBoundingClientRect();
-      var scrollable = Math.max(1, losStory.offsetHeight - losPin.offsetHeight);
+      var scrollable = lockedScrollable(losStory, losPin);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
       var paced = storyPace(progress, losSteps.length);
       renderLos(paced.index, paced.local);
@@ -1173,7 +1200,7 @@
     var local = 0;
     if (track && hold) {
       var rect = track.getBoundingClientRect();
-      var scrollable = Math.max(1, track.offsetHeight - hold.offsetHeight);
+      var scrollable = lockedScrollable(track, hold);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
       var paced = storyPace(progress, stages.length);
       current = paced.index;
@@ -1210,7 +1237,7 @@
     var pinEl = document.getElementById('orbit-pin');
     if (pinEl && track) {
       var rect2 = track.getBoundingClientRect();
-      var scrollable2 = Math.max(1, track.offsetHeight - hold.offsetHeight);
+      var scrollable2 = lockedScrollable(track, hold);
       var progress2 = Math.max(0, Math.min(1, -rect2.top / scrollable2));
       pinEl.style.opacity = progress2 > 0.985 ? String(1 - (progress2 - 0.985) / 0.015 * 0.35) : '1';
     }
@@ -1472,7 +1499,7 @@
         return;
       }
       var rect = tokStory.getBoundingClientRect();
-      var scrollable = Math.max(1, tokStory.offsetHeight - tokPin.offsetHeight);
+      var scrollable = lockedScrollable(tokStory, tokPin);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
       var paced = storyPace(progress, tokSteps.length);
       renderTok(paced.index, paced.local);
@@ -1569,7 +1596,7 @@
         return;
       }
       var rect = rockyStory.getBoundingClientRect();
-      var scrollable = Math.max(1, rockyStory.offsetHeight - rockyPin.offsetHeight);
+      var scrollable = lockedScrollable(rockyStory, rockyPin);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
       var paced = storyPace(progress, rockySteps.length);
       renderRocky(paced.index, paced.local);
@@ -1859,7 +1886,7 @@
         return;
       }
       var rect = docsStory.getBoundingClientRect();
-      var scrollable = Math.max(1, docsStory.offsetHeight - docsPin.offsetHeight);
+      var scrollable = lockedScrollable(docsStory, docsPin);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
       var paced = storyPace(progress, docsSteps.length);
       renderDocs(paced.index, paced.local);
@@ -1932,7 +1959,7 @@
     }
     function storyScrollable(story) {
       var pin = storyPin(story);
-      return Math.max(1, story.offsetHeight - (pin ? pin.offsetHeight : viewportHeight()));
+      return lockedScrollable(story, pin);
     }
     function storyProgress(story) {
       var rect = story.getBoundingClientRect();
@@ -2134,17 +2161,18 @@
       if (autoplay.playing || autoplay.raf) pauseAutoplay(true);
       else if (autoplay.story) autoplay.userPaused = true;
     }
-    storySkip.addEventListener('click', function () {
+    storySkip.addEventListener('click', function (event) {
       if (!activeStory) return;
       pauseAutoplay(true);
       var next = activeStory.nextElementSibling;
       if (!next) return;
       if (!next.id) next.id = activeStory.id + '-after';
+      next.style.scrollMarginTop = '4.6rem';
       if (mobileStory) {
-        next.style.scrollMarginTop = '4.6rem';
-        location.hash = next.id;
+        storySkip.setAttribute('href', '#' + next.id);
         return;
       }
+      event.preventDefault();
       var top = next.getBoundingClientRect().top + window.scrollY - 56;
       window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
     });
@@ -2169,6 +2197,7 @@
     if (mobileStory && storyPlay) storyPlay.hidden = true;
     window.addEventListener('resize', function () {
       if (ignoreToolbarResize()) return;
+      unlockStoryScroll();
       updateStorySkip();
     });
     document.addEventListener('click', function () { setTimeout(updateStorySkip, 0); });

@@ -1438,6 +1438,7 @@ body.los-page {
 }
 .story-controls[hidden] { display: none; }
 html.story-autoplay { scroll-behavior: auto; }
+a.story-skip { text-decoration: none; display: inline-block; }
 .story-skip,
 .story-play {
   border: 1px solid rgba(168,184,180,.45);
@@ -2441,12 +2442,14 @@ body.rocky-page {
 }
 @media (max-width: 899px), (pointer: coarse) {
   html { scroll-behavior: auto; }
-  .tok-story, .las-story, .rocky-story { height: calc(100svh + 860svh); }
-  .los-story { height: calc(100svh + 1720svh); }
-  .orbit-story { height: calc(100svh + 1620svh); }
-  .docs-story { height: calc(100svh + 700svh); }
+  .las-story, .tok-story { height: calc(100svh + 960svh); }
+  .los-story { height: calc(100svh + 960svh); }
+  .orbit-story { height: calc(100svh + 1200svh); }
+  .docs-story { height: calc(100svh + 360svh); }
+  .rocky-story { height: calc(100svh + 600svh); }
   .tok-pin, .las-pin, .los-pin, .rocky-pin, .orbit-pin, .docs-pin {
     height: 100svh;
+    overflow: hidden;
     padding-bottom: max(4.6rem, calc(env(safe-area-inset-bottom, 0px) + 3.6rem));
   }
   .orbit-stage svg { max-height: calc(100svh - 15.6rem); }
