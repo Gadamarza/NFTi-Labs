@@ -1,5 +1,38 @@
 (function () {
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  var stackedStories = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 900;
+  if (stackedStories) document.documentElement.classList.add('story-stacked');
+  window.addEventListener('resize', function () {
+    var next = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 900;
+    if (next !== stackedStories) location.reload();
+  });
+  var stableViewport = { w: window.innerWidth, h: window.innerHeight };
+  function viewportHeight() {
+    return coarsePointer ? stableViewport.h : window.innerHeight;
+  }
+  function rememberViewport() {
+    stableViewport.w = window.innerWidth;
+    stableViewport.h = window.innerHeight;
+  }
+  var viewportCommitQueued = false;
+  function ignoreToolbarResize() {
+    var widthChanged = window.innerWidth !== stableViewport.w;
+    if (!widthChanged && coarsePointer) return true;
+    if (!viewportCommitQueued) {
+      viewportCommitQueued = true;
+      requestAnimationFrame(function () {
+        rememberViewport();
+        viewportCommitQueued = false;
+      });
+    }
+    return false;
+  }
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () {
+      rememberViewport();
+    }, 300);
+  });
   var steps = Array.prototype.slice.call(document.querySelectorAll('.reveal-step'));
   if (reduced || !('IntersectionObserver' in window)) {
     steps.forEach(function (el) { el.classList.add('is-in'); });
@@ -276,6 +309,49 @@
     return { index: index, local: local };
   }
 
+  function stackCard(kicker, title, lines) {
+    return '<div class="story-stack-card"><span>' + kicker + '</span><b>' + title + '</b>' +
+      lines.map(function (line) { return '<em>' + line + '</em>'; }).join('') + '</div>';
+  }
+  function mountStackedStory(story, stages, visualFor) {
+    if (!story) return;
+    var pin = story.querySelector('[id$="-pin"]');
+    if (pin) pin.hidden = true;
+    var next = story.nextElementSibling;
+    if (next && !next.id) next.id = story.id + '-after';
+    var wrap = document.createElement('div');
+    wrap.className = 'story-stack';
+    if (next) {
+      var skip = document.createElement('a');
+      skip.className = 'story-skip-inline';
+      skip.href = '#' + next.id;
+      skip.textContent = 'Skip example';
+      wrap.appendChild(skip);
+    }
+    stages.forEach(function (stage, i) {
+      var article = document.createElement('article');
+      article.className = 'story-stack-stage';
+      var title = stage[1] || stage[0];
+      var copy = stage[2] || stage[1];
+      article.innerHTML = '<span class="story-stack-count">' + (i + 1) + '/' + stages.length + '</span><h2>' + title + '</h2><p>' + copy + '</p>' + visualFor(i, stage);
+      wrap.appendChild(article);
+    });
+    story.appendChild(wrap);
+    var items = Array.prototype.slice.call(wrap.querySelectorAll('.story-stack-stage'));
+    if (reduced || !('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.18, rootMargin: '0px 0px -6% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  }
+
   var lasStory = document.getElementById('las-story');
   if (lasStory) {
     var lasPin = document.getElementById('las-pin');
@@ -292,6 +368,21 @@
       ['handoff', 'Handoff', 'The sealed application is sent to the loan officer in the LOS. Rocky notifies the loan officer.']
     ];
     var lasNarration = lasSteps.map(function (step) { return [step[1], step[2]]; });
+    if (stackedStories) {
+      mountStackedStory(lasStory, lasSteps, function (i) {
+        var cards = [
+          stackCard('ACCOUNT', 'Purchase', ['Identity verified', 'Loan type chosen']),
+          stackCard('DOCUMENTS', 'Checklist', ['Paystub · checked', 'Tax return · checked', 'Bank statement · checked', 'ID · checked']),
+          stackCard('SCAN', 'OCR filled', ['Borrower', 'Income', 'Property', 'Employer']),
+          stackCard('BORROWER REVIEW', 'Consent and e-sign', ['Gaps filled', 'Application signed']),
+          stackCard('OPTIONAL CREDIT', 'Borrower consent', ['Only if the borrower agrees', 'Administrators and the bank decide AUS']),
+          stackCard('WEB3 ID', 'Bound to the file', ['Identity verified', 'No SSN on the ID', 'PII stays off-chain']),
+          stackCard('SEALED RECORD', 'Private', ['Record sealed', 'Public chain receives a hash only']),
+          stackCard('HANDOFF', 'To the loan officer', ['Sealed application sent to the LOS', 'Rocky notifies the loan officer'])
+        ];
+        return cards[i] || '';
+      });
+    } else {
     var lasLayout = null;
     function measureLas() {
       var w = lasBoard.clientWidth;
@@ -670,8 +761,9 @@
     measureLas();
     updateLas();
     window.addEventListener('scroll', updateLas, { passive: true });
-    window.addEventListener('resize', function () { measureLas(); updateLas(); });
+    window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureLas(); updateLas(); });
     window.addEventListener('orientationchange', function () { measureLas(); updateLas(); });
+    }
   }
 
   var losStory = document.getElementById('los-story');
@@ -690,6 +782,21 @@
       ['milestones', 'Milestones', 'Each milestone is stamped as a token, to mitigate data corruption, shortcuts, and bias.']
     ];
     var losNarration = losSteps.map(function (step) { return [step[1], step[2]]; });
+    if (stackedStories) {
+      mountStackedStory(losStory, losSteps, function (i) {
+        var cards = [
+          stackCard('SEALED FILE', 'Received', ['From LAS', 'Lands with the loan officer']),
+          stackCard('PROCESSING', 'Rocky works the file', ['Documents requested and filed', 'Every task leaves proof']),
+          stackCard('UNDERWRITER', 'Prepped file', ['Guidelines, agency guides, overlays', 'AUS findings and consented credit', 'The underwriter makes the call']),
+          stackCard('CONDITIONS', 'Same file', ['Additional documents requested', 'Cleared on the same file']),
+          stackCard('CLEAR TO CLOSE', 'Conditions cleared', ['File is clear to close']),
+          stackCard('CLOSING', 'Document control', ['Closing agents and notaries', 'e-signature']),
+          stackCard('FUNDING', 'Outside the LOS', ['Closed file passed on']),
+          stackCard('MILESTONES', 'Tokenized', ['Each milestone stamped', 'Tamper-evident by design'])
+        ];
+        return cards[i] || '';
+      });
+    } else {
     var losLayout = null;
     function measureLos() {
       var w = losBoard.clientWidth;
@@ -903,8 +1010,9 @@
     measureLos();
     updateLos();
     window.addEventListener('scroll', updateLos, { passive: true });
-    window.addEventListener('resize', function () { measureLos(); updateLos(); });
+    window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureLos(); updateLos(); });
     window.addEventListener('orientationchange', function () { measureLos(); updateLos(); });
+    }
   }
 
   if (!stages.length || !label || !bar) {
@@ -1097,11 +1205,28 @@
       pinEl.style.opacity = progress2 > 0.985 ? String(1 - (progress2 - 0.985) / 0.015 * 0.35) : '1';
     }
   }
-  if (stages.length && label && bar) {
+  if (stackedStories && document.getElementById('orbit-story')) {
+    var orbitStages = orbitNarration.map(function (item, i) { return [String(i), item[0], item[1]]; });
+    mountStackedStory(document.getElementById('orbit-story'), orbitStages, function (i) {
+      var cards = [
+        stackCard('BORROWER DID', 'Access grant', ['Permissioned access', 'Data stays accessible', 'PII stays off-chain']),
+        stackCard('01 · LAS', 'Application', ['Structured intake', 'Documents', 'Web3 ID']),
+        stackCard('02 · LOS', 'Origination', ['Lender-ready application', 'Moves into the LOS']),
+        stackCard('03 · LOS', 'Processing', ['OCR and form fields', 'Third-party checks']),
+        stackCard('04 · LOS', 'Underwriting', ['Credit and AUS', 'Decision control']),
+        stackCard('05 · LOS', 'Approval', ['Traceable lender-approved asset']),
+        stackCard('06 · LOS', 'Closing', ['e-sign and RON', 'Document control']),
+        stackCard('07', 'Funding', ['Disbursement on the same record']),
+        stackCard('08', 'Post-close', ['Tracking and audit', 'UNA and UNO in development']),
+        stackCard('NEXT LOAN', 'Same DID', ['Verified data reused', 'Public chain receives a hash only'])
+      ];
+      return cards[i] || '';
+    });
+  } else if (stages.length && label && bar) {
     measureOrbit();
     update();
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', function () { measureOrbit(); update(); });
+    window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureOrbit(); update(); });
   }
 
   var tokStory = document.getElementById('tok-story');
@@ -1119,6 +1244,21 @@
       ['web3', 'Web3 ID', 'The borrower credential can be tokenized. Access can be revoked.']
     ];
     var tokNarration = tokSteps.map(function (step) { return [step[1], step[2]]; });
+    if (stackedStories) {
+      mountStackedStory(tokStory, tokSteps, function (i) {
+        var cards = [
+          stackCard('LOAN FILE', 'Private', ['Sensitive data stays off-chain']),
+          stackCard('LOAN TOKEN', 'Data room', ['Documents minted with the token']),
+          stackCard('XRPL', 'Anchored', ['Hash anchored', '7c2a…e91b']),
+          stackCard('ORIGINATOR', 'Holds the token', ['Documents begin to gather with it']),
+          stackCard('INVESTOR', 'Review before buying', ['Access granted', 'Revocable']),
+          stackCard('SERVICER', 'History accrues', ['Payment records', 'Servicing history']),
+          stackCard('TITLE', 'Property history', ['Stays with the home', 'Loan token can move on']),
+          stackCard('WEB3 ID', 'Borrower credential', ['Can be tokenized', 'Access can be revoked'])
+        ];
+        return cards[i] || '';
+      });
+    } else {
     var tokLayout = null;
     function measureTok() {
       var w = tokBoard.clientWidth;
@@ -1330,8 +1470,9 @@
     measureTok();
     updateTok();
     window.addEventListener('scroll', updateTok, { passive: true });
-    window.addEventListener('resize', function () { measureTok(); updateTok(); });
+    window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureTok(); updateTok(); });
     window.addEventListener('orientationchange', function () { measureTok(); updateTok(); });
+    }
   }
 
   var rockyStory = document.getElementById('rocky-story');
@@ -1346,6 +1487,18 @@
       ['proof', 'Proof filed', 'Every task leaves proof: a timestamped capture filed with the loan. Tokenized proof. Tamper-evident by design.']
     ];
     var rockyNarration = rockySteps.map(function (step) { return [step[1], step[2]]; });
+    if (stackedStories) {
+      mountStackedStory(rockyStory, rockySteps, function (i) {
+        var cards = [
+          stackCard('VA FILE', 'Processing', ['From LAS', 'Rocky works the file']),
+          stackCard('ASK BORROWER', 'DD-214', ['Rocky asks the borrower for a copy']),
+          stackCard('TWO PATHS', 'Upload or request', ['If the borrower has one, it is filed', 'If not, Rocky requests the record']),
+          stackCard('COE', 'Added to file', ['Rocky knows the next step']),
+          stackCard('PROOF', 'Filed with the loan', ['Timestamped capture', 'Tamper-evident by design'])
+        ];
+        return cards[i] || '';
+      });
+    } else {
     var rockyLayout = null;
     function measureRocky() {
       rockyLayout = { w: rockyBoard.clientWidth, h: rockyBoard.clientHeight };
@@ -1414,8 +1567,9 @@
     measureRocky();
     updateRocky();
     window.addEventListener('scroll', updateRocky, { passive: true });
-    window.addEventListener('resize', function () { measureRocky(); updateRocky(); });
+    window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureRocky(); updateRocky(); });
     window.addEventListener('orientationchange', function () { measureRocky(); updateRocky(); });
+    }
   }
 
   var docsStory = document.getElementById('docs-story');
@@ -1483,6 +1637,16 @@
       ['review', 'Review before buying', 'An investor or auditor can review one verified, tamper-evident record before buying.']
     ];
     var docsNarration = docsSteps.map(function (step) { return [step[1], step[2]]; });
+    if (stackedStories) {
+      mountStackedStory(docsStory, docsSteps, function (i) {
+        var cards = [
+          stackCard('81 DOCUMENTS', 'Three groups', ['Borrower Documents · 10', 'Loan Forms · 53', 'Loan Documents · 18']),
+          stackCard('ONE TOKEN', 'Sealed record', ['Documents compress into one record', 'Then one token']),
+          stackCard('WITH NFTI', 'Review before buying', ['One verified record', 'Tamper-evident'])
+        ];
+        return cards[i] || '';
+      });
+    } else {
     var docsLayout = null;
     function docsJitter(i, narrow) {
       if (narrow) {
@@ -1693,15 +1857,16 @@
     measureDocs();
     updateDocs();
     window.addEventListener('scroll', updateDocs, { passive: true });
-    window.addEventListener('resize', function () { measureDocs(); updateDocs(); });
+    window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureDocs(); updateDocs(); });
     window.addEventListener('orientationchange', function () { measureDocs(); updateDocs(); });
+    }
   }
 
   var storySkip = document.getElementById('story-skip');
   var storyPlay = document.getElementById('story-play');
   var storyControls = document.getElementById('story-controls');
   var storySections = Array.prototype.slice.call(document.querySelectorAll('#las-story, #los-story, #orbit-story, #tok-story, #docs-story, #rocky-story'));
-  if (storySkip && storySections.length) {
+  if (storySkip && storySections.length && !stackedStories) {
     var activeStory = null;
     var storyCounts = { 'las-story': 8, 'los-story': 8, 'orbit-story': 10, 'tok-story': 8, 'docs-story': 3, 'rocky-story': 5 };
     var heavyStages = {
@@ -1719,18 +1884,28 @@
       ended: false,
       raf: 0,
       holdTimer: 0,
+      startTimer: 0,
       gen: 0,
       holdLeft: 0,
-      holdStarted: 0
+      holdStarted: 0,
+      allowScroll: false
     };
+    var lastUserInput = 0;
+    function userBusy() {
+      return performance.now() - lastUserInput < 1500;
+    }
+    function clearAutoStart() {
+      if (autoplay.startTimer) clearTimeout(autoplay.startTimer);
+      autoplay.startTimer = 0;
+    }
     function storyInView(story) {
       var rect = story.getBoundingClientRect();
       var next = story.nextElementSibling;
       var nextTop = next ? next.getBoundingClientRect().top : rect.bottom;
       var pin = story.querySelector('[id$="-pin"]');
       var pinned = pin && getComputedStyle(pin).position !== 'static';
-      if (pinned) return rect.top <= 96 && nextTop > window.innerHeight * 0.42 && rect.bottom > 80;
-      return rect.top < window.innerHeight * 0.78 && rect.bottom > 96 && nextTop > 88;
+      if (pinned) return rect.top <= 96 && nextTop > viewportHeight() * 0.42 && rect.bottom > 80;
+      return rect.top < viewportHeight() * 0.78 && rect.bottom > 96 && nextTop > 88;
     }
     function menuIsOpen() {
       return document.getElementById('nav-sheet') && document.getElementById('nav-sheet').classList.contains('open');
@@ -1747,7 +1922,7 @@
     }
     function storyScrollable(story) {
       var pin = storyPin(story);
-      return Math.max(1, story.offsetHeight - (pin ? pin.offsetHeight : window.innerHeight));
+      return Math.max(1, story.offsetHeight - (pin ? pin.offsetHeight : viewportHeight()));
     }
     function storyProgress(story) {
       var rect = story.getBoundingClientRect();
@@ -1771,10 +1946,12 @@
     }
     function stopAutoplayMotion() {
       autoplay.gen += 1;
+      autoplay.allowScroll = false;
       if (autoplay.raf) cancelAnimationFrame(autoplay.raf);
       autoplay.raf = 0;
       if (autoplay.holdTimer) clearTimeout(autoplay.holdTimer);
       autoplay.holdTimer = 0;
+      clearAutoStart();
       document.documentElement.classList.remove('story-autoplay');
     }
     function pauseAutoplay(fromUser) {
@@ -1799,9 +1976,11 @@
     }
     function scrollStoryTo(story, targetY, duration, done) {
       var gen = autoplay.gen;
+      if (!autoplay.playing || !autoplay.allowScroll) return;
       var startY = window.scrollY;
       var delta = targetY - startY;
       if (Math.abs(delta) < 1.5 || duration < 16) {
+        if (!autoplay.allowScroll) return;
         window.scrollTo(0, Math.round(targetY));
         done();
         return;
@@ -1809,7 +1988,7 @@
       var start = performance.now();
       document.documentElement.classList.add('story-autoplay');
       function frame(now) {
-        if (gen !== autoplay.gen || !autoplay.playing) return;
+        if (gen !== autoplay.gen || !autoplay.playing || !autoplay.allowScroll) return;
         var t = Math.min(1, (now - start) / duration);
         window.scrollTo(0, Math.round(startY + delta * easeScroll(t)));
         if (t < 1) autoplay.raf = requestAnimationFrame(frame);
@@ -1863,6 +2042,7 @@
       autoplay.playing = true;
       autoplay.userPaused = false;
       autoplay.ended = false;
+      autoplay.allowScroll = true;
       setPlayLabel();
       var progress = storyProgress(story);
       var count = stageCount(story);
@@ -1890,6 +2070,12 @@
           break;
         }
       }
+      if (!activeStory && previous) {
+        var prevRect = previous.getBoundingClientRect();
+        var prevNext = previous.nextElementSibling;
+        var prevNextTop = prevNext ? prevNext.getBoundingClientRect().top : prevRect.bottom;
+        if (prevRect.bottom > 48 && prevNextTop > 96) activeStory = previous;
+      }
       var open = menuIsOpen();
       if (storyControls) storyControls.hidden = !activeStory || open;
       else storySkip.hidden = !activeStory || open;
@@ -1904,19 +2090,39 @@
         return;
       }
       if (previous !== activeStory) {
+        var keepPaused = autoplay.userPaused && autoplay.story === activeStory;
         if (autoplay.playing) pauseAutoplay(false);
-        autoplay.userPaused = false;
-        autoplay.ended = false;
-        autoplay.holdLeft = 0;
+        if (!keepPaused) {
+          autoplay.userPaused = false;
+          autoplay.ended = false;
+          autoplay.holdLeft = 0;
+        }
         autoplay.story = activeStory;
-        if (!reduced) startAutoplay(activeStory, false);
-        else setPlayLabel();
+        setPlayLabel();
+        if (!reduced && !coarsePointer && !autoplay.userPaused) scheduleDesktopAutoplay();
       }
     }
+    function scheduleDesktopAutoplay() {
+      clearAutoStart();
+      if (reduced || coarsePointer || !activeStory || autoplay.userPaused || autoplay.playing || autoplay.ended) return;
+      var wait = userBusy() ? Math.max(40, 1500 - (performance.now() - lastUserInput)) : 0;
+      autoplay.startTimer = setTimeout(function () {
+        autoplay.startTimer = 0;
+        if (reduced || coarsePointer || !activeStory || autoplay.userPaused || autoplay.playing || autoplay.ended) return;
+        if (userBusy()) {
+          scheduleDesktopAutoplay();
+          return;
+        }
+        startAutoplay(activeStory, false);
+      }, wait);
+    }
     function userTakesControl(event) {
-      if (!autoplay.playing) return;
       if (event && storyControls && event.target && storyControls.contains(event.target)) return;
-      pauseAutoplay(true);
+      lastUserInput = performance.now();
+      autoplay.allowScroll = false;
+      clearAutoStart();
+      if (autoplay.playing || autoplay.raf) pauseAutoplay(true);
+      else if (autoplay.story) autoplay.userPaused = true;
     }
     storySkip.addEventListener('click', function () {
       if (!activeStory) return;
@@ -1927,26 +2133,32 @@
       window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' });
     });
     if (storyPlay) {
-      storyPlay.addEventListener('click', function () {
-        if (!activeStory) return;
-        if (autoplay.playing) {
-          pauseAutoplay(true);
+      storyPlay.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!activeStory || reduced) {
+          setPlayLabel();
           return;
         }
-        if (reduced) return;
-        startAutoplay(activeStory, true);
+        if (autoplay.playing) pauseAutoplay(true);
+        else {
+          lastUserInput = 0;
+          startAutoplay(activeStory, true);
+        }
+        setPlayLabel();
       });
     }
     updateStorySkip();
     window.addEventListener('scroll', updateStorySkip, { passive: true });
-    window.addEventListener('resize', updateStorySkip);
+    window.addEventListener('resize', function () {
+      if (ignoreToolbarResize()) return;
+      updateStorySkip();
+    });
     document.addEventListener('click', function () { setTimeout(updateStorySkip, 0); });
     window.addEventListener('wheel', userTakesControl, { passive: true });
     window.addEventListener('touchstart', userTakesControl, { passive: true });
-    window.addEventListener('pointerdown', function (event) {
-      if (event.pointerType === 'touch') return;
-      userTakesControl(event);
-    });
+    window.addEventListener('touchmove', userTakesControl, { passive: true });
+    window.addEventListener('pointerdown', userTakesControl, { passive: true });
     window.addEventListener('keydown', function (event) {
       var keys = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, PageUp: 1, PageDown: 1, Home: 1, End: 1, ' ': 1, Spacebar: 1 };
       if (keys[event.key]) userTakesControl(event);
