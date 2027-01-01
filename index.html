@@ -1368,6 +1368,44 @@
     /* Section-specific tone rollback: keep original Steel Blue in Products + Audience */
     #prod-services .tag-steel { border-color: #2DA8FF; color: #2DA8FF; }
     #prod-services .product-node:hover { border-color: #2DA8FF; box-shadow: 4px 4px 0 #2DA8FF; }
+    .rocky-band {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .7rem 1.2rem;
+      width: 100%;
+      margin-top: 1.5rem;
+      padding: 1.05rem 1.15rem;
+      background: #1C2120;
+      color: #E4EEEA;
+      text-decoration: none;
+      border: 1px solid #1C2120;
+    }
+    .rocky-band span {
+      color: #39FF7A;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .68rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .rocky-band strong {
+      flex: 1 1 16rem;
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: .98rem;
+      font-weight: 500;
+    }
+    .rocky-band em {
+      color: #2DA8FF;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: .78rem;
+      font-style: normal;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .rocky-band:hover,
+    .rocky-band:focus-visible { border-color: #2DA8FF; }
     #prod-friction .audience-tab.active {
       background: #2DA8FF;
       border-color: #2DA8FF;
@@ -2055,10 +2093,14 @@
         <div class="reveal grid md:grid-cols-2 gap-6">
           <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym"><span class="acronym-lockup">LAS</span></div><div class="text-xs tracking-[0.2em] uppercase text-gray-400 mt-3">Loan Application System</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Structured Intake</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">Captures borrower intent, required data, and eligibility signals in a lender-ready structure.</p></article>
           <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym"><span class="acronym-lockup">LOS</span></div><div class="text-xs tracking-[0.2em] uppercase text-gray-400 mt-3">Loan Origination System</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Origination Orchestration</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">Moves validated applications through underwriting, decisions, and close with operational control.</p></article>
-          <p class="reveal mt-8 text-sm leading-relaxed" style="color:#5C706C;">Rocky works every LOS file after the LAS handoff. <a href="/products/rocky/" style="color:#2DA8FF;">Meet Rocky</a>.</p>
           <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym"><span class="acronym-lockup">UNA</span></div><div class="text-xs tracking-[0.2em] uppercase text-gray-400 mt-3">Unified Network Authority</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Audit &amp; Reference Control</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">The accountability layer where accountants, audits, and blockchain reference records are managed, and where UNA tokens can be purchased.</p></article>
           <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym"><span class="acronym-lockup">UNO</span></div><div class="text-xs tracking-[0.2em] uppercase text-gray-400 mt-3">Unified Network Orchestrator</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Secondary Market Operations</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">Handles downstream execution across secondary market activity, lock desk processes, and orchestration of post-origination liquidity flows.</p></article>
         </div>
+        <a class="rocky-band reveal" href="/products/rocky/">
+          <span>Rocky</span>
+          <strong>Rocky works every LOS file after the LAS handoff.</strong>
+          <em>Meet Rocky</em>
+        </a>
       </div>
     </section>
 
