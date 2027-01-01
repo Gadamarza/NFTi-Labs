@@ -157,14 +157,15 @@
     'Same lender or another lender in the network'
   ];
 
-  function paintNarration(nowId, nextId, countId, steps, index, local) {
+  function paintNarration(nowId, nextId, countId, steps, index, local, blendAt) {
     var now = document.getElementById(nowId);
     var upcoming = document.getElementById(nextId);
     var count = document.getElementById(countId);
     if (!now || !count) return;
+    var startBlend = blendAt == null ? 0.68 : blendAt;
     var blend = 0;
-    if (!reduced && index < steps.length - 1 && local > 0.68) {
-      blend = Math.max(0, Math.min(1, (local - 0.68) / 0.32));
+    if (!reduced && index < steps.length - 1 && local > startBlend) {
+      blend = Math.max(0, Math.min(1, (local - startBlend) / Math.max(0.08, 1 - startBlend)));
     }
     var fadeOut = blend < 0.5 ? blend * 2 : 1;
     var fadeIn = blend < 0.5 ? 0 : (blend - 0.5) * 2;
@@ -624,7 +625,7 @@
     var losBadge = document.getElementById('los-badge');
     var losSteps = [
       ['received', 'File received', 'The sealed application lands with the loan officer. If OCR or credit did not happen in LAS, they run here.'],
-      ['processing', 'Processing', 'With or without a processor, the loan is prepped for underwriting, including lender overlays and non-QM.'],
+      ['processing', 'Processing', 'If there is no processor, the agent can request documents and file them. Every task leaves proof.'],
       ['underwriting', 'Underwriting', 'Underwriting builds on the earlier credit and AUS results.'],
       ['conditions', 'Conditions', 'Additional documents are requested and cleared on the same file.'],
       ['clear', 'Clear to close', 'The file is clear to close.'],
@@ -692,18 +693,19 @@
       document.getElementById('los-title').textContent = index >= 6 ? 'CLOSED FILE' : 'SEALED FILE';
 
       var process = document.getElementById('los-process');
-      var processOn = paperSpan(p, 1.05, 1.3) * (1 - paperSpan(p, 1.85, 2.05));
+      var processOn = paperSpan(p, 1.02, 1.12) * (1 - paperSpan(p, 1.16, 1.26));
       if (process) {
         process.style.width = Math.min(L.w - 8, 320) + 'px';
-        var processH = process.offsetHeight || 128;
+        var processH = process.offsetHeight || 88;
         var mileTop = Math.max(4, L.h - 78);
-        var processY = Math.min(mileTop - processH - 10, centerY + L.cardH + 8);
+        var processY = Math.min(mileTop - processH - 36, centerY + L.cardH + 8);
         if (processY < 36) processY = 36;
         paperPlace(process, (L.w - Math.min(L.w - 8, 320)) / 2, processY, 1, processOn);
-        if (processOn > 0.4 && fileY + L.cardH + 8 > processY) {
-          fileY = Math.max(36, processY - L.cardH - 8);
-          paperPlace(file, fileX, fileY, 1, 1);
-        }
+      }
+      var taskPhase = paperSpan(p, 1.04, 1.1) * (1 - paperSpan(p, 1.86, 1.94));
+      if (taskPhase > 0) {
+        fileY = 36;
+        paperPlace(file, fileX, fileY, narrow ? 0.86 : 1, 1);
       }
       var roles = document.getElementById('los-roles');
       if (roles) {
@@ -718,7 +720,7 @@
       if (miles) {
         miles.style.width = Math.min(L.w - 8, 360) + 'px';
         var mileY = Math.max(4, L.h - 78);
-        paperPlace(miles, (L.w - Math.min(L.w - 8, 360)) / 2, mileY, 1, paperSpan(p, 0.15, 0.4));
+        paperPlace(miles, (L.w - Math.min(L.w - 8, 360)) / 2, mileY, 1, paperSpan(p, 0.15, 0.4) * (1 - taskPhase * 0.92));
         miles.querySelectorAll('li').forEach(function (item, i) {
           item.classList.toggle('is-on', p > 0.45 + i);
         });
@@ -731,7 +733,78 @@
         paperPlace(fund, fundX, fundY, 1, fundIn);
         fund.style.zIndex = '5';
       }
-      paintNarration('los-slide-now', 'los-slide-next', 'los-count', losNarration, index, local);
+      var tasks = document.getElementById('los-tasks');
+      var signoff = document.getElementById('los-signoff');
+      var filedNow = document.getElementById('los-filed-now');
+      var taskOn = taskPhase;
+      var fileScale = taskPhase > 0 && narrow ? 0.86 : 1;
+      var fileBottom = fileY + L.cardH * fileScale;
+      if (tasks) {
+        var taskW = Math.min(L.w - 8, narrow ? L.w - 8 : 240);
+        var taskY = narrow ? fileBottom + 8 : Math.max(40, fileY);
+        var taskX = narrow ? (L.w - taskW) / 2 : Math.min(L.w - taskW - 4, fileX + L.cardW + 12);
+        var filedLabel = '';
+        tasks.querySelectorAll('.los-task[data-task]').forEach(function (card, i) {
+          var start = 1.08 + i * 0.07;
+          var pick = paperSpan(p, start, start + 0.016);
+          var done = paperSpan(p, start + 0.02, start + 0.034);
+          var proof = paperSpan(p, start + 0.034, start + 0.048);
+          var fileIn = paperSpan(p, start + 0.056, start + 0.07);
+          var visible = taskOn * pick * (1 - fileIn);
+          var x = paperLerp(taskX, taskX, pick);
+          var y = paperLerp(taskY + 12, taskY, pick);
+          if (fileIn > 0) {
+            x = paperLerp(taskX, fileX + 10, fileIn);
+            y = paperLerp(taskY, fileY + 36, fileIn);
+          }
+          card.style.width = taskW + 'px';
+          paperPlace(card, x, y, paperLerp(1, 0.7, fileIn), visible);
+          card.classList.toggle('is-done', done > 0.55);
+          card.classList.toggle('is-proof', proof > 0.45);
+          card.style.zIndex = '6';
+          if (p > start + 0.068) filedLabel = card.querySelector('b').textContent + ' · proof filed';
+        });
+        var branchCards = {
+          ask: tasks.querySelector('[data-branch="ask"]'),
+          borrower: tasks.querySelector('[data-branch="borrower"]'),
+          upload: tasks.querySelector('[data-branch="upload"]'),
+          request: tasks.querySelector('[data-branch="request"]'),
+          coe: tasks.querySelector('[data-branch="coe"]')
+        };
+        function showBranch(card, start, end, x, y, w) {
+          if (!card) return;
+          var pick = paperSpan(p, start, start + 0.025);
+          var leave = paperSpan(p, end - 0.025, end);
+          card.style.width = w + 'px';
+          paperPlace(card, x, y, 1, taskOn * pick * (1 - leave));
+          card.classList.toggle('is-done', p > start + 0.03 && p < end);
+          card.classList.toggle('is-proof', p > start + 0.045 && p < end);
+          card.style.zIndex = '6';
+        }
+        showBranch(branchCards.ask, 1.5, 1.58, taskX, taskY, taskW);
+        showBranch(branchCards.borrower, 1.58, 1.66, taskX, taskY, taskW);
+        var half = narrow ? L.w - 8 : 168;
+        var branchY = taskY;
+        showBranch(branchCards.upload, 1.66, 1.76, narrow ? 4 : taskX, branchY, half);
+        showBranch(branchCards.request, 1.66, 1.78, narrow ? 4 : taskX, branchY + (narrow ? 96 : 108), half);
+        if (branchCards.request && p > 1.72) {
+          branchCards.request.classList.add('is-done');
+          branchCards.request.classList.add('is-proof');
+        }
+        if (branchCards.upload && p > 1.72) branchCards.upload.style.opacity = String(Math.min(Number(branchCards.upload.style.opacity || 0), 0.72));
+        showBranch(branchCards.coe, 1.76, 1.86, taskX, taskY, taskW);
+        if (p > 1.54) filedLabel = 'DD-214 requested';
+        if (p > 1.82) filedLabel = 'COE · proof filed';
+        if (filedNow) {
+          filedNow.textContent = filedLabel;
+          filedNow.classList.toggle('is-on', taskOn > 0.2 && filedLabel !== '');
+        }
+      }
+      if (signoff) {
+        signoff.style.width = Math.min(L.w - 8, 360) + 'px';
+        paperPlace(signoff, (L.w - Math.min(L.w - 8, 360)) / 2, Math.max(4, L.h - 68), 1, taskOn);
+      }
+      paintNarration('los-slide-now', 'los-slide-next', 'los-count', losNarration, index, local, index === 1 ? 0.88 : 0.68);
     }
     function updateLos() {
       if (reduced) {

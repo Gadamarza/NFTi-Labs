@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701012200" />
-  <link rel="stylesheet" href="/css/nav.css?v=202701012200" />
+  <link rel="stylesheet" href="/css/added.css?v=202701012400" />
+  <link rel="stylesheet" href="/css/nav.css?v=202701012400" />
 </head>
 <body class="los-page">
 <div id="site">
@@ -108,7 +108,7 @@
           </div>
           <div class="story-slide" id="los-slide-next" aria-hidden="true">
             <h2>Processing</h2>
-            <p>With or without a processor, the loan is prepped for underwriting.</p>
+            <p>With or without a processor, the system can prep the loan for underwriting.</p>
           </div>
         </div>
       </header>
@@ -117,6 +117,7 @@
           <div class="paper-top"><span id="los-title">SEALED FILE</span><b class="paper-badge" id="los-badge">RECEIVED</b></div>
           <em data-field="received">From LAS</em>
           <em data-field="processing">Prep for underwriting</em>
+          <em id="los-filed-now"></em>
           <em data-field="underwriting">Credit and AUS results</em>
           <em data-field="conditions">Conditions cleared</em>
           <em data-field="clear">Clear to close</em>
@@ -126,10 +127,23 @@
         <div class="los-process" id="los-process">
           <span>PROCESSING</span>
           <b>With or without a processor</b>
-          <em>If there is no processor, the system fills that role.</em>
-          <em>Income and program fit against guidelines, agency guides, and lender overlays.</em>
+          <em>If there is no processor, the system can fill that role.</em>
           <i>non-QM</i>
         </div>
+        <div class="los-tasks" id="los-tasks">
+          <article class="los-task" data-task="0"><span>TASK</span><b>IRS tax transcripts</b><i>The system can request them and add them to the file.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:14</span></strong></article>
+          <article class="los-task" data-task="1"><span>TASK</span><b>Employment verification</b><i>The system can request it and add it to the file.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:18</span></strong></article>
+          <article class="los-task" data-task="2"><span>TASK</span><b>Flood certification</b><i>The system can request it and add it to the file.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:21</span></strong></article>
+          <article class="los-task" data-task="3"><span>TASK</span><b>Payoff statement</b><i>The system can request it and add it to the file.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:26</span></strong></article>
+          <article class="los-task" data-task="4"><span>TASK</span><b>CAIVRS check</b><i>Federal debt screening for government-backed loans. The system can run it and file the result.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:31</span></strong></article>
+          <article class="los-task" data-task="5"><span>TASK</span><b>Missing documents</b><i>The system can follow up with the borrower.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:36</span></strong></article>
+          <article class="los-task" data-branch="ask"><span>VA</span><b>VA requests DD-214</b><i>The agent asks the borrower for a copy.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:40</span></strong></article>
+          <article class="los-task" data-branch="borrower"><span>ASK BORROWER</span><b>Ask borrower</b><i>The agent reaches out for the DD-214.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:42</span></strong></article>
+          <article class="los-task los-branch-card" data-branch="upload"><span>IF THE BORROWER HAS ONE</span><b>Borrower uploads</b><i>The copy is uploaded and filed.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:44</span></strong></article>
+          <article class="los-task los-branch-card" data-branch="request"><span>IF NOT</span><b>Request the record and follow up</b><i>The agent requests it, tracks it, and files it when it arrives.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:51</span></strong></article>
+          <article class="los-task" data-branch="coe"><span>COE</span><b>COE added to file</b><i>The agent knows the next step. No one has to tell it.</i><em>✓</em><strong class="los-proof"><i aria-hidden="true"></i><span>Proof · 10:55</span></strong></article>
+        </div>
+        <p class="los-signoff" id="los-signoff">Every task leaves proof: a timestamped capture filed with the loan. Tokenized proof. Tamper-evident by design. A person signs off where identity or approval is required.</p>
         <div class="los-roles" id="los-roles">
           <span>Loan officer</span>
           <span>Processor or system</span>
@@ -148,7 +162,7 @@
       </div>
       <ol class="las-static-steps" id="los-static-steps" hidden>
         <li>The sealed application lands with the loan officer. If OCR or credit did not happen in LAS, they run here.</li>
-        <li>Processing preps the loan for underwriting, with a processor or with the system in that role, including lender overlays and non-QM.</li>
+        <li>If there is no processor, the agent can request documents, run a CAIVRS check, and follow a DD-214 request through to the Certificate of Eligibility. Every task leaves proof: a timestamped capture filed with the loan. Tokenized proof. Tamper-evident by design. A person signs off where identity or approval is required.</li>
         <li>Underwriting builds on the earlier credit and AUS results.</li>
         <li>Additional documents are requested and cleared on the same file.</li>
         <li>The file is clear to close.</li>
@@ -164,7 +178,7 @@
       <h2 class="tok-h2">One file for the people on the loan.</h2>
       <p class="added-lead">The loan officer, the processor or the system in that role, and the underwriter work from the same file.</p>
       <div class="grid md:grid-cols-2 gap-6" style="margin-top:1.4rem;">
-        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Processing</h3><p class="text-sage/70 text-sm mt-2">When a lender has no processor, the system fills that role and preps the loan for underwriting. It requests remaining documents and helps the loan officer review income and program fit against underwriting guidelines, agency guides from Fannie Mae, Freddie Mac, and Ginnie Mae, and lender overlays. That matters most for niche products, especially the non-QM market.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Processing</h3><p class="text-sage/70 text-sm mt-2">When a lender has no processor, the system can fill that role and prep the loan for underwriting. It can request IRS tax transcripts, employment verifications, flood certifications, and payoff statements, run the CAIVRS check and file the result, and follow up with the borrower for missing documents. If the VA asks for a DD-214, the agent asks the borrower. If the borrower has one, it is uploaded and filed. If not, the agent requests the record, follows up, tracks it, and files it when it arrives, then adds the Certificate of Eligibility to the file. The agent knows the next step without someone having to tell it. Every task leaves proof: a timestamped capture filed with the loan and recorded as a tokenized milestone. Once a task's proof is tokenized, any change to the data or the image no longer matches its anchored fingerprint, so tampering is detectable instantly. Tokenized proof. Tamper-evident by design. A person signs off where identity or approval is required. It also helps the loan officer review income and program fit against underwriting guidelines, agency guides from Fannie Mae, Freddie Mac, and Ginnie Mae, and lender overlays, including non-QM.</p></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Underwriting</h3><p class="text-sage/70 text-sm mt-2">Underwriting builds on the earlier credit and AUS results.</p></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Conditions</h3><p class="text-sage/70 text-sm mt-2">Additional documents are requested and cleared on the same file.</p></article>
         <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Clear to close</h3><p class="text-sage/70 text-sm mt-2">When conditions are cleared, the file is clear to close.</p></article>
@@ -173,7 +187,9 @@
       </div>
       <div class="added-kicker" style="margin-top:2.6rem;">Milestones</div>
       <h2 class="tok-h2">Each milestone is stamped as a token.</h2>
-      <p class="added-lead">The milestone line grows as the file moves. That record helps mitigate data corruption, employee shortcuts, and bias.</p>
+      <p class="added-lead">The milestone line grows as the file moves. That record helps mitigate data corruption, employee shortcuts, and bias. Every completed task files a timestamped capture with the loan and records it as a tokenized milestone.</p>
+      <p class="added-lead">Once a task's proof is tokenized, any change to the data or the image no longer matches its anchored fingerprint, so tampering is detectable instantly.</p>
+      <article class="glow-card clip reveal-step" style="margin-top:1.2rem;"><h3 class="text-white text-xl">Tokenized proof. Tamper-evident by design.</h3><p class="text-sage/70 text-sm mt-2">The proof stays with the loan. A later change no longer matches the anchored fingerprint.</p></article>
       <p class="tok-note">The public chain and the tokenized record are covered on <a href="/security/">Security</a> and <a href="/tokenize/">Tokenize</a>. PII stays off the public chain.</p>
     </div>
   </section>
@@ -251,8 +267,8 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701012200"></script>
-<script src="/js/nav.js?v=202701012200"></script>
+<script src="/js/added.js?v=202701012400"></script>
+<script src="/js/nav.js?v=202701012400"></script>
 
 
 </body>
