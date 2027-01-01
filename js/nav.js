@@ -203,7 +203,7 @@
   var mouseSeen = false;
 
   function pinnedStoryActive() {
-    var pin = document.querySelector('#las-pin, #los-pin, #orbit-pin, #tok-pin, #rocky-pin');
+    var pin = document.querySelector('#las-pin, #los-pin, #orbit-pin, #tok-pin, #rocky-pin, #docs-pin');
     if (!pin) return false;
     var style = window.getComputedStyle(pin);
     if (style.position === 'static' || style.display === 'none') return false;

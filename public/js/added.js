@@ -1359,4 +1359,289 @@
     window.addEventListener('resize', function () { measureRocky(); updateRocky(); });
     window.addEventListener('orientationchange', function () { measureRocky(); updateRocky(); });
   }
+
+  var docsStory = document.getElementById('docs-story');
+  if (docsStory) {
+    var docsPin = document.getElementById('docs-pin');
+    var docsBoard = document.getElementById('docs-board');
+    var docsMeter = document.getElementById('docs-meter');
+    var docsTally = document.getElementById('docs-tally');
+    var docsRecord = document.getElementById('docs-record');
+    var docsContrast = document.getElementById('docs-contrast');
+    var docsStatic = document.getElementById('docs-static');
+    var docsCatalog = [
+      ['borrower', 'Borrower Documents', [
+        'Tax Returns', 'Pay Statement', 'Bank Statement', 'Information Returns', 'Mortgage Statement',
+        'Investment Statement', 'Insurance Quote', 'Government Issued ID', 'DD-214', 'Award Letters'
+      ]],
+      ['forms', 'Loan Forms', [
+        'Electronic Communications Consent Form', 'Credit Authorization Form', 'Employment Verification Form',
+        'Home Loan Toolkit Acknowledgment', 'Appraisal Authorization Form', 'Borrower Certification & Authorization',
+        'Flood Hazard Disclosure', 'Initial Escrow Disclosure Form', 'Tax Transcripts (4506-C)', 'Title Insurance Policy',
+        'Plat Survey', 'Notice of Right to Cancel', 'Servicing Disclosure Statement', 'HUD-1',
+        'Title Quote / Preliminary Closing Disclosure', 'TILA Disclosure Statement', 'Mortgage Deed or Trust',
+        'Promissory Note', 'Acknowledgment of Loan Terms', 'Notice of Right to Receive Appraisal', 'US Patriot Act Form',
+        'ECOA Disclosures', 'Fair Lending Notice', 'Anti-Steering Disclosure', 'Verification of Deposit',
+        'Asset & Liability Verification Forms', 'Title Insurance Authorization', 'Home Owners Insurance Requirement Disclosure',
+        'Occupancy Affidavit', 'FCRA Disclosure', 'Mortgage Insurance Disclosure', 'IRS Reporting Disclosure (W-9)',
+        'Identity Affidavit', 'No Additional Debt Certification', 'Title Commitment', 'Title Endorsement',
+        'FACT Act Notice', 'Tax Payer Consent Form', 'Tax and Insurance Information Sheet',
+        'Mortgage Escrow Account Act Applicability', 'Legal Description', 'Closing Worksheet', 'Closing Instructions',
+        'Initial Amortization Schedule', 'Mortgage Fraud Disclosure', 'Collateral Protection Act Notice',
+        'Errors and Omissions / Compliance Agreement', '1-4 Family Rider', 'Cover Sheet', 'First Payment Sheet',
+        'Form SSA-89', 'Supplemental Consumer Information Form', 'Intent to Proceed'
+      ]],
+      ['loan', 'Loan Documents', [
+        'AUS Return', 'Credit Report', 'CAIVRS', 'Written Verification of Employment', 'Verbal Verification of Employment',
+        'Investment Statement', 'Insurance Quote', 'Government Issued ID', 'Condo Questionnaire', 'Appraisal Report',
+        'Appraisal Invoice', 'Credit Report Invoice', 'Appraisal SSR', 'Interest Rate Lock Form', 'Attorney Invoice',
+        'Underwriting Conditional Approval', 'Change of Circumstance', 'Mortgage Insurance Quote'
+      ]]
+    ];
+    var docsItems = [];
+    var docsGroups = [];
+    docsCatalog.forEach(function (group) {
+      var label = document.createElement('div');
+      label.className = 'docs-group';
+      label.textContent = group[1];
+      docsBoard.appendChild(label);
+      docsGroups.push({ key: group[0], title: group[1], el: label, items: [] });
+      group[2].forEach(function (name) {
+        var tile = document.createElement('div');
+        tile.className = 'docs-tile';
+        tile.setAttribute('data-group', group[0]);
+        var text = document.createElement('span');
+        text.textContent = name;
+        tile.appendChild(text);
+        docsBoard.appendChild(tile);
+        var item = { name: name, group: group[0], el: tile, index: docsItems.length };
+        docsItems.push(item);
+        docsGroups[docsGroups.length - 1].items.push(item);
+      });
+    });
+    var docsSteps = [
+      ['pile', '81 documents', 'Borrower documents, loan forms, and loan documents fill the file.'],
+      ['seal', 'One token', 'The documents compress into one sealed loan record, then one token.'],
+      ['review', 'Review before buying', 'An investor or auditor can review one verified, tamper-evident record before buying.']
+    ];
+    var docsNarration = docsSteps.map(function (step) { return [step[1], step[2]]; });
+    var docsLayout = null;
+    function docsJitter(i, narrow) {
+      if (narrow) {
+        return {
+          rot: ((i * 17) % 7) - 3,
+          dx: ((i * 13) % 5) - 2,
+          dy: ((i * 7) % 3) - 1
+        };
+      }
+      return {
+        rot: ((i * 17) % 15) - 7,
+        dx: ((i * 13) % 11) - 5,
+        dy: ((i * 7) % 9) - 4
+      };
+    }
+    function docsPlace(el, x, y, scale, opacity, rot) {
+      if (!el) return;
+      el.style.opacity = String(paperClamp(opacity));
+      el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ') rotate(' + (rot || 0).toFixed(2) + 'deg)';
+    }
+    function measureDocs() {
+      var w = docsBoard.clientWidth;
+      var h = docsBoard.clientHeight;
+      var narrow = w < 720;
+      var cardW = Math.min(196, Math.max(148, w * 0.42));
+      if (w > 800) cardW = 220;
+      var cardH = cardW / 0.78;
+      if (cardH > h * 0.46) {
+        cardH = h * 0.46;
+        cardW = cardH * 0.78;
+      }
+      docsRecord.style.width = cardW + 'px';
+      docsRecord.style.height = cardH + 'px';
+      var contrastW = Math.min(w - 4, w > 800 ? 640 : w - 4);
+      docsContrast.style.width = contrastW + 'px';
+      var groups = [];
+      if (narrow) {
+        var colsFor = [2, 4, 3];
+        var gapN = 2;
+        var headN = 13;
+        var rowsN = docsGroups.map(function (group, gi) { return Math.ceil(group.items.length / colsFor[gi]); });
+        var gapsN = 6;
+        var tileH = Math.max(11, Math.min(15, (h - 4 - headN * 3 - gapsN * 2 - 4) / (rowsN[0] + rowsN[1] + rowsN[2]) - 1));
+        var y = 1;
+        docsGroups.forEach(function (group, gi) {
+          var cols = colsFor[gi];
+          var tileW = Math.max(48, (w - 4 - gapN * (cols - 1)) / cols);
+          groups.push({
+            key: group.key,
+            x: 1,
+            y: y,
+            w: w - 2,
+            cols: cols,
+            tileW: tileW,
+            tileH: tileH,
+            gap: gapN,
+            headH: headN,
+            rowGap: 1
+          });
+          y += headN + rowsN[gi] * (tileH + 1) + gapsN;
+        });
+      } else {
+        var pad = 4;
+        var gapX = 8;
+        var usable = w - pad * 2;
+        var widths = [usable * 0.20, usable * 0.54, usable * 0.26];
+        var colsD = [2, w > 1100 ? 7 : 6, 3];
+        var headD = 16;
+        var maxRows = Math.max(
+          Math.ceil(docsGroups[0].items.length / colsD[0]),
+          Math.ceil(docsGroups[1].items.length / colsD[1]),
+          Math.ceil(docsGroups[2].items.length / colsD[2])
+        );
+        var tileHD = Math.max(18, Math.min(28, (h - headD - 16) / maxRows - 2));
+        var pileH = headD + maxRows * (tileHD + 2);
+        var y0 = Math.max(2, (h - pileH) / 2);
+        var x = pad;
+        docsGroups.forEach(function (group, gi) {
+          var cols = colsD[gi];
+          var gap = 3;
+          var tileW = Math.max(58, (widths[gi] - gap * (cols - 1)) / cols);
+          groups.push({
+            key: group.key,
+            x: x,
+            y: y0,
+            w: widths[gi],
+            cols: cols,
+            tileW: tileW,
+            tileH: tileHD,
+            gap: gap,
+            headH: headD,
+            rowGap: 2
+          });
+          x += widths[gi] + gapX;
+        });
+      }
+      docsItems.forEach(function (item) {
+        var layout = groups.filter(function (g) { return g.key === item.group; })[0];
+        item.el.style.width = layout.tileW + 'px';
+        item.el.style.height = layout.tileH + 'px';
+      });
+      docsLayout = { w: w, h: h, narrow: narrow, cardW: cardW, cardH: cardH, contrastW: contrastW, groups: groups };
+    }
+    function pileSlot(item) {
+      var layout = docsLayout.groups.filter(function (g) { return g.key === item.group; })[0];
+      var local = 0;
+      docsGroups.forEach(function (group) {
+        if (group.key === item.group) {
+          local = group.items.indexOf(item);
+        }
+      });
+      var col = local % layout.cols;
+      var row = Math.floor(local / layout.cols);
+      var jitter = docsJitter(item.index, docsLayout.narrow);
+      var x = layout.x + col * (layout.tileW + layout.gap) + jitter.dx;
+      var y = layout.y + layout.headH + row * (layout.tileH + (layout.rowGap || 2)) + jitter.dy;
+      return {
+        x: Math.max(0, Math.min(docsLayout.w - layout.tileW, x)),
+        y: Math.max(layout.y + layout.headH, Math.min(docsLayout.h - layout.tileH, y)),
+        rot: jitter.rot
+      };
+    }
+    function renderDocs(index, local) {
+      if (!docsLayout || docsLayout.w !== docsBoard.clientWidth || docsLayout.h !== docsBoard.clientHeight) measureDocs();
+      var p = index + local;
+      var L = docsLayout;
+      var appear = paperSpan(p, 0.02, 0.88);
+      var compress = paperSpan(p, 1.04, 1.78);
+      var token = paperSpan(p, 1.62, 2.05);
+      var contrast = paperSpan(p, 2.12, 2.62);
+      var shown = Math.round(appear * docsItems.length);
+      if (docsTally) docsTally.textContent = String(p >= 1 ? docsItems.length : shown);
+      if (docsMeter) docsMeter.style.opacity = String(1 - contrast * 0.85);
+      docsGroups.forEach(function (group, gi) {
+        var layout = L.groups[gi];
+        docsPlace(group.el, layout.x, layout.y, 1, appear * (1 - compress), 0);
+      });
+      var stackX = (L.w - L.cardW) / 2;
+      var stackY = Math.max(4, (L.h - L.cardH) / 2 - (contrast > 0 ? 28 : 8));
+      if (contrast > 0) stackY = Math.max(2, 4);
+      docsItems.forEach(function (item) {
+        var slot = pileSlot(item);
+        var arrive = paperClamp((appear * docsItems.length - item.index) / 1.4);
+        var fly = paperEase(paperClamp((compress - item.index / docsItems.length * 0.28) / 0.72));
+        var x = paperLerp(slot.x, stackX + (item.index % 5) * 1.4, fly);
+        var y = paperLerp(slot.y, stackY + (item.index % 7) * 1.1, fly);
+        var scale = paperLerp(1, 0.42, fly);
+        var rot = paperLerp(slot.rot, 0, fly);
+        var opacity = arrive * (1 - paperSpan(fly, 0.72, 1));
+        docsPlace(item.el, x, y, scale, opacity, rot);
+        item.el.style.zIndex = String(2 + (item.index % 6));
+      });
+      var sealedFace = docsRecord.querySelector('.tok-face-sealed');
+      var tokenFace = docsRecord.querySelector('.tok-face-token');
+      var recordOn = paperSpan(compress, 0.72, 1);
+      var recordScale = paperLerp(0.86, 1, recordOn);
+      if (contrast > 0) recordScale = paperLerp(recordScale, L.narrow ? 0.62 : 0.72, contrast);
+      var recordX = (L.w - L.cardW * recordScale) / 2;
+      var recordY = stackY;
+      paperPlace(docsRecord, recordX, recordY, recordScale, recordOn);
+      docsRecord.style.zIndex = '8';
+      sealedFace.style.opacity = String(1 - token);
+      tokenFace.style.opacity = String(token);
+      docsRecord.style.borderColor = token > 0.55 ? '#39FF7A' : '#A8B8B4';
+      var contrastH = docsContrast.offsetHeight || (L.narrow ? 168 : 108);
+      var contrastX = (L.w - L.contrastW) / 2;
+      var contrastY = recordY + L.cardH * recordScale + 10;
+      if (contrastY + contrastH > L.h - 2) contrastY = Math.max(recordY + 8, L.h - contrastH - 2);
+      paperPlace(docsContrast, contrastX, contrastY, 1, contrast);
+      docsContrast.style.zIndex = '9';
+      paintNarration('docs-slide-now', 'docs-slide-next', 'docs-count', docsNarration, index, local, 0.97);
+    }
+    function fillDocsStatic() {
+      if (!docsStatic) return;
+      var before = docsStatic.querySelector('[data-static="before"] ul');
+      if (!before || before.childNodes.length) return;
+      docsCatalog.forEach(function (group) {
+        var head = document.createElement('li');
+        head.setAttribute('data-head', '');
+        head.textContent = group[1] + ' · ' + group[2].length;
+        before.appendChild(head);
+        group[2].forEach(function (name) {
+          var li = document.createElement('li');
+          li.textContent = name;
+          before.appendChild(li);
+        });
+      });
+    }
+    function updateDocs() {
+      if (reduced) {
+        fillDocsStatic();
+        if (docsStatic) docsStatic.hidden = false;
+        if (docsBoard) docsBoard.hidden = true;
+        if (docsMeter) docsMeter.hidden = true;
+        docsPin.style.height = 'auto';
+        paintNarration('docs-slide-now', 'docs-slide-next', 'docs-count', [
+          ['Today', '81 documents, scattered across systems, re-reviewed at every handoff.'],
+          ['With NFTi', 'One verified, tamper-evident record an investor or auditor can review before buying.']
+        ], 1, 1);
+        return;
+      }
+      var rect = docsStory.getBoundingClientRect();
+      var scrollable = Math.max(1, docsStory.offsetHeight - docsPin.offsetHeight);
+      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      var scaled = progress * docsSteps.length;
+      var index = Math.min(docsSteps.length - 1, Math.floor(scaled));
+      var local = scaled - index;
+      if (progress >= 1) {
+        index = docsSteps.length - 1;
+        local = 1;
+      }
+      renderDocs(index, local);
+    }
+    measureDocs();
+    updateDocs();
+    window.addEventListener('scroll', updateDocs, { passive: true });
+    window.addEventListener('resize', function () { measureDocs(); updateDocs(); });
+    window.addEventListener('orientationchange', function () { measureDocs(); updateDocs(); });
+  }
 })();
