@@ -40,6 +40,145 @@
 .hero-lend { background:
   radial-gradient(ellipse at 78% 50%, rgba(45,168,255,.08), transparent 40%),
   #1C2120; }
+.hero-tok {
+  background:
+    linear-gradient(115deg, rgba(57,255,122,.07), transparent 34%),
+    repeating-linear-gradient(90deg, rgba(126,144,140,.05) 0 1px, transparent 1px 46px),
+    #141918;
+}
+.tok-hero-file { animation: tok-hero-file 7s ease-in-out infinite; }
+.tok-hero-token { animation: tok-hero-token 7s ease-in-out infinite; }
+.tok-hero-mint { animation: tok-hero-mint 7s ease-in-out infinite; }
+@keyframes tok-hero-file {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes tok-hero-token {
+  0%, 28% { opacity: .35; transform: translateX(10px); }
+  55%, 100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes tok-hero-mint {
+  0%, 30% { opacity: .2; }
+  50%, 100% { opacity: 1; }
+}
+.tok-h2 {
+  margin: 0.7rem 0 0;
+  color: #fff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  line-height: 1.1;
+}
+.tok-note { margin: 1.1rem 0 0; color: #C9D3D0; font-size: 0.95rem; line-height: 1.5; }
+.tok-faq { display: grid; gap: 0.8rem; margin-top: 1.2rem; }
+.tok-cta { margin-top: 2.6rem; padding: 1.3rem 1.2rem 1.4rem; border: 1px solid rgba(57,255,122,.28); }
+.tok-cta .added-lead { margin-bottom: 1.1rem; }
+html:has(body.tok-page),
+body.tok-page,
+.tok-page #site,
+.tok-page .tok-story,
+.tok-page .tok-pin { overflow: visible; }
+.tok-page .hero-tok { min-height: 0; padding-bottom: 2.2rem; }
+.tok-story {
+  position: relative;
+  height: calc(100svh + 520svh);
+  height: calc(100dvh + 520dvh);
+  background: #1C2120;
+}
+.tok-pin {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(3.5rem + 0.7rem) 1.1rem max(0.7rem, env(safe-area-inset-bottom));
+  background: #1C2120;
+  z-index: 15;
+  box-sizing: border-box;
+}
+.tok-file .tok-face { position: absolute; inset: 0; padding: 0.55rem 0.5rem 0.45rem; box-sizing: border-box; }
+.tok-file .tok-face-token { opacity: 0; }
+.tok-file .tok-face-token em,
+.tok-file .tok-face-sealed em { display: flex; justify-content: space-between; gap: 0.3rem; }
+.tok-file .tok-face-token i { font-style: normal; color: #A8B8B4; }
+.tok-file .tok-face-token b { font-weight: 400; color: #fff; }
+.tok-seal {
+  display: inline-block;
+  width: max-content;
+  margin-top: 0.45rem;
+  padding: 0.12rem 0.3rem;
+  border: 1px solid #39FF7A;
+  color: #39FF7A;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+.tok-party {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.7rem;
+  border: 1px solid rgba(168,184,180,.45);
+  color: #C9D3D0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  transform-origin: top left;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.tok-party.is-on { border-color: #39FF7A; color: #39FF7A; }
+.tok-prov {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-origin: top left;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.tok-prov li {
+  margin: 0 0 0.28rem;
+  color: #7E908C;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  opacity: 0.28;
+}
+.tok-prov li.is-on { opacity: 1; color: #E4EEEA; }
+.tok-link {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 1px;
+  background: #39FF7A;
+  transform-origin: left center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+#tok-id { z-index: 6; }
+#tok-id .id-mini { display: none; }
+@media (max-width: 800px) {
+  .tok-pin { justify-content: flex-start; padding-top: calc(3.5rem + env(safe-area-inset-top, 0px) + 0.35rem); padding-left: 0.65rem; padding-right: 0.65rem; }
+  .tok-page .story-copy { min-height: 5.5rem; }
+  .tok-page .story-slide h2 { font-size: 1.45rem; }
+  .tok-page .story-slide p { font-size: 0.84rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tok-hero-file, .tok-hero-token, .tok-hero-mint { animation: none; }
+  .tok-story { height: auto; }
+  .tok-pin { position: static; height: auto; }
+  .tok-page .paper-stage { min-height: 28rem; }
+  .tok-page .las-static-steps { display: block; }
+}
 .hero-inv {
   min-height: min(92vh, 820px);
   background:

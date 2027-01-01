@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tokenize — NFTi LABS</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="/NFTi%20Emblem.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/original.css" />
+  <link rel="stylesheet" href="/css/added.css?v=202701011545" />
+  <link rel="stylesheet" href="/css/nav.css" />
+</head>
+<body class="tok-page">
+<div id="site">
+
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-charcoal/95 backdrop-blur-sm">
+    <div class="max-w-7xl mx-auto px-6 flex items-center justify-between h-14">
+      <a href="/" class="font-grotesk font-bold text-sage tracking-widest text-sm uppercase nav-brand">
+        <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>
+        <span class="nav-emblem-wrap" aria-hidden="true"><img class="nav-emblem-base" src="/NFTi Emblem.png" alt=""></span>
+      </a>
+
+      <div class="nav-end">
+      <div class="nav-desktop" aria-label="Primary">
+        <a href="/">Home</a>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Products <span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-menu" role="menu">
+            <a href="/?view=products" role="menuitem">Overview</a>
+            <a href="/products/las/" role="menuitem">LAS</a>
+            <a href="/products/los/" role="menuitem">LOS</a>
+          </div>
+        </div>
+        <div class="nav-drop">
+          <button type="button" aria-expanded="false" aria-haspopup="true">Platform <span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-menu" role="menu">
+            <a href="/how-it-works/" role="menuitem">How it works</a>
+            <a href="/tokenize/" role="menuitem">Tokenize</a>
+            <a href="/security/" role="menuitem">Security &amp; audit trail</a>
+          </div>
+        </div>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
+      </div>
+      <a class="nav-cta" href="/investors/">Investors</a>
+      <button class="nav-burger" id="nav-burger" type="button" aria-expanded="false" aria-controls="nav-sheet">Menu</button>
+      </div>
+
+    </div>
+  </nav>
+
+      <div class="nav-sheet" id="nav-sheet" role="dialog" aria-label="Site menu">
+        <div class="nav-sheet-top">
+          <span class="brand-lockup">NFTi LABS</span>
+          <button class="nav-burger" id="nav-sheet-close" type="button">Close</button>
+        </div>
+        <a href="/">Home</a>
+        <button class="group-toggle" type="button" aria-expanded="false" aria-controls="sheet-products">Products</button>
+        <div class="group-panel" id="sheet-products">
+          <a href="/?view=products">Overview</a>
+          <a href="/products/las/">LAS</a>
+          <a href="/products/los/">LOS</a>
+        </div>
+        <button class="group-toggle" type="button" aria-expanded="false" aria-controls="sheet-platform">Platform</button>
+        <div class="group-panel" id="sheet-platform">
+          <a href="/how-it-works/">How it works</a>
+          <a href="/tokenize/">Tokenize</a>
+          <a href="/security/">Security &amp; audit trail</a>
+        </div>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
+        <a href="/#contact">Contact</a>
+        <a class="sheet-cta" href="/investors/">Investors · request access</a>
+      </div>
+
+  <section class="page-hero hero-tok">
+    <div class="page-hero-inner">
+      <div>
+        <div class="added-kicker">Tokenize</div>
+        <h1 class="added-title">Loan files, minted as tokens.</h1>
+        <p class="added-lead">NFTi mints tokenized loan assets. Sensitive data stays private and off-chain. The records are anchored on XRPL, so provenance, transfers, and review can move faster.</p>
+        <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
+      </div>
+      <div class="hero-visual tok-hero-visual">
+        <svg viewBox="0 0 520 340" role="img" aria-label="A loan file minting into a token">
+          <path d="M28 292 H492" stroke="rgba(126,144,140,.28)"/>
+          <g class="tok-hero-file">
+            <rect x="36" y="58" width="168" height="218" fill="#161b1a" stroke="#A8B8B4"/>
+            <text x="52" y="86" fill="#A8B8B4" font-size="11" font-family="JetBrains Mono">LOAN FILE</text>
+            <path d="M52 104 H188" stroke="rgba(168,184,180,.4)"/>
+            <path d="M52 132 H176" stroke="rgba(168,184,180,.28)"/>
+            <path d="M52 154 H160" stroke="rgba(168,184,180,.28)"/>
+            <path d="M52 176 H168" stroke="rgba(168,184,180,.28)"/>
+            <rect x="52" y="214" width="62" height="22" fill="none" stroke="#39FF7A"/>
+            <text x="60" y="229" fill="#39FF7A" font-size="10" font-family="JetBrains Mono">PRIVATE</text>
+          </g>
+          <g class="tok-hero-mint">
+            <path d="M214 168 H286" stroke="#39FF7A"/>
+            <polygon points="286,162 298,168 286,174" fill="#39FF7A"/>
+            <text x="222" y="156" fill="#39FF7A" font-size="10" font-family="JetBrains Mono">MINT</text>
+          </g>
+          <g class="tok-hero-token">
+            <rect x="312" y="78" width="172" height="178" fill="#141918" stroke="#39FF7A"/>
+            <text x="328" y="112" fill="#39FF7A" font-size="12" font-family="JetBrains Mono">LOAN TOKEN</text>
+            <text x="328" y="156" fill="#fff" font-size="13" font-family="Space Grotesk">Tokenized asset</text>
+            <text x="328" y="186" fill="#A8B8B4" font-size="12" font-family="JetBrains Mono">7c2a…e91b</text>
+            <text x="328" y="226" fill="#7E908C" font-size="11" font-family="JetBrains Mono">Anchored on XRPL</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="tok-story" id="tok-story">
+    <div class="tok-pin" id="tok-pin">
+      <header class="story-head" id="tok-head">
+        <span class="story-count" id="tok-count">1/8</span>
+        <div class="story-copy">
+          <div class="story-slide" id="tok-slide-now">
+            <h2>Loan file</h2>
+            <p>The loan file stays private. Sensitive data stays off-chain.</p>
+          </div>
+          <div class="story-slide" id="tok-slide-next" aria-hidden="true">
+            <h2>Mint the token</h2>
+            <p>The file is minted as a tokenized loan asset.</p>
+          </div>
+        </div>
+      </header>
+      <div class="paper-stage" id="tok-board">
+        <article class="paper-card tok-file" id="tok-file">
+          <div class="tok-face tok-face-sealed">
+            <span>LOAN FILE</span>
+            <i class="paper-rule" aria-hidden="true"></i>
+            <i class="paper-rule" aria-hidden="true"></i>
+            <i class="paper-rule paper-rule-short" aria-hidden="true"></i>
+            <b class="tok-seal">PRIVATE</b>
+          </div>
+          <div class="tok-face tok-face-token">
+            <span>LOAN TOKEN</span>
+            <i class="paper-rule" aria-hidden="true"></i>
+            <em>Tokenized asset</em>
+            <em>7c2a…e91b</em>
+          </div>
+        </article>
+        <div class="ledger-strip" id="tok-ledger"><span>XRPL</span><b>Anchored · 7c2a…e91b</b><i class="ledger-tick" id="tok-tick"></i></div>
+        <div class="tok-party" id="tok-origin">Originator</div>
+        <div class="tok-party" id="tok-investor">Investor</div>
+        <div class="tok-party" id="tok-servicer">Servicer</div>
+        <ol class="tok-prov" id="tok-prov">
+          <li data-prov="0">Originator</li>
+          <li data-prov="1">Investor</li>
+          <li data-prov="2">Servicer</li>
+        </ol>
+        <article class="paper-card" id="tok-title">
+          <span>TITLE</span>
+          <i class="paper-rule" aria-hidden="true"></i>
+          <em>Title record</em>
+          <em>History grows</em>
+        </article>
+        <i class="tok-link" id="tok-link" aria-hidden="true"></i>
+        <article class="id-card" id="tok-id">
+          <div class="id-card-body">
+            <div class="id-band"><span>WEB3 ID</span><i class="id-chip" aria-hidden="true"></i></div>
+            <div class="id-main">
+              <div class="id-photo" aria-hidden="true">
+                <svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="20" cy="16" r="7.5"/><path d="M7 42c1.6-9 6.4-13.5 13-13.5S31.4 33 33 42"/></svg>
+              </div>
+              <div class="id-fields">
+                <p class="id-name"><em>Name</em><b>Borrower</b></p>
+                <p class="id-did"><em>Credential</em><b>Borrower</b></p>
+                <ul class="id-attest">
+                  <li class="is-on"><i></i><span>Verified</span><em>Private</em></li>
+                </ul>
+              </div>
+            </div>
+            <p class="id-grant"><em>Access</em><b>Revocable</b></p>
+            <p class="id-hash"><em>Anchor</em><b>7c2a…e91b</b></p>
+          </div>
+        </article>
+      </div>
+      <ol class="las-static-steps" id="tok-static-steps" hidden>
+        <li>A loan file can be minted as a token. Sensitive data stays private.</li>
+        <li>The token is anchored on XRPL.</li>
+        <li>The token can move from originator to investor to servicer, and its history grows.</li>
+        <li>Title and the borrower credential can be tokenized with the same loan.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="added-kicker">What gets tokenized</div>
+      <h2 class="tok-h2">Loan files, notes, title, and the borrower credential.</h2>
+      <div class="grid md:grid-cols-2 gap-6" style="margin-top:1.4rem;">
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Loan file</h3><p class="text-sage/70 text-sm mt-2">A loan file can be minted as a tokenized loan asset. Sensitive data stays private and off-chain.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">eNote</h3><p class="text-sage/70 text-sm mt-2">An eNote can be tokenized with the loan. The note stays part of the private record.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Title record</h3><p class="text-sage/70 text-sm mt-2">Title and lien records can be tokenized, with a history that stays with the loan.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Borrower credential</h3><p class="text-sage/70 text-sm mt-2">The borrower’s Web3 ID can be tokenized. Personal data stays private.</p></article>
+      </div>
+      <p class="tok-note">The records are anchored on XRPL. Sensitive data stays private and off-chain.</p>
+
+      <div class="added-kicker" style="margin-top:2.6rem;">What tokenization unlocks</div>
+      <h2 class="tok-h2">Provenance, faster review, and liquidity.</h2>
+      <div class="record clip">
+        <div class="record-row reveal-step"><span>Provenance</span><span>The history of the loan stays with the token</span></div>
+        <div class="record-row reveal-step"><span>Transfers</span><span>Ownership and servicing can move with a clearer record</span></div>
+        <div class="record-row reveal-step"><span>Due diligence</span><span>Investors and buyers can review the loan with less reconstruction</span></div>
+        <div class="record-row reveal-step"><span>Liquidity</span><span>The file is easier to prepare for pooling or a secondary sale</span></div>
+      </div>
+
+      <div class="added-kicker" style="margin-top:2.6rem;">Existing mortgage standards</div>
+      <h2 class="tok-h2">Designed to work alongside the standards already in use.</h2>
+      <p class="added-lead">Tokenization is designed to work alongside existing mortgage standards, including eNotes, MERS, and MISMO. This page does not describe a completed integration or a partnership.</p>
+
+      <div class="added-kicker" style="margin-top:2.6rem;">Transfer and liquidity</div>
+      <h2 class="tok-h2">Reimagine Liquidity</h2>
+      <p class="added-lead">A tokenized loan can move from originator to investor to servicer, and its history grows with each transfer. That gives verifiable provenance, a clearer chain of title, and faster due diligence. The tokens represent records and loan assets.</p>
+      <div class="grid md:grid-cols-2 gap-6" style="margin-top:1.4rem;">
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Transfers</h3><p class="text-sage/70 text-sm mt-2">A change of holder stays visible in the loan’s history.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white text-xl">Due diligence</h3><p class="text-sage/70 text-sm mt-2">Buyers can review provenance without treating the public record as the loan file.</p></article>
+      </div>
+
+      <div class="added-kicker" style="margin-top:2.6rem;">Title</div>
+      <h2 class="tok-h2">Title and lien records, with a history.</h2>
+      <p class="added-lead">Title and lien records can be tokenized so the history stays with the loan, including a later release. No title company is named here.</p>
+
+      <div class="added-kicker" style="margin-top:2.6rem;">After close</div>
+      <h2 class="tok-h2">Servicing, payoff, and the next loan.</h2>
+      <div class="record clip">
+        <div class="record-row reveal-step"><span>Servicing</span><span>Servicing can continue on the same tokenized loan</span></div>
+        <div class="record-row reveal-step"><span>Payoff and lien release</span><span>Payoff and release become part of the loan’s history</span></div>
+        <div class="record-row reveal-step"><span>Refinance or next loan</span><span>The verified Web3 ID can be reused. Personal data stays private</span></div>
+      </div>
+
+      <div class="added-kicker" style="margin-top:2.6rem;">Questions</div>
+      <h2 class="tok-h2">Short answers.</h2>
+      <div class="tok-faq">
+        <article class="glow-card clip reveal-step"><h3 class="text-white">Is borrower data on the blockchain?</h3><p class="text-sage/70 text-sm mt-2">No. Sensitive data stays private and off-chain.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white">Is this a cryptocurrency?</h3><p class="text-sage/70 text-sm mt-2">No. The tokens represent records and loan assets.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white">Which chain?</h3><p class="text-sage/70 text-sm mt-2">XRPL.</p></article>
+        <article class="glow-card clip reveal-step"><h3 class="text-white">Can access be revoked?</h3><p class="text-sage/70 text-sm mt-2">Yes.</p></article>
+      </div>
+
+      <div class="tok-cta clip">
+        <div class="added-kicker">Further detail</div>
+        <h2 class="tok-h2">Technical detail available under NDA.</h2>
+        <p class="added-lead">Request the investor deck for the existing access review.</p>
+        <a class="inline-flex items-center gap-3 bg-sage text-charcoal font-grotesk font-semibold text-sm tracking-widest uppercase px-8 py-3" href="/investors/">Request the investor deck</a>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact" class="bg-charcoal py-24">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid md:grid-cols-2 gap-16 mb-20">
+        <div>
+          <div class="font-grotesk font-bold text-sage text-2xl tracking-widest uppercase mb-4"><span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span></div>
+          <p class="text-sage/50 text-sm leading-relaxed max-w-xs">Institutional PropTech &amp; FinTech infrastructure for a tokenized + agentic future.</p>
+          <div class="mt-8 flex gap-4">
+            <a href="mailto:agarza@nftilabs.com" class="w-9 h-9 border border-sage/30 flex items-center justify-center hover:border-sage transition-colors duration-200"><i data-lucide="mail" class="w-4 h-4 text-sage/60"></i></a>
+          </div>
+        </div>
+        <div>
+          <span class="tag tag-sage mb-8 block">Request a Brief</span>
+          <form onsubmit="handleSubmit(event)" class="space-y-8">
+            <div class="grid grid-cols-2 gap-6">
+              <div><input type="text" name="name" autocomplete="name" aria-label="Full Name" class="footer-input" placeholder="Full Name" required /></div>
+              <div><input type="text" name="organization" autocomplete="organization" aria-label="Organization" class="footer-input" placeholder="Organization" /></div>
+            </div>
+            <div><input type="email" name="email" autocomplete="email" aria-label="Email Address" class="footer-input" placeholder="Email Address" required /></div>
+            <div>
+              <select name="interest" aria-label="Area of Interest" class="footer-input" style="appearance:none;">
+                <option value="" disabled selected style="background:#1C2120;">Area of Interest</option>
+                <option style="background:#1C2120;">Blockchain Integration</option>
+                <option style="background:#1C2120;">Blockchain Strategy</option>
+                <option style="background:#1C2120;">Agentic Integration</option>
+                <option style="background:#1C2120;">General Inquiry</option>
+              </select>
+            </div>
+            <div><textarea name="message" aria-label="Project description" class="footer-input resize-none" rows="3" placeholder="Brief description of your project or goal"></textarea></div>
+            <button type="submit" class="inline-flex items-center gap-3 bg-sage text-charcoal font-grotesk font-semibold text-sm tracking-widest uppercase px-8 py-3 hover:bg-sage-light transition-colors duration-200">Submit Brief <i data-lucide="send" class="w-4 h-4"></i></button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-sitemap">
+        <a href="/">Home</a>
+        <a href="/?view=products">Products</a>
+        <a href="/products/las/">LAS</a>
+        <a href="/products/los/">LOS</a>
+        <a href="/how-it-works/">How it works</a>
+        <a href="/tokenize/">Tokenize</a>
+        <a href="/security/">Security</a>
+        <a href="/lenders/">For lenders</a>
+        <a href="/?view=about">About</a>
+        <a href="/investors/">Investors</a>
+        <a href="/#contact">Contact</a>
+      </div>
+      <div class="border-t border-sage/10 pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="text-sage/30 text-xs font-mono tracking-wide">© 2024 <span class="brand-lockup">NFTi L<span class="brand-abs">ABS</span></span>. All rights reserved.</div>
+        <div class="text-sage/30 text-xs font-mono tracking-wide"><a href="mailto:agarza@nftilabs.com" class="hover:text-sage transition-colors duration-200">agarza@nftilabs.com</a></div>
+      </div>
+    </div>
+  </footer>
+  <div id="toast" style="position:fixed;bottom:2rem;right:2rem;z-index:99997;display:none;background:#7E908C;color:#1C2120;padding:1rem 1.5rem;font-family:'Space Grotesk',sans-serif;font-size:.8rem;letter-spacing:.08em;border-left:3px solid #1C2120;">Opening your email app to send the brief…</div>
+
+</div>
+
+<script src="/js/vendor/tailwind-3.4.17.js"></script>
+<script src="/js/vendor/lucide-0.469.0.min.js"></script>
+<script>
+  tailwind.config = { theme: { extend: { colors: { charcoal:'#1C2120', sage:'#7E908C', 'sage-light':'#A8B8B4', 'sage-dark':'#5C706C', 'steel-blue':'#2DA8FF' }, fontFamily: { grotesk:['Space Grotesk','sans-serif'], mono:['JetBrains Mono','monospace'] } } } };
+  if (window.lucide) lucide.createIcons();
+  function handleSubmit(e) {
+    e.preventDefault();
+    const f = e.target;
+    const v = (n) => ((f.elements[n] && f.elements[n].value) || '').trim();
+    const subject = 'Brief request: ' + (v('interest') || 'General Inquiry') + (v('organization') ? ' (' + v('organization') + ')' : '');
+    const body = ['Name: ' + v('name'), 'Organization: ' + v('organization'), 'Email: ' + v('email'), 'Area of interest: ' + v('interest'), '', v('message')].join('\n');
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 4000);
+    window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  }
+</script>
+<script src="/js/added.js?v=202701011545"></script>
+<script src="/js/nav.js"></script>
+
+</body>
+</html>

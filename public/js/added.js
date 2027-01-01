@@ -769,7 +769,6 @@
 
   if (!stages.length || !label || !bar) {
     if (orbit) setOrbit(reduced ? 'next' : 'grant', reduced ? 1 : 0.35);
-    return;
   }
 
   function showStage(stage, index) {
@@ -909,6 +908,7 @@
   }
 
   function update() {
+    if (!stages.length || !label || !bar) return;
     var track = document.getElementById('orbit-story');
     var hold = document.getElementById('orbit-pin');
     var current = 0;
@@ -961,8 +961,194 @@
       pinEl.style.opacity = progress2 > 0.985 ? String(1 - (progress2 - 0.985) / 0.015 * 0.35) : '1';
     }
   }
-  measureOrbit();
-  update();
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', function () { measureOrbit(); update(); });
+  if (stages.length && label && bar) {
+    measureOrbit();
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', function () { measureOrbit(); update(); });
+  }
+
+  var tokStory = document.getElementById('tok-story');
+  if (tokStory) {
+    var tokPin = document.getElementById('tok-pin');
+    var tokBoard = document.getElementById('tok-board');
+    var tokSteps = [
+      ['sealed', 'Loan file', 'The loan file stays private. Sensitive data stays off-chain.'],
+      ['mint', 'Mint the token', 'The file is minted as a tokenized loan asset.'],
+      ['ledger', 'Anchored', 'The token is anchored on XRPL.'],
+      ['origin', 'Originator', 'The originator holds the token. Its history begins.'],
+      ['investor', 'Investor', 'The token moves to the investor. The history grows.'],
+      ['servicer', 'Servicer', 'The token moves to the servicer. Earlier holders stay in the history.'],
+      ['title', 'Title', 'Title can be tokenized with the same loan.'],
+      ['web3', 'Web3 ID', 'The borrower credential can be tokenized. Access can be revoked.']
+    ];
+    var tokNarration = tokSteps.map(function (step) { return [step[1], step[2]]; });
+    var tokLayout = null;
+    function measureTok() {
+      var w = tokBoard.clientWidth;
+      var h = tokBoard.clientHeight;
+      var cardW = Math.min(168, Math.max(132, w * 0.46));
+      if (w > 800) cardW = 196;
+      var cardH = cardW / 0.77;
+      if (cardH > h * 0.62) {
+        cardH = h * 0.62;
+        cardW = cardH * 0.77;
+      }
+      var idW = Math.min(w - 4, w > 800 ? 340 : w - 4);
+      var idH = idW / 1.586;
+      if (idH > h * 0.42) {
+        idH = h * 0.42;
+        idW = idH * 1.586;
+      }
+      tokLayout = { w: w, h: h, cardW: cardW, cardH: cardH, idW: idW, idH: idH };
+      ['tok-file', 'tok-title'].forEach(function (id) {
+        var card = document.getElementById(id);
+        card.style.width = cardW + 'px';
+        card.style.height = cardH + 'px';
+      });
+      var idCard = document.getElementById('tok-id');
+      idCard.style.width = idW + 'px';
+      idCard.style.height = idH + 'px';
+      var ledger = document.getElementById('tok-ledger');
+      ledger.style.width = Math.min(w - 4, w > 800 ? 420 : w - 4) + 'px';
+      var partyW = Math.min(108, (w - 16) / 3);
+      ['tok-origin', 'tok-investor', 'tok-servicer'].forEach(function (id) {
+        document.getElementById(id).style.width = partyW + 'px';
+      });
+      document.getElementById('tok-prov').style.width = Math.min(w - 8, 280) + 'px';
+    }
+    function renderTok(index, local) {
+      if (!tokLayout || tokLayout.w !== tokBoard.clientWidth || tokLayout.h !== tokBoard.clientHeight) measureTok();
+      var p = index + local;
+      var L = tokLayout;
+      var file = document.getElementById('tok-file');
+      var sealedFace = file.querySelector('.tok-face-sealed');
+      var tokenFace = file.querySelector('.tok-face-token');
+      var ledger = document.getElementById('tok-ledger');
+      var tick = document.getElementById('tok-tick');
+      var origin = document.getElementById('tok-origin');
+      var investor = document.getElementById('tok-investor');
+      var servicer = document.getElementById('tok-servicer');
+      var prov = document.getElementById('tok-prov');
+      var title = document.getElementById('tok-title');
+      var link = document.getElementById('tok-link');
+      var idCard = document.getElementById('tok-id');
+      var mint = paperSpan(p, 1.05, 1.55);
+      var ledgerIn = paperSpan(p, 2.05, 2.45);
+      var partiesIn = paperSpan(p, 3.02, 3.35);
+      var toInvestor = paperSpan(p, 4.08, 4.62);
+      var toServicer = paperSpan(p, 5.08, 5.62);
+      var titleIn = paperSpan(p, 6.05, 6.5);
+      var idIn = paperSpan(p, 7.05, 7.5);
+      var centerX = (L.w - L.cardW) / 2;
+      var centerY = Math.max(6, (L.h - L.cardH) / 2 - 8);
+      var fileX = centerX;
+      var fileY = centerY;
+      var fileScale = 1;
+      if (ledgerIn > 0 && partiesIn === 0) {
+        fileY = Math.max(4, centerY - 28);
+      }
+      var partyW = origin.offsetWidth || 90;
+      var partyGap = 6;
+      var partyRow = partyW * 3 + partyGap * 2;
+      var partyX = (L.w - partyRow) / 2;
+      var partyY = 4;
+      if (partiesIn > 0) {
+        var slot = toServicer > 0 ? 2 : (toInvestor > 0.5 ? 1 : 0);
+        var travel = toServicer > 0 ? toServicer : toInvestor;
+        var from = toServicer > 0 ? 1 : 0;
+        var slotX = partyX + (from + (slot - from) * travel) * (partyW + partyGap) + (partyW - L.cardW * 0.72) / 2;
+        fileScale = paperLerp(1, 0.72, partiesIn);
+        fileX = paperLerp(centerX, slotX, partiesIn);
+        fileY = paperLerp(fileY, partyY + 28, partiesIn);
+      }
+      if (titleIn > 0) {
+        var pair = L.cardW * 2 + 28;
+        var left = Math.max(2, (L.w - pair) / 2);
+        fileScale = paperLerp(fileScale, 0.78, titleIn);
+        fileX = paperLerp(fileX, left, titleIn);
+        fileY = paperLerp(fileY, Math.max(4, (L.h - L.cardH * 0.78) / 2 - (idIn > 0 ? 36 : 0)), titleIn);
+      }
+      if (idIn > 0) {
+        fileY = paperLerp(fileY, 4, idIn);
+        fileScale = paperLerp(fileScale, Math.min(fileScale, 0.62), idIn);
+      }
+      paperPlace(file, fileX, fileY, fileScale, 1);
+      file.style.zIndex = '4';
+      sealedFace.style.opacity = String(1 - mint);
+      tokenFace.style.opacity = String(mint);
+      file.style.borderColor = mint > 0.6 ? '#39FF7A' : '#A8B8B4';
+
+      var ledgerW = ledger.offsetWidth || Math.min(L.w - 4, 320);
+      var ledgerX = (L.w - ledgerW) / 2;
+      var ledgerY = fileY + L.cardH * fileScale + 10;
+      if (ledgerY + 36 > L.h) ledgerY = L.h - 38;
+      paperPlace(ledger, ledgerX, ledgerY, 1, ledgerIn * (1 - paperSpan(p, 2.82, 3.02)));
+      ledger.style.zIndex = '3';
+      if (tick) tick.style.opacity = String(paperSpan(p, 2.4, 2.7) * (1 - partiesIn));
+
+      paperPlace(origin, partyX, partyY, 1, partiesIn * (1 - titleIn));
+      paperPlace(investor, partyX + partyW + partyGap, partyY, 1, partiesIn * (1 - titleIn));
+      paperPlace(servicer, partyX + (partyW + partyGap) * 2, partyY, 1, partiesIn * (1 - titleIn));
+      origin.classList.toggle('is-on', partiesIn > 0.6 && toInvestor < 0.5);
+      investor.classList.toggle('is-on', toInvestor >= 0.5 && toServicer < 0.5);
+      servicer.classList.toggle('is-on', toServicer >= 0.5);
+
+      var provY = fileY + L.cardH * fileScale + 8;
+      var provX = (L.w - (prov.offsetWidth || 220)) / 2;
+      if (provY + 64 > L.h) provY = Math.max(partyY + 28 + L.cardH * fileScale + 6, L.h - 66);
+      paperPlace(prov, provX, provY, 1, partiesIn * (1 - titleIn));
+      prov.querySelectorAll('li').forEach(function (item, i) {
+        var on = i === 0 ? partiesIn > 0.7 : (i === 1 ? toInvestor > 0.7 : toServicer > 0.7);
+        item.classList.toggle('is-on', on);
+      });
+
+      var titleScale = idIn > 0 ? fileScale : 0.78;
+      var titleX = fileX + L.cardW * fileScale + 28;
+      var titleY = fileY;
+      if (titleX + L.cardW * titleScale > L.w - 2) titleX = L.w - L.cardW * titleScale - 2;
+      paperPlace(title, titleX, titleY, titleScale, titleIn);
+      title.style.zIndex = '4';
+      var linkX = fileX + L.cardW * fileScale + 4;
+      var linkW = Math.max(8, titleX - linkX - 4);
+      link.style.width = linkW + 'px';
+      paperPlace(link, linkX, titleY + L.cardH * titleScale * 0.45, 1, titleIn);
+      link.style.transform = 'translate(' + linkX.toFixed(1) + 'px,' + (titleY + L.cardH * titleScale * 0.45).toFixed(1) + 'px) scaleX(' + titleIn.toFixed(3) + ')';
+
+      var idX = (L.w - L.idW) / 2;
+      var cardsBottom = fileY + L.cardH * Math.max(fileScale, titleIn > 0 ? titleScale : fileScale);
+      var idY = cardsBottom + 12;
+      if (idY + L.idH > L.h - 2) idY = Math.max(cardsBottom + 8, L.h - L.idH - 2);
+      paperPlace(idCard, idX, idY, 1, idIn);
+      idCard.style.zIndex = '6';
+
+      paintNarration('tok-slide-now', 'tok-slide-next', 'tok-count', tokNarration, index, local);
+    }
+    function updateTok() {
+      if (reduced) {
+        measureTok();
+        renderTok(tokSteps.length - 1, 1);
+        var list = document.getElementById('tok-static-steps');
+        if (list) list.hidden = false;
+        tokPin.style.height = 'auto';
+        return;
+      }
+      var rect = tokStory.getBoundingClientRect();
+      var scrollable = Math.max(1, tokStory.offsetHeight - tokPin.offsetHeight);
+      var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      var scaled = progress * tokSteps.length;
+      var index = Math.min(tokSteps.length - 1, Math.floor(scaled));
+      var local = scaled - index;
+      if (progress >= 1) {
+        index = tokSteps.length - 1;
+        local = 1;
+      }
+      renderTok(index, local);
+    }
+    measureTok();
+    updateTok();
+    window.addEventListener('scroll', updateTok, { passive: true });
+    window.addEventListener('resize', function () { measureTok(); updateTok(); });
+    window.addEventListener('orientationchange', function () { measureTok(); updateTok(); });
+  }
 })();
