@@ -197,12 +197,16 @@
       py = 188 + (84 - 188) * t;
       narrIndex = 0;
       if (next) next.classList.remove('is-on');
+      var grantLine = document.getElementById('grant-line');
+      if (grantLine) grantLine.style.opacity = t > 0.02 ? '1' : '0';
     } else if (phase === 'next') {
       litUntil = 7;
       px = nodes[7].x;
       py = nodes[7].y;
       narrIndex = 9;
       if (next) next.classList.add('is-on');
+      var grantDone = document.getElementById('grant-line');
+      if (grantDone) grantDone.style.opacity = '1';
       document.querySelectorAll('.next-ring').forEach(function (ring, i) {
         ring.classList.toggle('is-on', travel > i * 0.28);
       });
@@ -216,13 +220,11 @@
       litUntil = u > 0.85 ? index : index - 1;
       narrIndex = index + 1;
       if (next) next.classList.remove('is-on');
+      var grantKeep = document.getElementById('grant-line');
+      if (grantKeep) grantKeep.style.opacity = '1';
     }
-    paintNarration('orbit-slide-now', 'orbit-slide-next', 'orbit-count', orbitNarration, narrIndex, reduced ? 0 : travel);
-    if (actor) {
-      var actorIndex = narrIndex;
-      if (!reduced && narrIndex < orbitNarration.length - 1 && travel > 0.84) actorIndex = narrIndex + 1;
-      actor.textContent = orbitActors[actorIndex];
-    }
+    paintNarration('orbit-slide-now', 'orbit-slide-next', 'orbit-count', orbitNarration, narrIndex, 0);
+    if (actor) actor.textContent = orbitActors[narrIndex];
     nodes.forEach(function (item, i) {
       var on = i <= litUntil || (phase === 'grant' && travel > 0.92 && i === 0);
       item.node.classList.toggle('is-lit', on);
@@ -617,17 +619,59 @@
     bar.style.width = (((index + 1) / stages.length) * 100) + '%';
   }
 
-  function driveOrbit(phaseAttr, travel) {
-    if (reduced) {
-      setOrbit('next', 1);
-      nodes.forEach(function (item) {
-        item.node.classList.add('is-lit');
-        item.text.classList.add('is-lit');
-      });
-      var nextGroup = document.getElementById('orbit-next');
-      if (nextGroup) nextGroup.classList.add('is-on');
+  function zoneFocus(index) {
+    if (index <= 0) return { x: 260, y: 84 };
+    if (index >= 9) return { x: 260, y: 360 };
+    var node = nodes[Math.min(nodes.length - 1, index - 1)];
+    return node ? { x: node.x, y: node.y } : { x: 260, y: 196 };
+  }
+
+  function applyCamera(index, zoom) {
+    var cam = document.getElementById('orbit-camera');
+    var svg = document.getElementById('did-orbit');
+    if (!cam || !svg) return;
+    if (reduced || zoom <= 0.001) {
+      cam.style.transform = 'translate(0px, 0px) scale(1)';
       return;
     }
+    var focus = zoneFocus(index);
+    var prev = cam.style.transform;
+    cam.style.transform = 'none';
+    var camRect = cam.getBoundingClientRect();
+    var svgRect = svg.getBoundingClientRect();
+    cam.style.transform = prev;
+    var camW = camRect.width;
+    var camH = camRect.height;
+    var svgW = svgRect.width;
+    var svgH = svgRect.height;
+    var svgLeft = svgRect.left - camRect.left;
+    var svgTop = svgRect.top - camRect.top;
+    var px = svgLeft + (focus.x / 520) * svgW;
+    var py = svgTop + (focus.y / 452) * svgH;
+    var scale = 1 + (window.innerWidth < 800 ? 1.15 : 1.35) * zoom;
+    var tx = -scale * (px - camW / 2) * zoom;
+    var ty = -scale * (py - camH / 2) * zoom;
+    cam.style.transform = 'translate(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
+  }
+
+  function paintScene(index, sceneT, zoom) {
+    var cam = document.getElementById('orbit-camera');
+    var scenes = document.querySelectorAll('.orbit-scene');
+    scenes.forEach(function (scene) {
+      var on = Number(scene.getAttribute('data-scene')) === index && sceneT > 0.02;
+      scene.classList.toggle('is-on', on);
+      scene.style.opacity = on ? String(Math.min(1, sceneT * 1.4)) : '0';
+      if (!on) return;
+      scene.querySelectorAll('[data-beat]').forEach(function (el) {
+        var beat = Number(el.getAttribute('data-beat'));
+        el.classList.toggle('is-on', sceneT > beat * 0.22);
+      });
+    });
+    var stage = document.querySelector('.orbit-stage');
+    if (stage) stage.classList.toggle('is-scene', sceneT > 0.08 && (reduced || zoom > 0.55));
+  }
+
+  function driveOrbit(phaseAttr, travel) {
     if (phaseAttr === 'grant') setOrbit('grant', travel);
     else if (phaseAttr === 'next') setOrbit('next', travel);
     else setOrbit(parseInt(phaseAttr, 10) || 0, travel);
@@ -639,33 +683,49 @@
   }
 
   function update() {
-    if (reduced) {
-      showStage(stages[stages.length - 1], stages.length - 1);
-      driveOrbit('next', 1);
-      paintNarration('orbit-slide-now', 'orbit-slide-next', 'orbit-count', orbitNarration, orbitNarration.length - 1, 0);
-      if (actor) actor.textContent = orbitActors[orbitActors.length - 1];
-      return;
-    }
     var track = document.getElementById('orbit-story');
     var hold = document.getElementById('orbit-pin');
     var current = 0;
-    var travel = 0;
+    var local = 0;
     if (track && hold) {
       var rect = track.getBoundingClientRect();
       var scrollable = Math.max(1, track.offsetHeight - hold.offsetHeight);
       var progress = Math.max(0, Math.min(1, -rect.top / scrollable));
       var scaled = progress * stages.length;
       current = Math.min(stages.length - 1, Math.floor(scaled));
-      var local = scaled - current;
+      local = scaled - current;
       if (progress >= 1) {
         current = stages.length - 1;
         local = 1;
       }
-      travel = ease(local);
+    }
+    var travel = 0;
+    var zoom = 0;
+    var sceneT = 0;
+    if (local < 0.18) {
+      travel = ease(local / 0.18);
+    } else if (local < 0.38) {
+      travel = 1;
+      zoom = ease((local - 0.18) / 0.2);
+    } else if (local < 0.78) {
+      travel = 1;
+      zoom = 1;
+      sceneT = ease((local - 0.38) / 0.4);
+    } else {
+      travel = 1;
+      zoom = 1 - ease((local - 0.78) / 0.22);
+      sceneT = 1 - ease((local - 0.78) / 0.16);
+    }
+    if (current === stages.length - 1 && local > 0.78) {
+      zoom = 1;
+      sceneT = 1;
     }
     var active = stages[current];
     showStage(active, current);
     driveOrbit(active.getAttribute('data-phase'), travel);
+    applyCamera(current, reduced ? 0 : zoom);
+    paintScene(current, sceneT, reduced ? 1 : zoom);
+    if (reduced) applyCamera(current, 0);
   }
   update();
   window.addEventListener('scroll', update, { passive: true });

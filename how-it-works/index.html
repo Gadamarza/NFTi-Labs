@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701010530" />
+  <link rel="stylesheet" href="/css/added.css?v=202701010620" />
   <link rel="stylesheet" href="/css/nav.css" />
 </head>
 <body class="how-page">
@@ -108,6 +108,7 @@
           <em class="story-actor" id="flow-actor">Borrower DID · Institution</em>
           <div class="flow-bar" id="flow-pin"><i id="flow-bar"></i></div>
         </header>
+        <div class="orbit-camera" id="orbit-camera">
         <svg id="did-orbit" viewBox="0 0 520 452" role="img" aria-label="Borrower DID granting access to an institution, then reuse across refinance, a new purchase, and another lender in the network">
           <circle class="orbit-ring" cx="260" cy="196" r="112" fill="none" stroke="rgba(126,144,140,.4)"/>
           <circle cx="260" cy="196" r="78" fill="none" stroke="rgba(45,168,255,.16)"/>
@@ -118,9 +119,9 @@
             <path d="M248 200 C252 192, 268 192, 272 200" fill="none" stroke="#A8B8B4"/>
             <text x="260" y="250" text-anchor="middle" fill="#fff" font-size="12" font-family="JetBrains Mono">Borrower DID</text>
           </g>
-          <line id="grant-line" x1="260" y1="188" x2="260" y2="84" stroke="rgba(45,168,255,.35)" stroke-dasharray="3 5"/>
+          <line id="grant-line" x1="260" y1="188" x2="260" y2="84" stroke="rgba(45,168,255,.35)" stroke-dasharray="3 5" opacity="0"/>
           <circle id="orbit-pulse" class="orbit-pulse" cx="260" cy="188" r="5" fill="#39FF7A"/>
-          <g id="orbit-next" opacity=".62">
+          <g id="orbit-next">
             <path d="M260 230 V318" stroke="rgba(126,144,140,.45)"/>
             <path d="M260 318 H130 M260 318 H390" stroke="rgba(126,144,140,.45)"/>
             <circle class="next-ring" data-next="0" cx="130" cy="392" r="46" fill="none" stroke="#7E908C"/>
@@ -133,6 +134,75 @@
             <text x="390" y="402" text-anchor="middle" fill="#C9D3D0" font-size="10" font-family="Space Grotesk">in the network</text>
           </g>
         </svg>
+        </div>
+        <div class="orbit-scenes" id="orbit-scenes" aria-hidden="true">
+          <article class="orbit-scene" data-scene="0">
+            <div class="pov-you"><i></i><b>You</b></div>
+            <div class="pov-folder"><span>Your data</span><em class="pov-lock"></em></div>
+            <div class="pov-key" data-beat="1">Access</div>
+            <div class="pov-lender" data-beat="2">Lender</div>
+          </article>
+          <article class="orbit-scene" data-scene="1">
+            <div class="pov-you"><i></i><b>You</b></div>
+            <div class="pov-papers">
+              <span data-beat="1">ID</span>
+              <span data-beat="2">Income</span>
+              <span data-beat="3">Home</span>
+            </div>
+            <a class="pov-link" href="/products/las/">LAS sequence</a>
+          </article>
+          <article class="orbit-scene" data-scene="2">
+            <div class="pov-you"><i></i><b>You</b></div>
+            <div class="pov-receipt" data-beat="1"><span>Received</span><b>Your file</b></div>
+            <a class="pov-link" href="/products/los/">LOS sequence</a>
+          </article>
+          <article class="orbit-scene" data-scene="3">
+            <div class="pov-you"><i></i><b>You</b></div>
+            <div class="pov-docs">
+              <span data-beat="1">ID checked</span>
+              <span data-beat="2">Income checked</span>
+              <span data-beat="3">Home checked</span>
+            </div>
+            <a class="pov-link" href="/products/las/">LAS sequence</a>
+          </article>
+          <article class="orbit-scene" data-scene="4">
+            <div class="pov-you"><i></i><b>You</b></div>
+            <div class="pov-decision"><span>Your file</span><b data-beat="1">In review</b><b data-beat="2">Decision</b></div>
+            <a class="pov-link" href="/products/los/">LOS sequence</a>
+          </article>
+          <article class="orbit-scene" data-scene="5">
+            <div class="pov-you"><i></i><b>You</b></div>
+            <div class="pov-letter" data-beat="1"><span>Approval</span><b>Your loan</b></div>
+            <a class="pov-link" href="/products/los/">LOS sequence</a>
+          </article>
+          <article class="orbit-scene" data-scene="6">
+            <div class="pov-you"><i></i><b>You</b></div>
+            <div class="pov-sign">
+              <span>Closing papers</span>
+              <i class="pov-stroke" data-beat="1"></i>
+              <b data-beat="2">Signed</b>
+            </div>
+            <a class="pov-link" href="/products/los/">LOS sequence</a>
+          </article>
+          <article class="orbit-scene" data-scene="7">
+            <div class="pov-you"><i></i><b>You</b></div>
+            <div class="pov-funds" data-beat="1"><span>Funds</span><b>$•••</b></div>
+            <div class="pov-home" data-beat="2"></div>
+            <a class="pov-link" href="/products/los/">LOS sequence</a>
+          </article>
+          <article class="orbit-scene" data-scene="8">
+            <div class="pov-you"><i></i><b>You</b></div>
+            <div class="pov-statement" data-beat="1"><span>Servicing</span><b>Your loan</b></div>
+            <div class="pov-folder" data-beat="2"><span>Your data</span><em class="pov-lock"></em></div>
+          </article>
+          <article class="orbit-scene" data-scene="9">
+            <div class="pov-did" data-beat="1">Your DID</div>
+            <div class="pov-carry">
+              <span data-beat="2">Refinance</span>
+              <span data-beat="3">New lender</span>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
   </section>
@@ -314,7 +384,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701010530"></script>
+<script src="/js/added.js?v=202701010620"></script>
 <script src="/js/nav.js"></script>
 
 
