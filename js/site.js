@@ -117,6 +117,9 @@
       showSite();
     } else {
       if (site) site.style.display = 'none';
+      setTimeout(function () {
+        if (pre.style.display !== 'none') showSite();
+      }, 12000);
       if (skipBtn) skipBtn.hidden = false;
       var lines = [
         { tag: '[SYSTEM]', text: 'Preparing mortgage infrastructure...' },
