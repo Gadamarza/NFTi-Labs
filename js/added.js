@@ -348,7 +348,7 @@
   function stageAnimMs(storyId, index) {
     var table = {
       'las-story': { 1: 1900, 2: 1700, 3: 1600, 5: 1800 },
-      'los-story': { 1: 3400, 2: 2400 },
+      'los-story': { 1: 11000, 2: 2400 },
       'orbit-story': { 3: 1800, 4: 1800 },
       'tok-story': { 4: 1700 },
       'docs-story': { 0: 2800, 1: 2000 },
@@ -929,7 +929,7 @@
     var losBadge = document.getElementById('los-badge');
     var losSteps = [
       ['received', 'File received', 'The sealed application lands with the loan officer. If OCR or credit did not happen in LAS, they run here.'],
-      ['processing', 'Processing', 'If there is no processor, Rocky can request documents and file them. Every task leaves proof.'],
+      ['processing', 'Processing', 'Rocky organizes every document into the file: 81 items across 8 sections, and chases anything missing.'],
       ['underwriting', 'Underwriting', 'The underwriter reviews a file Rocky has already prepped. The underwriter makes the call.'],
       ['conditions', 'Conditions', 'Additional documents are requested and cleared on the same file.'],
       ['clear', 'Clear to close', 'The file is clear to close.'],
@@ -938,6 +938,45 @@
       ['milestones', 'Milestones', 'Each milestone is stamped as a token, to mitigate data corruption, shortcuts, and bias.']
     ];
     var losNarration = losSteps.map(function (step) { return [step[1], step[2]]; });
+    var losDocSections = [
+      ['Borrower documents', ['Tax Returns', 'Pay Statement', 'Bank Statement', 'Information Returns', 'Mortgage Statement', 'Investment Statement', 'Insurance Quote', 'Government Issued ID', 'DD-214', 'Award Letters']],
+      ['Verifications & underwriting', ['AUS Return', 'Credit Report', 'CAIVRS', 'Written Verification of Employment', 'Verbal Verification of Employment', 'Investment Statement', 'Insurance Quote', 'Government Issued ID', 'Condo Questionnaire', 'Appraisal Report', 'Appraisal Invoice', 'Credit Report Invoice', 'Appraisal SSR', 'Interest Rate Lock Form', 'Attorney Invoice', 'Underwriting Conditional Approval', 'Change of Circumstance', 'Mortgage Insurance Quote']],
+      ['Application & authorizations', ['Electronic Communications Consent Form', 'Credit Authorization Form', 'Employment Verification Form', 'Borrower Certification & Authorization', 'Tax Transcripts (4506-C)', 'Tax Payer Consent Form', 'IRS Reporting Disclosure (W-9)', 'Form SSA-89', 'Supplemental Consumer Information Form', 'Intent to Proceed', 'Appraisal Authorization Form', 'Title Insurance Authorization']],
+      ['Disclosures', ['Home Loan Toolkit Acknowledgment', 'TILA Disclosure Statement', 'ECOA Disclosures', 'Fair Lending Notice', 'Anti-Steering Disclosure', 'FCRA Disclosure', 'FACT Act Notice', 'Servicing Disclosure Statement', 'Mortgage Insurance Disclosure', 'Mortgage Fraud Disclosure']],
+      ['Verifications', ['Verification of Deposit', 'Asset & Liability Verification Forms', 'Identity Affidavit', 'Occupancy Affidavit', 'No Additional Debt Certification', 'US Patriot Act Form']],
+      ['Property & title', ['Title Commitment', 'Title Endorsement', 'Title Insurance Policy', 'Title Quote / Preliminary Closing Disclosure', 'Plat Survey', 'Legal Description']],
+      ['Closing', ['HUD-1', 'Closing Worksheet', 'Closing Instructions', 'Promissory Note', 'Mortgage Deed or Trust', 'Acknowledgment of Loan Terms', 'Notice of Right to Cancel', '1-4 Family Rider', 'Initial Amortization Schedule', 'First Payment Sheet', 'Tax and Insurance Information Sheet', 'Errors and Omissions / Compliance Agreement', 'Cover Sheet']],
+      ['Insurance & escrow', ['Flood Hazard Disclosure', 'Initial Escrow Disclosure Form', 'Home Owners Insurance Requirement Disclosure', 'Notice of Right to Receive Appraisal', 'Collateral Protection Act Notice', 'Mortgage Escrow Account Act Applicability']]
+    ];
+    var losDocGrid = document.getElementById('los-docgrid');
+    var losDocChips = [];
+    if (losDocGrid) {
+      losDocSections.forEach(function (section, s) {
+        var tile = document.createElement('article');
+        tile.className = 'los-doc-tile';
+        tile.setAttribute('data-section', String(s));
+        var head = document.createElement('header');
+        head.innerHTML = '<b></b><span></span>';
+        head.querySelector('b').textContent = section[0];
+        head.querySelector('span').textContent = '0/' + section[1].length + ' received';
+        tile.appendChild(head);
+        var list = document.createElement('div');
+        list.className = 'los-doc-chips';
+        section[1].forEach(function (name, i) {
+          var chip = document.createElement('i');
+          chip.textContent = name;
+          chip.setAttribute('data-doc', section[0]);
+          list.appendChild(chip);
+          losDocChips.push({ el: chip, section: s, index: i, chase: name === 'Bank Statement' || name === 'Credit Report' || name === 'Title Commitment' || name === 'Promissory Note' });
+        });
+        tile.appendChild(list);
+        losDocGrid.appendChild(tile);
+      });
+      var rockyMark = document.createElement('div');
+      rockyMark.className = 'los-doc-rocky';
+      rockyMark.innerHTML = '<img src="/assets/rocky-logo-sage.png" alt=""><span>Rocky</span>';
+      losDocGrid.appendChild(rockyMark);
+    }
     if (stackedStories) {
       mountStackedStory(losStory, losSteps, function (i) {
         var cards = [
@@ -1021,10 +1060,60 @@
         if (processY < 36) processY = 36;
         paperPlace(process, (L.w - Math.min(L.w - 8, 320)) / 2, processY, 1, processOn);
       }
-      var taskPhase = paperSpan(p, 1.04, 1.1) * (1 - paperSpan(p, 2.02, 2.16));
-      if (taskPhase > 0) {
-        fileY = 36;
-        paperPlace(file, fileX, fileY, narrow ? 0.86 : 1, 1);
+      var taskPhase = 0;
+      var docPhase = paperSpan(p, 1.02, 1.12) * (1 - paperSpan(p, 2.02, 2.14));
+      if (docPhase > 0) {
+        paperPlace(file, fileX, fileY, 1, 1 - docPhase);
+      }
+      if (losPin) losPin.classList.toggle('is-docs', docPhase > 0.4);
+      if (losDocGrid) {
+        losDocGrid.style.opacity = String(docPhase);
+        var localDoc = Math.max(0, Math.min(1, p - 1));
+        var appear = paperClamp(localDoc / 0.08);
+        var work = paperClamp((localDoc - 0.1) / 0.84);
+        var tiles = losDocGrid.querySelectorAll('.los-doc-tile');
+        var cols = L.w < 720 ? 2 : 4;
+        var rows = L.w < 720 ? 4 : 2;
+        var gap = 6;
+        var tileW = (L.w - gap * (cols - 1)) / cols;
+        var tileH = (L.h - gap * (rows - 1)) / rows;
+        var receivedTotal = 0;
+        tiles.forEach(function (tile, s) {
+          var col = s % cols;
+          var row = Math.floor(s / cols);
+          tile.style.width = tileW + 'px';
+          tile.style.height = tileH + 'px';
+          tile.style.left = (col * (tileW + gap)).toFixed(1) + 'px';
+          tile.style.top = (row * (tileH + gap)).toFixed(1) + 'px';
+          tile.style.transform = 'translateY(' + ((1 - appear) * 10).toFixed(1) + 'px)';
+          tile.style.opacity = String(appear);
+          var chips = tile.querySelectorAll('.los-doc-chips i');
+          var got = 0;
+          chips.forEach(function (chip, i) {
+            var order = 0;
+            for (var k = 0; k < s; k++) order += losDocSections[k][1].length;
+            order += i;
+            var at = order / Math.max(1, losDocChips.length);
+            var chase = losDocChips[order] && losDocChips[order].chase;
+            var requested = chase && work > at - 0.035 && work < at + 0.012;
+            var received = work >= at + (chase ? 0.012 : 0);
+            chip.classList.toggle('is-requested', requested && !received);
+            chip.classList.toggle('is-received', received);
+            if (received) got += 1;
+          });
+          receivedTotal += got;
+          var counter = tile.querySelector('header span');
+          if (counter) counter.textContent = got + '/' + chips.length + ' received';
+          tile.classList.toggle('is-active', work > 0 && receivedTotal < losDocChips.length && got < chips.length && (s === 0 || tiles[s - 1].querySelectorAll('.los-doc-chips i.is-received').length === tiles[s - 1].querySelectorAll('.los-doc-chips i').length));
+        });
+        var mark = losDocGrid.querySelector('.los-doc-rocky');
+        if (mark) {
+          var active = losDocGrid.querySelector('.los-doc-tile.is-active') || tiles[tiles.length - 1];
+          var ax = active ? active.offsetLeft : 0;
+          var ay = active ? active.offsetTop : 0;
+          mark.style.opacity = String(docPhase * (work > 0 ? 1 : 0));
+          mark.style.transform = 'translate(' + (ax + 8).toFixed(1) + 'px,' + (ay + 6).toFixed(1) + 'px)';
+        }
       }
       var roles = document.getElementById('los-roles');
       if (roles) {
@@ -1043,6 +1132,10 @@
         miles.querySelectorAll('li').forEach(function (item, i) {
           item.classList.toggle('is-on', p > 0.45 + i);
         });
+      }
+      if (docPhase > 0) {
+        if (roles) roles.style.opacity = '0';
+        if (miles) miles.style.opacity = '0';
       }
       var fund = document.getElementById('los-fund');
       var fundIn = paperSpan(p, 6.2, 6.55);
@@ -1121,7 +1214,7 @@
       }
       if (signoff) {
         signoff.style.width = Math.min(L.w - 8, 360) + 'px';
-        paperPlace(signoff, (L.w - Math.min(L.w - 8, 360)) / 2, Math.max(4, L.h - 68), 1, taskOn);
+        paperPlace(signoff, (L.w - Math.min(L.w - 8, 360)) / 2, Math.max(4, L.h - 68), 1, 0);
       }
       var uw = document.getElementById('los-uw');
       var uwOn = paperSpan(p, 2.04, 2.2) * (1 - paperSpan(p, 3.04, 3.18));
