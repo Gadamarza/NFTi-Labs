@@ -81,9 +81,6 @@
     section.classList.toggle('is-open', open);
     if (button) button.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (panel) panel.setAttribute('aria-hidden', open || !mobileMenu() ? 'false' : 'true');
-    if (open && mobileMenu() && window.NFTiDigitize && button) {
-      window.NFTiDigitize.reveal(button.querySelector('span') || button);
-    }
   }
 
   function openCurrentGroup() {

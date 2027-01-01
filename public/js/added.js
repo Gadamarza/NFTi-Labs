@@ -1557,6 +1557,10 @@
     var camRect = cam.getBoundingClientRect();
     var svgRect = svg.getBoundingClientRect();
     cam.style.transform = prev || 'translate(0px, 0px) scale(1)';
+    if (frameRect.width < 2 || frameRect.height < 2 || svgRect.width < 2 || svgRect.height < 2) {
+      orbitGeom = null;
+      return;
+    }
     orbitGeom = {
       frameW: frameRect.width,
       frameH: frameRect.height,
@@ -1567,6 +1571,13 @@
       svgLeft: svgRect.left - camRect.left,
       svgTop: svgRect.top - camRect.top
     };
+  }
+  function orbitGeomCurrent() {
+    var frame = document.getElementById('orbit-frame');
+    if (!frame) return false;
+    var rect = frame.getBoundingClientRect();
+    if (!orbitGeom) return false;
+    return Math.abs(orbitGeom.frameW - rect.width) < 0.5 && Math.abs(orbitGeom.frameH - rect.height) < 0.5;
   }
 
   function slotHitsLabels() {
@@ -1590,7 +1601,7 @@
     var svg = document.getElementById('did-orbit');
     var slot = document.getElementById('orbit-slot');
     if (!cam || !svg) return;
-    if (!orbitGeom) measureOrbit();
+    if (!orbitGeomCurrent()) measureOrbit();
     if (reduced || zoom <= 0.001 || !orbitGeom) {
       cam.style.transform = 'translate(0px, 0px) scale(1)';
       cam.style.opacity = '1';
@@ -1603,11 +1614,12 @@
     var scale = 1 + (window.innerWidth < 800 ? 0.42 : 0.55) * zoom;
     var targetX = g.camW / 2;
     var targetY = g.camH / 2;
-    if (clearSlot && slot) {
+    var frame = document.getElementById('orbit-frame');
+    if (clearSlot && slot && frame) {
       slot.style.transform = 'translate(-50%, calc(-50% + ' + (zoom * 54).toFixed(1) + 'px))';
       var slotRect = slot.getBoundingClientRect();
-      var camRect = cam.getBoundingClientRect();
-      targetY = Math.max(36, slotRect.top - camRect.top - 36);
+      var frameRect = frame.getBoundingClientRect();
+      targetY = Math.max(36, slotRect.top - frameRect.top - 36);
     } else if (slot) {
       slot.style.transform = 'translate(-50%, -50%)';
     }
@@ -1627,16 +1639,20 @@
     }
   }
 
-  function paintScene(index, sceneT, zoom) {
+  function paintScene(index, sceneT, zoom, leavePrev) {
     var scenes = document.querySelectorAll('.orbit-scene');
+    var prevShown = leavePrev || 0;
     scenes.forEach(function (scene) {
-      var mine = Number(scene.getAttribute('data-scene')) === index;
-      var shown = mine ? sceneT : 0;
-      scene.style.opacity = String(shown > 0.92 ? 1 : shown);
+      var sceneIndex = Number(scene.getAttribute('data-scene'));
+      var mine = sceneIndex === index;
+      var shown = mine ? sceneT : (sceneIndex === index - 1 ? prevShown : 0);
+      scene.style.opacity = String(shown);
+      scene.style.visibility = shown > 0.02 ? 'visible' : 'hidden';
       scene.style.transform = scene.classList.contains('id-scene')
         ? 'translateY(calc(-50% + ' + ((1 - shown) * 12).toFixed(1) + 'px))'
         : 'translateY(' + ((1 - shown) * 12).toFixed(1) + 'px)';
       scene.style.pointerEvents = shown > 0.6 ? 'auto' : 'none';
+      scene.setAttribute('aria-hidden', shown > 0.6 ? 'false' : 'true');
       if (!mine) return;
       scene.querySelectorAll('[data-beat]').forEach(function (el) {
         var beat = Number(el.getAttribute('data-beat'));
@@ -1648,12 +1664,14 @@
       });
     });
     var core = document.querySelector('.did-core');
+    var coreHide = Math.max(sceneT, prevShown);
     if (core) {
-      core.style.opacity = String(1 - sceneT);
-      core.style.transform = 'scale(' + (1 - 0.28 * sceneT).toFixed(3) + ')';
+      core.style.opacity = String(Math.max(0, 1 - coreHide));
+      core.style.visibility = coreHide > 0.98 ? 'hidden' : 'visible';
+      core.style.transform = 'scale(' + (1 - 0.28 * coreHide).toFixed(3) + ')';
     }
     var stage = document.querySelector('.orbit-stage');
-    if (stage) stage.classList.toggle('is-scene', sceneT > 0.08 && (reduced || zoom > 0.2));
+    if (stage) stage.classList.toggle('is-scene', coreHide > 0.08 && (reduced || zoom > 0.2));
   }
 
   function driveOrbit(phaseAttr, travel, local) {
@@ -1673,30 +1691,27 @@
     var travel = 0;
     var zoom = 0;
     var sceneT = 0;
-    if (local < 0.18) {
+    var leavePrev = 0;
+    if (current === 0 && local < 0.001) {
+      travel = 0;
+      zoom = 0;
+      sceneT = 0;
+    } else if (local < 0.18) {
       travel = ease(local / 0.18);
+      if (current > 0) leavePrev = 1 - travel;
     } else if (local < 0.38) {
       travel = 1;
       zoom = ease((local - 0.18) / 0.2);
-    } else if (local < 0.78) {
-      travel = 1;
-      zoom = 1;
-      sceneT = ease((local - 0.38) / 0.4);
     } else {
       travel = 1;
-      zoom = 1 - ease((local - 0.78) / 0.22);
-      sceneT = 1 - ease((local - 0.78) / 0.16);
-    }
-    if (current === stages.length - 1 && local > 0.72) {
-      var leave = ease((local - 0.72) / 0.26);
-      zoom = 1 - leave;
-      sceneT = 1 - leave;
+      zoom = 1;
+      sceneT = ease(Math.min(1, (local - 0.38) / 0.4));
     }
     var active = stages[current];
     showStage(active, current);
     driveOrbit(active.getAttribute('data-phase'), travel, local);
-    applyCamera(current, reduced ? 0 : zoom, sceneT > 0.15);
-    paintScene(current, sceneT, reduced ? 1 : zoom);
+    applyCamera(current, reduced ? 0 : zoom, sceneT > 0.15 || leavePrev > 0.15);
+    paintScene(current, sceneT, reduced ? 1 : zoom, leavePrev);
     if (reduced) applyCamera(current, 0, false);
   }
   var orbitPlayer = null;
@@ -1710,6 +1725,12 @@
       return;
     }
     if (track && hold) {
+      var pinRect = hold.getBoundingClientRect();
+      var storyEngaged = pinRect.top <= 12 && pinRect.bottom >= viewportHeight() * 0.55;
+      if (!orbitPlayer && !storyEngaged) {
+        renderOrbit(0, 0);
+        return;
+      }
       if (!orbitPlayer) orbitPlayer = createStagePlayer(track, hold, stages.length, renderOrbit);
       orbitPlayer.syncFromScroll();
       var rect2 = track.getBoundingClientRect();
@@ -1742,6 +1763,13 @@
     update();
     rafScroll(update);
     window.addEventListener('resize', function () { if (ignoreToolbarResize()) return; measureOrbit(); update(); });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { measureOrbit(); update(); });
+    }
+    requestAnimationFrame(function () {
+      measureOrbit();
+      update();
+    });
   }
 
   var tokStory = document.getElementById('tok-story');
