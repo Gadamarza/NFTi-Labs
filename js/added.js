@@ -218,14 +218,15 @@
     'Same lender or another lender in the network'
   ];
 
-  function paintNarration(nowId, nextId, countId, steps, index, local, blendAt) {
+  function paintNarration(nowId, nextId, countId, steps, index, local, blendAt, fadeUntil) {
     var now = document.getElementById(nowId);
     var upcoming = document.getElementById(nextId);
     var count = document.getElementById(countId);
     if (!now || !count) return;
     var fade = 0;
-    if (!reduced && index > 0 && local < 0.28) {
-      fade = 1 - Math.max(0, Math.min(1, local / 0.28));
+    var fadeWindow = fadeUntil || 0.28;
+    if (!reduced && index > 0 && local < fadeWindow) {
+      fade = 1 - Math.max(0, Math.min(1, local / fadeWindow));
     }
     var prev = steps[Math.max(0, index - 1)];
     var cur = steps[index];
@@ -348,7 +349,7 @@
   function stageAnimMs(storyId, index) {
     var table = {
       'las-story': { 1: 1900, 2: 1700, 3: 1600, 5: 1800 },
-      'los-story': { 1: 11000, 2: 2400 },
+      'los-story': { 1: 18000, 2: 2400 },
       'orbit-story': { 3: 1800, 4: 1800 },
       'tok-story': { 4: 1700 },
       'docs-story': { 0: 2800, 1: 2000 },
@@ -950,6 +951,7 @@
     ];
     var losDocGrid = document.getElementById('los-docgrid');
     var losDocChips = [];
+    var losDocUnits = 0;
     if (losDocGrid) {
       losDocSections.forEach(function (section, s) {
         var tile = document.createElement('article');
@@ -967,8 +969,16 @@
           chip.textContent = name;
           chip.setAttribute('data-doc', section[0]);
           list.appendChild(chip);
-          losDocChips.push({ el: chip, section: s, index: i, chase: name === 'Bank Statement' || name === 'Credit Report' || name === 'Title Commitment' || name === 'Promissory Note' });
+          losDocChips.push({
+            el: chip,
+            section: s,
+            index: i,
+            unit: losDocUnits,
+            chase: name === 'Bank Statement' || name === 'Credit Report' || name === 'Title Commitment' || name === 'Promissory Note'
+          });
+          losDocUnits += 1;
         });
+        losDocUnits += 2.4;
         tile.appendChild(list);
         losDocGrid.appendChild(tile);
       });
@@ -1052,6 +1062,10 @@
 
       var process = document.getElementById('los-process');
       var processOn = paperSpan(p, 1.02, 1.12) * (1 - paperSpan(p, 1.16, 1.26));
+      var docPhase = 0;
+      if (p >= 1 && p < 2) docPhase = paperSpan(p, 1, 1.05);
+      else if (p >= 2 && p < 2.12) docPhase = 1 - paperSpan(p, 2, 2.12);
+      if (docPhase > 0.2) processOn = 0;
       if (process) {
         process.style.width = Math.min(L.w - 8, 320) + 'px';
         var processH = process.offsetHeight || 88;
@@ -1061,23 +1075,34 @@
         paperPlace(process, (L.w - Math.min(L.w - 8, 320)) / 2, processY, 1, processOn);
       }
       var taskPhase = 0;
-      var docPhase = paperSpan(p, 1.02, 1.12) * (1 - paperSpan(p, 2.02, 2.14));
       if (docPhase > 0) {
         paperPlace(file, fileX, fileY, 1, 1 - docPhase);
       }
-      if (losPin) losPin.classList.toggle('is-docs', docPhase > 0.4);
+      if (losPin) {
+        var docsOn = docPhase > 0.35;
+        if (losPin.classList.contains('is-docs') !== docsOn) {
+          losPin.classList.toggle('is-docs', docsOn);
+          measureLos();
+          L = losLayout;
+        }
+      }
       if (losDocGrid) {
         losDocGrid.style.opacity = String(docPhase);
-        var localDoc = Math.max(0, Math.min(1, p - 1));
-        var appear = paperClamp(localDoc / 0.08);
-        var work = paperClamp((localDoc - 0.1) / 0.84);
+        var localDoc = p >= 2 ? 1 : Math.max(0, Math.min(1, p - 1));
+        var appear = paperClamp(localDoc / 0.07);
+        var work = paperClamp((localDoc - 0.09) / 0.86);
         var tiles = losDocGrid.querySelectorAll('.los-doc-tile');
         var cols = L.w < 720 ? 2 : 4;
         var rows = L.w < 720 ? 4 : 2;
         var gap = 6;
         var tileW = (L.w - gap * (cols - 1)) / cols;
         var tileH = (L.h - gap * (rows - 1)) / rows;
-        var receivedTotal = 0;
+        var currentOrder = -1;
+        losDocChips.forEach(function (item, order) {
+          var at = item.unit / Math.max(1, losDocUnits);
+          var receivedAt = at + (item.chase ? 0.02 : 0);
+          if (currentOrder < 0 && work < receivedAt) currentOrder = order;
+        });
         tiles.forEach(function (tile, s) {
           var col = s % cols;
           var row = Math.floor(s / cols);
@@ -1093,26 +1118,33 @@
             var order = 0;
             for (var k = 0; k < s; k++) order += losDocSections[k][1].length;
             order += i;
-            var at = order / Math.max(1, losDocChips.length);
-            var chase = losDocChips[order] && losDocChips[order].chase;
-            var requested = chase && work > at - 0.035 && work < at + 0.012;
-            var received = work >= at + (chase ? 0.012 : 0);
+            var item = losDocChips[order];
+            var at = item.unit / Math.max(1, losDocUnits);
+            var requested = item.chase && work > at - 0.03 && work < at + 0.02;
+            var received = work >= at + (item.chase ? 0.02 : 0);
             chip.classList.toggle('is-requested', requested && !received);
             chip.classList.toggle('is-received', received);
+            chip.classList.toggle('is-current', order === currentOrder && work > 0 && !received);
             if (received) got += 1;
           });
-          receivedTotal += got;
           var counter = tile.querySelector('header span');
           if (counter) counter.textContent = got + '/' + chips.length + ' received';
-          tile.classList.toggle('is-active', work > 0 && receivedTotal < losDocChips.length && got < chips.length && (s === 0 || tiles[s - 1].querySelectorAll('.los-doc-chips i.is-received').length === tiles[s - 1].querySelectorAll('.los-doc-chips i').length));
+          var sectionDone = got === chips.length;
+          var prevDone = s === 0 || tiles[s - 1].querySelectorAll('.los-doc-chips i.is-received').length === tiles[s - 1].querySelectorAll('.los-doc-chips i').length;
+          tile.classList.toggle('is-active', work > 0 && !sectionDone && prevDone);
+          tile.classList.toggle('is-done', sectionDone && work > 0);
         });
         var mark = losDocGrid.querySelector('.los-doc-rocky');
         if (mark) {
           var active = losDocGrid.querySelector('.los-doc-tile.is-active') || tiles[tiles.length - 1];
           var ax = active ? active.offsetLeft : 0;
           var ay = active ? active.offsetTop : 0;
+          var aw = active ? active.offsetWidth : 0;
+          var ah = active ? active.offsetHeight : 0;
+          var mw = mark.offsetWidth || 72;
+          var mh = mark.offsetHeight || 22;
           mark.style.opacity = String(docPhase * (work > 0 ? 1 : 0));
-          mark.style.transform = 'translate(' + (ax + 8).toFixed(1) + 'px,' + (ay + 6).toFixed(1) + 'px)';
+          mark.style.transform = 'translate(' + (ax + Math.max(6, aw - mw - 6)).toFixed(1) + 'px,' + (ay + Math.max(6, ah - mh - 6)).toFixed(1) + 'px)';
         }
       }
       var roles = document.getElementById('los-roles');
@@ -1240,7 +1272,7 @@
         if (decision) decision.classList.toggle('is-on', p > 2.68);
         if (miles && uwOn > 0) miles.style.opacity = String(Math.min(Number(miles.style.opacity || 0), 1 - uwOn * 0.92));
       }
-      paintNarration('los-slide-now', 'los-slide-next', 'los-count', losNarration, index, local, index === 1 || index === 2 ? 0.88 : 0.68);
+      paintNarration('los-slide-now', 'los-slide-next', 'los-count', losNarration, index, local, index === 1 || index === 2 ? 0.88 : 0.68, index === 1 ? 0.07 : 0.28);
     }
     var losPlayer = null;
     function updateLos() {

@@ -1323,29 +1323,34 @@ body.los-page {
   overflow: hidden;
 }
 .los-doc-tile.is-active { border-color: #39FF7A; }
-.los-doc-tile header { display: flex; justify-content: space-between; gap: 0.3rem; align-items: baseline; flex-wrap: wrap; padding-right: 2.4rem; }
-.los-doc-tile header b { color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 0.62rem; font-weight: 600; }
-.los-doc-tile header span { color: #39FF7A; font-family: 'JetBrains Mono', monospace; font-size: 0.46rem; white-space: nowrap; }
+.los-doc-tile.is-done { border-color: rgba(57,255,122,.55); }
+.los-doc-tile header { display: flex; justify-content: space-between; gap: 0.3rem; align-items: baseline; flex-wrap: wrap; }
+.los-doc-tile header b { color: #fff; font-family: 'Space Grotesk', sans-serif; font-size: 0.72rem; font-weight: 600; }
+.los-doc-tile header span { color: #39FF7A; font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; white-space: nowrap; }
+.los-pin.is-docs { padding-bottom: 4.4rem; }
+.los-pin.is-docs .story-copy { min-height: 4.4rem; }
 @media (max-width: 720px) {
-  .los-pin.is-docs { padding-top: calc(3.5rem + 0.2rem); padding-bottom: 3.1rem; }
-  .los-pin.is-docs .story-copy { min-height: 3.7rem; }
-  .los-pin.is-docs .story-slide h2 { font-size: 1.28rem; }
-  .los-pin.is-docs .story-slide p { font-size: 0.78rem; }
+  .los-pin.is-docs { padding-top: calc(3.5rem + 0.15rem); padding-bottom: max(4.8rem, calc(env(safe-area-inset-bottom, 0px) + 3.8rem)); }
+  .los-pin.is-docs .story-copy { min-height: 3.9rem; }
+  .los-pin.is-docs .story-slide h2 { font-size: 1.22rem; }
+  .los-pin.is-docs .story-slide p { font-size: 0.76rem; }
   .los-page .story-copy { min-height: 4.8rem; }
-  .los-doc-tile { padding: 0.14rem 0.16rem; }
-  .los-doc-tile header { padding-right: 0; }
-  .los-doc-tile header b { font-size: 0.5rem; }
+  .los-doc-tile { padding: 0.16rem 0.18rem 0.14rem; }
+  .los-doc-tile header { display: block; }
+  .los-doc-tile header b { display: block; font-size: 0.54rem; line-height: 1.15; }
+  .los-doc-tile header span { display: block; margin-top: 0.04rem; font-size: 0.42rem; }
 }
-.los-doc-chips { display: flex; flex-wrap: wrap; gap: 0.14rem; margin-top: 0.22rem; }
+.los-doc-chips { display: flex; flex-wrap: wrap; gap: 0.16rem; margin-top: 0.28rem; }
 .los-doc-chips i {
   border: 1px solid rgba(168,184,180,.35);
   color: #C9D3D0;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.42rem;
+  font-size: 0.5rem;
   font-style: normal;
-  line-height: 1.15;
-  padding: 0.06rem 0.16rem;
+  line-height: 1.2;
+  padding: 0.08rem 0.2rem;
 }
+.los-doc-chips i.is-current { border-color: #2DA8FF; color: #fff; }
 .los-doc-chips i.is-requested { border-color: #2DA8FF; color: #2DA8FF; }
 .los-doc-chips i.is-requested::after { content: ' · Requested'; }
 .los-doc-chips i.is-received { border-color: #39FF7A; color: #E4EEEA; }
@@ -1356,13 +1361,16 @@ body.los-page {
   top: 0;
   display: flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.22rem;
+  padding: 0.08rem 0.28rem 0.08rem 0.1rem;
+  border: 1px solid #39FF7A;
+  background: #101413;
   opacity: 0;
   z-index: 4;
   pointer-events: none;
 }
-.los-doc-rocky img { width: 1.5rem; height: auto; display: block; }
-.los-doc-rocky span { color: #E4EEEA; font-family: 'JetBrains Mono', monospace; font-size: 0.48rem; }
+.los-doc-rocky img { width: 1.35rem; height: auto; display: block; }
+.los-doc-rocky span { color: #E4EEEA; font-family: 'JetBrains Mono', monospace; font-size: 0.5rem; }
 .los-tasks { position: absolute; left: 0; top: 0; }
 .los-task {
   position: absolute;
@@ -2631,6 +2639,9 @@ html.story-stacked .rocky-pin {
   .story-stack-stage { opacity: 1; transform: none; transition: none; }
 }
 @media (max-width: 720px) {
-  .los-doc-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 0.06rem 0.12rem; margin-top: 0.1rem; }
-  .los-doc-chips i { font-size: 0.32rem; padding: 0; border: 0; line-height: 1.2; }
+  .los-doc-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 0.08rem 0.12rem; margin-top: 0.12rem; }
+  .los-doc-chips i { font-size: 0.36rem; padding: 0.02rem 0; border: 0; line-height: 1.2; }
+  .los-doc-rocky { padding: 0.04rem 0.16rem 0.04rem 0.06rem; }
+  .los-doc-rocky img { width: 1.05rem; }
+  .los-doc-rocky span { font-size: 0.4rem; }
 }
