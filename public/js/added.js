@@ -144,6 +144,18 @@
     ['Post-close', 'Tracking and audit. UNA and UNO are in development.'],
     ['Next loan', 'The same DID re-grants access. Verified data is reused. The public chain receives a hash only.']
   ];
+  var orbitActors = [
+    'Borrower DID · Institution',
+    'Loan officer · Institution',
+    'Originator · Institution',
+    'Processor · Institution',
+    'Underwriter · Institution',
+    'Approver · Institution',
+    'Closer · Institution',
+    'Funder · Institution',
+    'Servicing · Institution',
+    'Same lender or another lender in the network'
+  ];
 
   function paintNarration(nowId, nextId, countId, steps, index, local) {
     var now = document.getElementById(nowId);
@@ -206,6 +218,11 @@
       if (next) next.classList.remove('is-on');
     }
     paintNarration('orbit-slide-now', 'orbit-slide-next', 'orbit-count', orbitNarration, narrIndex, reduced ? 0 : travel);
+    if (actor) {
+      var actorIndex = narrIndex;
+      if (!reduced && narrIndex < orbitNarration.length - 1 && travel > 0.84) actorIndex = narrIndex + 1;
+      actor.textContent = orbitActors[actorIndex];
+    }
     nodes.forEach(function (item, i) {
       var on = i <= litUntil || (phase === 'grant' && travel > 0.92 && i === 0);
       item.node.classList.toggle('is-lit', on);
@@ -494,6 +511,7 @@
       showStage(stages[stages.length - 1], stages.length - 1);
       driveOrbit('next', 1);
       paintNarration('orbit-slide-now', 'orbit-slide-next', 'orbit-count', orbitNarration, orbitNarration.length - 1, 0);
+      if (actor) actor.textContent = orbitActors[orbitActors.length - 1];
       return;
     }
     var track = document.getElementById('orbit-story');
