@@ -130,9 +130,7 @@ h2 .accent {
 .hero-tok {
   position: relative;
   overflow: hidden;
-  background:
-    linear-gradient(115deg, rgba(57,255,122,.07), transparent 34%),
-    #141918;
+  background: #141918;
 }
 .tok-hero-field {
   position: absolute;
@@ -148,23 +146,28 @@ h2 .accent {
 }
 .hero-tok .page-hero-inner { position: relative; z-index: 1; }
 .tok-hero-bar {
+  position: relative;
+  z-index: 0;
   flex: 1 1 0;
   max-width: 36px;
-  background: rgba(126,144,140,.08);
+  background: #1a211f;
   border: 1px solid rgba(126,144,140,.12);
   transform: translateZ(0);
   transform-style: preserve-3d;
-  opacity: 0.72;
+  opacity: 1;
+  box-shadow: none;
 }
 .tok-hero-bar.is-lift {
+  z-index: 3;
   opacity: 1;
-  background: rgba(57,255,122,.10);
-  box-shadow: 0 10px 18px rgba(0,0,0,.28);
+  background: #141918;
+  border-color: rgba(57,255,122,.55);
+  box-shadow: 0 0 0 1px rgba(57,255,122,.35), 0 12px 22px rgba(0,0,0,.45), 0 0 16px rgba(57,255,122,.28);
   transform: translateY(-10px) translateZ(28px) scale(1.04);
 }
-.tok-hero-bar { transition: transform 0.7s ease, opacity 0.7s ease, box-shadow 0.7s ease, background 0.7s ease; }
+.tok-hero-bar { transition: transform 0.7s ease, box-shadow 0.7s ease, background 0.7s ease, border-color 0.7s ease; }
 @media (prefers-reduced-motion: reduce) {
-  .tok-hero-bar, .tok-hero-bar.is-lift { transform: none; box-shadow: none; transition: none; opacity: 0.72; background: rgba(126,144,140,.08); }
+  .tok-hero-bar, .tok-hero-bar.is-lift { transform: none; box-shadow: none; transition: none; opacity: 1; background: #1a211f; z-index: 0; }
 }
 .tok-hero-file { animation: tok-hero-file 7s ease-in-out infinite; }
 .tok-hero-token { animation: tok-hero-token 7s ease-in-out infinite; }
@@ -1396,6 +1399,28 @@ body.las-page {
   70% { transform: translateY(-3px); }
 }
 .las-pick-doc, .las-pick-id { z-index: 5; height: 68px; }
+.las-doc-link {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 2px;
+  background: #39FF7A;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.las-doc-link::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  top: -4px;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid #39FF7A;
+}
+#las-docs { height: auto; }
+#las-docs em { display: block; }
 .las-obj-label {
   position: absolute;
   left: 0;
@@ -3860,12 +3885,35 @@ html.story-stacked .rocky-pin {
   display: flex;
   justify-content: space-between;
   gap: 0.6rem;
-  margin-bottom: 0.55rem;
+  margin: 0 0 0.7rem;
+  padding: 0;
+  position: static;
   color: #7E908C;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   letter-spacing: 0.06em;
 }
+.los-clear-file { overflow: hidden; }
+.los-uw-folder, .los-uw-stamp, .los-uw-doc, .rocky-actor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  color: #E4EEEA;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+}
+.los-uw-folder { border: 0; background: transparent; }
+.los-uw-doc { width: 54px; height: 64px; }
+.rocky-scene { position: absolute; inset: 0; pointer-events: none; }
+.rocky-actor-logo img { width: 56px; height: 56px; object-fit: contain; }
+.orbit-did-badge { top: 4%; }
+.orbit-lens .orbit-slot, .orbit-lens .orbit-scenes { inset: 22% 10% 12%; top: 22%; }
+.how-page .orbit-node-label { font-size: 13px; }
 .los-cond-file header b, .los-cond-count { color: #39FF7A; font-size: 0.86rem; }
 .los-cond {
   position: relative;
@@ -3924,6 +3972,12 @@ html.story-stacked .rocky-pin {
 }
 .los-ready b { top: 38%; font-size: 1.7rem; }
 .los-ready span { top: 58%; color: #39FF7A; font-size: 0.9rem; }
+.los-clear-file .los-checks-sweep {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+}
 .los-checks-sweep { list-style: none; margin: 0; padding: 0; border: 0; background: transparent; }
 .los-checks-sweep li {
   display: grid;
@@ -3972,7 +4026,8 @@ html.story-stacked .rocky-pin {
   padding: 0.3rem;
 }
 .los-mint b, .los-mint em { font-style: normal; font-size: 0.78rem; color: #E4EEEA; font-family: 'JetBrains Mono', monospace; }
-.los-journey span { font-size: 0.78rem; font-family: 'Space Grotesk', sans-serif; }
+.los-journey span { font-size: 0.78rem; font-family: 'Space Grotesk', sans-serif; white-space: normal; line-height: 1.15; }
+.los-scene { opacity: 1; }
 .los-mile-caption { font-size: 0.95rem; }
 .how-page .orbit-pin { padding: calc(3.5rem + 0.7rem) 1.1rem 0.6rem; }
 .how-page .orbit-pin .story-head { padding-top: 0.15rem; margin-bottom: 0.25rem; }
@@ -4032,7 +4087,9 @@ html.story-stacked .rocky-pin {
   align-items: center;
   justify-content: center;
 }
-.orbit-lens .wordless-scene svg { width: 92%; height: 92%; }
+.orbit-lens .wordless-scene svg { width: 88%; height: 78%; }
+.orbit-lens .orbit-scene { opacity: 1 !important; visibility: visible !important; }
+.orbit-did-badge { top: 2%; font-size: 0.68rem; }
 .story-rail-num, .story-rail-name, .story-rail button.is-current .story-rail-name { font-size: 0.82rem; }
 .los-cond em { font-size: 0.86rem; }
 .orbit-connector { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
@@ -4054,7 +4111,9 @@ html.story-stacked .rocky-pin {
   transition: left .28s ease, top .28s ease, opacity .18s ease;
 }
 .story-caption.is-on { opacity: 1; }
-.story-caption.is-swap { opacity: 0.15; }
+.story-caption.is-swap { opacity: 1; }
+.story-caption { opacity: 0; }
+.story-caption.is-on { opacity: 1; }
 .story-caption p { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 0.98rem; line-height: 1.35; color: #E4EEEA; }
 .story-caption-leader {
   position: absolute;
@@ -4063,8 +4122,9 @@ html.story-stacked .rocky-pin {
   height: 1px;
   background: #7E908C;
 }
-.story-caption .story-caption-leader { left: -18px; }
-.story-caption.is-left .story-caption-leader { left: auto; right: -18px; }
+.story-caption .story-caption-leader { left: -28px; }
+.story-caption.is-left .story-caption-leader { left: auto; right: -28px; }
+.story-caption.is-below .story-caption-leader { left: 18px; right: auto; top: -28px; width: 1px; height: 28px; }
 .story-caption-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 900px) {
   .story-caption { position: absolute; left: 0.8rem; right: 0.8rem; bottom: 4.6rem; top: auto; width: auto; max-width: none; }

@@ -295,7 +295,11 @@
         var pick = document.querySelector('.las-type-card.is-choice') || document.getElementById('las-pick-caption') || document.getElementById('las-types');
         return pick || document.getElementById('las-board');
       }
-      return document.querySelector('.las-type-card.is-chosen') || document.getElementById('las-board');
+      var docsCard = document.getElementById('las-docs');
+      if (docsCard && Number(docsCard.style.opacity || 0) > 0.2) {
+        return docsCard.querySelector('[data-doc].is-on') || docsCard;
+      }
+      return document.querySelector('.las-type-card.is-chosen') || document.getElementById('las-account') || document.getElementById('las-board');
     }
     if (story.id === 'tok-story') return document.querySelector('#tok-docs li:not(.is-in)') || document.getElementById('tok-file') || document.getElementById('tok-board');
     if (story.id === 'rocky-story') return document.querySelector('#rocky-board .los-task[style*="opacity: 1"], #rocky-board .los-task') || document.getElementById('rocky-file') || document.getElementById('rocky-board');
@@ -333,6 +337,24 @@
     var stage = story.querySelector('.paper-stage, .orbit-frame, .route-board') || pin;
     var stageBox = stage.getBoundingClientRect();
     var focus = target ? target.getBoundingClientRect() : stageBox;
+    var sceneBounds = null;
+    stage.querySelectorAll('*').forEach(function (node) {
+      if (node.closest('.story-caption')) return;
+      var cs = getComputedStyle(node);
+      var hiddenParent = node.parentElement && node.parentElement !== stage && Number(getComputedStyle(node.parentElement).opacity) < 0.12;
+      if (Number(cs.opacity) < 0.12 || hiddenParent || cs.visibility === 'hidden' || cs.display === 'none') return;
+      var r = node.getBoundingClientRect();
+      if (r.width < 16 || r.height < 12) return;
+      if (r.width > stageBox.width * 0.96 && r.height > stageBox.height * 0.96) return;
+      if (!sceneBounds) sceneBounds = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+      else {
+        sceneBounds.left = Math.min(sceneBounds.left, r.left);
+        sceneBounds.top = Math.min(sceneBounds.top, r.top);
+        sceneBounds.right = Math.max(sceneBounds.right, r.right);
+        sceneBounds.bottom = Math.max(sceneBounds.bottom, r.bottom);
+      }
+    });
+    if (!sceneBounds) sceneBounds = { left: stageBox.left, top: stageBox.top, right: stageBox.right, bottom: stageBox.bottom };
     if (story.id === 'las-story' && window.__nftiLasChoice && window.__nftiLasChoice.index < 0) {
       var cards = Array.prototype.slice.call(document.querySelectorAll('.las-type-card')).filter(function (card) {
         return Number(card.style.opacity || 0) > 0.2 && card.getBoundingClientRect().width > 40;
@@ -349,76 +371,81 @@
         focus = { left: left, top: top, right: right, bottom: bottom, width: right - left, height: bottom - top };
       }
     }
-    var width = Math.min(300, Math.max(210, stageBox.width * 0.28));
+    var width = 260;
+    box.style.width = width + 'px';
     var height = box.offsetHeight || 72;
-    var rail = 12.6 * 16;
-    var minX = Math.max(pinBox.left + rail + 8, 8);
-    var maxX = Math.min(window.innerWidth - width - 12, Math.max(minX, stageBox.right - width));
-    var head = pin.querySelector('.story-head');
-    var headBottom = head ? head.getBoundingClientRect().bottom : pinBox.top + 78;
-    var minY = Math.max(pinBox.top + 78, stageBox.top + 4, headBottom + 8);
-    var maxY = Math.min(window.innerHeight - height - 78, stageBox.bottom - height - 8);
+    var gap = 28;
     var blockers = [];
     stage.querySelectorAll('*').forEach(function (node) {
-      if (node === box || box.contains(node) || node.closest('.story-caption')) return;
+      if (node === target || (target && target.contains && target.contains(node))) return;
       var cs = getComputedStyle(node);
-      if (cs.opacity === '0' || cs.visibility === 'hidden' || cs.display === 'none') return;
+      if (Number(cs.opacity) < 0.12 || cs.visibility === 'hidden' || cs.display === 'none') return;
       var r = node.getBoundingClientRect();
-      if (r.width < 18 || r.height < 14 || r.width > stageBox.width * 0.92) return;
+      if (r.width < 16 || r.height < 12) return;
+      if (r.width > stageBox.width * 0.7 && r.height > stageBox.height * 0.7) return;
+      if (node.tagName === 'svg' || node.tagName === 'g' || node.tagName === 'SVG' || node.tagName === 'G') return;
       blockers.push(r);
     });
-    function hits(x, y) {
+    function overlaps(x, y) {
       var cap = { left: x, right: x + width, top: y, bottom: y + height };
-      if (cap.left < focus.right && cap.right > focus.left && cap.top < focus.bottom && cap.bottom > focus.top) return true;
       for (var i = 0; i < blockers.length; i++) {
         var b = blockers[i];
-        if (cap.left < b.right - 4 && cap.right > b.left + 4 && cap.top < b.bottom - 4 && cap.bottom > b.top + 4) return true;
-      }
-      var controls = document.getElementById('story-controls');
-      if (controls && !controls.hidden) {
-        var c = controls.getBoundingClientRect();
-        if (cap.left < c.right && cap.right > c.left && cap.top < c.bottom && cap.bottom > c.top) return true;
+        if (cap.left < b.right - 2 && cap.right > b.left + 2 && cap.top < b.bottom - 2 && cap.bottom > b.top + 2) return true;
       }
       return false;
     }
-    var midY = Math.max(minY, Math.min(maxY, focus.top + focus.height / 2 - height / 2));
+    var rowLike = focus.height < 84;
+    var yRight = rowLike ? focus.top + focus.height / 2 - height / 2 : focus.top;
     var candidates = [
-      { x: focus.right + 16, y: midY, left: false },
-      { x: focus.left - width - 16, y: midY, left: true },
-      { x: focus.left, y: focus.bottom + 14, left: false },
-      { x: focus.right - width, y: focus.top - height - 14, left: false },
-      { x: maxX, y: maxY, left: false },
-      { x: minX, y: maxY, left: true }
+      { x: focus.right + gap, y: yRight, side: 'right' },
+      { x: focus.left - width - gap, y: yRight, side: 'left' },
+      { x: focus.left, y: focus.bottom + gap, side: 'below' }
     ];
     var chosen = null;
     candidates.forEach(function (cand) {
       if (chosen) return;
-      var x = Math.max(minX, Math.min(maxX, cand.x));
-      var y = Math.max(minY, Math.min(maxY, cand.y));
-      if (!hits(x, y)) chosen = { x: x, y: y, left: cand.left };
+      var x = cand.x;
+      var y = Math.max(8, cand.y);
+      if (x < 8 || x + width > window.innerWidth - 8) return;
+      if (y + height > window.innerHeight - 8) return;
+      if (!overlaps(x, y)) chosen = { x: x, y: y, side: cand.side };
     });
-    if (!chosen) chosen = { x: Math.max(minX, Math.min(maxX, focus.right + 16)), y: maxY, left: false };
+    if (!chosen) {
+      var belowY = focus.bottom + gap;
+      if (belowY + height < window.innerHeight - 8 && !overlaps(focus.left, belowY)) chosen = { x: Math.max(8, focus.left), y: belowY, side: 'below' };
+      else chosen = { x: Math.max(8, Math.min(window.innerWidth - width - 8, focus.right + gap)), y: Math.max(8, focus.top), side: 'right' };
+    }
     var x = chosen.x;
     var y = chosen.y;
-    var placeRight = !chosen.left;
-    captionState.x = captionState.x ? captionState.x + (x - pinBox.left - captionState.x) * 0.28 : x - pinBox.left;
-    captionState.y = captionState.y ? captionState.y + (y - pinBox.top - captionState.y) * 0.28 : y - pinBox.top;
-    if (hits(captionState.x + pinBox.left, captionState.y + pinBox.top)) {
-      captionState.x = x - pinBox.left;
-      captionState.y = y - pinBox.top;
-    }
-    box.style.width = width + 'px';
+    captionState.x = x - pinBox.left;
+    captionState.y = y - pinBox.top;
     box.style.left = captionState.x.toFixed(1) + 'px';
     box.style.top = captionState.y.toFixed(1) + 'px';
     box.style.right = 'auto';
     box.style.bottom = 'auto';
-    box.classList.toggle('is-left', !placeRight);
+    box.classList.toggle('is-left', chosen.side === 'left');
+    box.classList.toggle('is-below', chosen.side === 'below');
     box.classList.add('is-on');
+    box._focal = target;
     var leader = box.querySelector('.story-caption-leader');
     if (leader) {
-      var boxMid = y + height / 2;
-      var targetMid = focus.top + focus.height / 2;
-      leader.style.top = Math.max(12, Math.min(height - 12, targetMid - y)) + 'px';
+      leader.style.width = gap + 'px';
+      if (chosen.side === 'below') {
+        leader.style.top = (-gap) + 'px';
+        leader.style.left = '18px';
+        leader.style.right = 'auto';
+        leader.style.width = '1px';
+        leader.style.height = gap + 'px';
+      } else {
+        leader.style.height = '1px';
+        leader.style.top = Math.max(10, Math.min(height - 10, (focus.top + focus.height / 2) - y)) + 'px';
+        leader.style.left = chosen.side === 'left' ? 'auto' : (-gap) + 'px';
+        leader.style.right = chosen.side === 'left' ? (-gap) + 'px' : 'auto';
+      }
+      var endX = chosen.side === 'left' ? focus.right : chosen.side === 'right' ? focus.right : focus.left + Math.min(24, focus.width / 2);
+      var endY = chosen.side === 'below' ? focus.bottom : focus.top + focus.height / 2;
+      box.dataset.leaderX = endX.toFixed(1);
+      box.dataset.leaderY = endY.toFixed(1);
     }
   }
   window.__nftiAnchorCaption = anchorStoryCaption;
@@ -527,7 +554,7 @@
     return { index: index, local: local };
   }
   var stageAnimTable = {
-    'las-story': { 0: 6200, 1: 1900, 2: 1700, 3: 1600, 5: 1800 },
+    'las-story': { 0: 6200, 1: 4200, 2: 1700, 3: 1600, 5: 1800 },
     'los-story': { 1: 9800, 2: 2400, 3: 7600, 4: 6800, 5: 8200, 7: 8600 },
     'orbit-story': { 0: 4600, 1: 4600, 2: 4600, 3: 4600, 4: 4600, 5: 4600, 6: 4600, 7: 4600, 8: 4600, 9: 4600 },
     'tok-story': { 1: 6400, 4: 1700 },
@@ -1115,12 +1142,63 @@
           pickCursor.classList.remove('is-on');
         }
       }
-      paperPlace(docsCard, desktopTypes && p < 1.7 ? rightX : centerX, centerY, 1, docsOn);
+      var docsClock = window.__nftiLasDocsClock;
+      if (loanPick && p >= 1 && p < 2.2) {
+        if (!docsClock || docsClock.loan !== loanPick.name) {
+          docsClock = window.__nftiLasDocsClock = { loan: loanPick.name, start: performance.now() };
+        }
+      } else if (p < 1 || p >= 2.2) {
+        if (p < 1) window.__nftiLasDocsClock = null;
+      }
+      var docsElapsed = docsClock ? performance.now() - docsClock.start : 0;
+      var docsShown = docsClock ? Math.min(4, 1 + Math.floor(docsElapsed / 1000)) : 0;
+      var docsSettledAt = 3000;
+      var docsHold = Math.max(4000, 1500 + 16 * 200);
+      var docsLeave = 0;
+      if (loanPick && docsCard && p >= 1 && p < 2.15) {
+        var typeCard = typeCards[chosenLoan] || document.getElementById('las-account');
+        var pairTypeW = desktopTypes ? Math.min(220, L.w * 0.28) : Math.min(L.w - 24, 280);
+        var pairDocsW = desktopTypes ? Math.min(280, L.w * 0.34) : Math.min(L.w - 24, 300);
+        var pairGap = desktopTypes ? 64 : 18;
+        var pairW = desktopTypes ? pairTypeW + pairGap + pairDocsW : pairDocsW;
+        var pairX = Math.max(8, (L.w - pairW) / 2);
+        var pairY = Math.max(16, (L.h - 168) / 2);
+        if (typeCard && desktopTypes) {
+          typeCard.style.width = pairTypeW + 'px';
+          typeCard.style.height = '96px';
+          typeCard.style.opacity = String(1 - docsLeave);
+          typeCard.style.transform = 'translate(' + pairX.toFixed(1) + 'px,' + pairY.toFixed(1) + 'px)';
+          typeCard.style.zIndex = '6';
+          var typeEm = typeCard.querySelector('em');
+          if (typeEm) typeEm.textContent = loanPick.name;
+          var typeSpan = typeCard.querySelector('span');
+          if (typeSpan) typeSpan.textContent = 'LOAN TYPE';
+        }
+        docsCard.style.width = pairDocsW + 'px';
+        docsCard.style.height = 'auto';
+        var docsX = desktopTypes ? pairX + pairTypeW + pairGap : pairX;
+        var docsY = desktopTypes ? pairY : pairY + 148;
+        paperPlace(docsCard, docsX + docsLeave * 36, docsY, 1, docsOn * (1 - docsLeave * 0.15));
+        var link = document.getElementById('las-doc-link');
+        if (link && desktopTypes) {
+          link.style.width = (pairGap - 12) + 'px';
+          link.style.transform = 'translate(' + (pairX + pairTypeW + 6).toFixed(1) + 'px,' + (pairY + 64).toFixed(1) + 'px)';
+          link.style.opacity = String(docsOn * (1 - docsLeave));
+        }
+      } else {
+        paperPlace(docsCard, desktopTypes && p < 1.7 ? rightX : centerX, centerY, 1, docsOn);
+        var linkOff = document.getElementById('las-doc-link');
+        if (linkOff) linkOff.style.opacity = '0';
+      }
       if (docsCard) {
         docsCard.style.zIndex = '4';
         docsCard.querySelectorAll('[data-doc]').forEach(function (item, i) {
           if (loanPick && loanPick.docs[i]) item.textContent = loanPick.docs[i];
-          item.classList.toggle('is-on', p > 1.2 + i * 0.12);
+          var on = docsClock ? i < docsShown : p > 1.2 + i * 0.12;
+          item.classList.toggle('is-on', on);
+          item.style.opacity = on ? '1' : '0';
+          if (docsLeave > 0) item.style.transform = 'translateX(' + (docsLeave * 28).toFixed(1) + 'px)';
+          else item.style.transform = '';
         });
       }
       var reviewOn = paperSpan(p, 3.05, 3.3) * (1 - paperSpan(p, 4.02, 4.22));
@@ -1477,6 +1555,35 @@
       lasPlayer.syncFromScroll();
       var lasRect = lasStory.getBoundingClientRect();
       var lasVisible = lasRect.top < viewportHeight() * 0.72 && lasRect.bottom > viewportHeight() * 0.35;
+      var docsClock = window.__nftiLasDocsClock;
+      if (docsClock && window.__nftiLasChoice.index >= 0) {
+        var docsNeed = 3000 + Math.max(4000, 1500 + 16 * 200) + 1200;
+        if (performance.now() - docsClock.start < docsNeed) {
+          lasPlayer.hold();
+          lasPlayer.jumpTo(1.62);
+          renderLas(1, 0.62);
+          if (!window.__nftiLasDocsTick) {
+            window.__nftiLasDocsTick = setInterval(function () {
+              if (!window.__nftiLasDocsClock || !lasPlayer) return;
+              renderLas(1, 0.62);
+            }, 200);
+          }
+          return;
+        }
+        if (window.__nftiLasDocsTick) {
+          clearInterval(window.__nftiLasDocsTick);
+          window.__nftiLasDocsTick = 0;
+        }
+        if (lasPlayer.progress() < 2.05) {
+          var storyEl = document.getElementById('las-story');
+          var pinEl = document.getElementById('las-pin');
+          var scrollable = Math.max(1, storyEl.offsetHeight - pinEl.offsetHeight);
+          var top = storyEl.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo(0, top + scrollable * (2.15 / 8));
+          lasPlayer.jumpTo(2.2);
+          lasPlayer.release();
+        }
+      }
       if (lasVisible && window.__nftiLasChoice.index < 0 && lasPlayer.progress() < 1.02) {
         lasPlayer.hold();
         if (lasPlayer.progress() < 0.2) lasPlayer.jumpTo(0.999);
@@ -1690,8 +1797,10 @@
           L = losLayout;
         }
       }
+      if (index >= 2) docPhase = 0;
       if (losDocGrid) {
         losDocGrid.style.opacity = String(docPhase);
+        losDocGrid.style.visibility = docPhase > 0.05 ? 'visible' : 'hidden';
         var localDoc = p >= 2 ? 1 : Math.max(0, Math.min(1, p - 1));
         var appear = paperClamp(localDoc / 0.05);
         var peelT = paperClamp((localDoc - 0.06) / 0.86);
@@ -1979,14 +2088,15 @@
       var clear = document.getElementById('los-clear-scene');
       var close = document.getElementById('los-close-scene');
       var mile = document.getElementById('los-mile-scene');
-      [cond, clear, close, mile].forEach(function (scene) {
+      var uwScene = document.getElementById('los-uw-scene');
+      [cond, clear, close, mile, uwScene].forEach(function (scene) {
         if (!scene) return;
         scene.hidden = true;
         scene.style.opacity = '0';
       });
       var roles = document.getElementById('los-roles');
       var miles = document.getElementById('los-miles');
-      if (index === 3 || index === 4 || index === 5 || index === 7) {
+      if (index === 2 || index === 3 || index === 4 || index === 5 || index === 7) {
         if (roles) roles.style.opacity = '0';
         if (miles) miles.style.opacity = '0';
         if (file) file.style.opacity = '0';
@@ -1995,6 +2105,7 @@
         var uwCard = document.getElementById('los-uw');
         if (uwCard) uwCard.style.opacity = '0';
       }
+      if (index === 2) paintUwScene(local, L, narrow, file);
       if (index === 3 && cond) paintCondScene(local, L, narrow, file);
       if (index === 4 && clear) paintClearScene(local, L, narrow, file);
       if (index === 5 && close) paintCloseScene(local, L, narrow, file, fileX, fileY);
@@ -2012,6 +2123,49 @@
       var h = L.h * (narrow ? 0.92 : 0.8);
       return { x: (L.w - w) / 2, y: (L.h - h) / 2, w: w, h: h };
     }
+    function paintUwScene(local, L, narrow, file) {
+      var scene = document.getElementById('los-uw-scene');
+      if (!scene) return;
+      showScene(scene);
+      if (file) file.style.opacity = '0';
+      var uw = document.getElementById('los-uw');
+      if (uw) uw.style.opacity = '0';
+      var box = sceneBox(L, narrow);
+      var folder = document.getElementById('los-uw-folder');
+      var officer = document.getElementById('los-uw-officer');
+      var rocky = document.getElementById('los-uw-rocky');
+      var folderW = narrow ? 150 : 210;
+      var folderH = narrow ? 120 : 156;
+      var folderX = box.x + (box.w - folderW) / 2;
+      var folderY = box.y + (box.h - folderH) / 2;
+      if (folder) {
+        folder.style.width = folderW + 'px';
+        folder.style.height = folderH + 'px';
+        paperPlace(folder, folderX, folderY, 1, 1);
+      }
+      if (rocky) {
+        rocky.style.width = '108px';
+        rocky.style.height = '92px';
+        paperPlace(rocky, Math.max(box.x, folderX - 128), folderY + 28, 1, 1);
+      }
+      if (officer) {
+        officer.style.width = '118px';
+        officer.style.height = '108px';
+        paperPlace(officer, Math.min(box.x + box.w - 118, folderX + folderW + 18), folderY + 20, 1, paperClamp(local / 0.2));
+      }
+      scene.querySelectorAll('.los-uw-doc').forEach(function (doc, i) {
+        var on = paperClamp((local - 0.12 - i * 0.1) / 0.12);
+        doc.style.width = '54px';
+        doc.style.height = '64px';
+        paperPlace(doc, folderX + 18 + i * 58, folderY + 42, 1, on);
+      });
+      var stamp = document.getElementById('los-uw-stamp');
+      if (stamp) {
+        stamp.style.width = '72px';
+        stamp.style.height = '72px';
+        paperPlace(stamp, folderX + folderW - 78, folderY + folderH - 78, 1, paperClamp((local - 0.62) / 0.16));
+      }
+    }
     function paintCondScene(local, L, narrow, file) {
       var scene = document.getElementById('los-cond-scene');
       showScene(scene);
@@ -2028,6 +2182,10 @@
         paperPlace(condFile, fileX, fileY, 1, 1);
       }
       var partyFor = [0, 0, 2, 1];
+      var rowBoxes = [];
+      scene.querySelectorAll('.los-cond').forEach(function (row) {
+        rowBoxes.push(row.getBoundingClientRect());
+      });
       var cleared = 0;
       var active = -1;
       scene.querySelectorAll('.los-cond').forEach(function (row, i) {
@@ -2062,7 +2220,13 @@
       scene.querySelectorAll('.los-party').forEach(function (party, i) {
         party.style.width = partyW + 'px';
         party.style.height = partyH + 'px';
-        var y = narrow ? fileY + fileH + 8 : fileY + 18 + i * (partyH + 12);
+        var y = narrow ? fileY + fileH + 8 : fileY + 8 + i * (partyH + 22);
+        if (!narrow && rowBoxes.length === 4) {
+          var boardTop = losBoard.getBoundingClientRect().top;
+          if (i === 0) y = ((rowBoxes[0].top + rowBoxes[1].bottom) / 2) - boardTop - partyH / 2;
+          if (i === 1) y = rowBoxes[3].top - boardTop + rowBoxes[3].height / 2 - partyH / 2;
+          if (i === 2) y = rowBoxes[2].top - boardTop + rowBoxes[2].height / 2 - partyH / 2;
+        }
         var x = narrow ? box.x + i * (partyW + 8) : partyX;
         partyYs.push({ x: x, y: y });
         party.classList.toggle('is-active', active >= 0 && partyFor[active] === i);
@@ -2119,7 +2283,7 @@
       var ring = narrow ? 132 : 200;
       var gauge = document.getElementById('los-gauge');
       var fileW = narrow ? Math.min(box.w, 300) : 332;
-      var fileH = narrow ? 268 : Math.min(box.h - 56, 328);
+      var fileH = narrow ? 292 : 318;
       var groupW = narrow ? fileW : ring + 28 + fileW;
       var groupX = box.x + (box.w - groupW) / 2;
       var groupY = box.y + (narrow ? 0 : Math.max(0, (box.h - fileH - 52) / 2));
@@ -2174,6 +2338,7 @@
         pulse.style.width = '168px';
         pulse.style.height = '64px';
         paperPlace(pulse, Math.min(L.w - 176, fileX + fileW - 168), chipY, 1, 0);
+        pulse.hidden = true;
       }
     }
     function paintCloseScene(local, L, narrow, file) {
@@ -2213,7 +2378,7 @@
       var signed = 0;
       var activeDoc = -1;
       scene.querySelectorAll('.los-sign-doc').forEach(function (doc, i) {
-        var on = paperClamp((local - 0.1 - i * 0.08) / 0.08);
+        var on = 1;
         var draw = paperClamp((local - 0.16 - i * 0.1) / 0.1);
         if (draw >= 1) signed += 1;
         if (draw > 0 && draw < 1) activeDoc = i;
@@ -2221,10 +2386,10 @@
         doc.style.height = docH + 'px';
         var x = fanX + i * (docW + 8);
         var y = fanY + (i === 1 ? 0 : 10);
-        var stack = paperClamp((local - 0.7) / 0.1);
+        var stack = paperClamp((local - 0.78) / 0.08);
         x = paperLerp(x, box.x + box.w / 2 - docW / 2, stack);
         y = paperLerp(y, fanY + 18, stack);
-        var hide = paperClamp((local - 0.82) / 0.08);
+        var hide = paperClamp((local - 0.9) / 0.06);
         paperPlace(doc, x, y, paperLerp(1, 0.72, stack), on * (1 - hide));
         doc.style.zIndex = String(4 + i);
         var line = doc.querySelector('.los-sign-line');
@@ -2249,7 +2414,7 @@
       if (home) {
         home.style.width = (narrow ? 84 : 108) + 'px';
         home.style.height = (narrow ? 96 : 118) + 'px';
-        paperPlace(home, homeX, homeY, 1, later * (1 - paperClamp((local - 0.78) / 0.08)));
+        paperPlace(home, homeX, Math.min(box.y + box.h - 120, homeY), 1, Math.max(later, local > 0.42 ? 1 : 0) * (1 - paperClamp((local - 0.9) / 0.06)));
       }
       var deed = scene.querySelector('[data-sign="dot"]');
       if (deed && local > 0.5 && local < 0.7) {
@@ -2293,7 +2458,7 @@
       var stops = journey.querySelectorAll('[data-mile-stop]');
       var travel = paperClamp(local / 0.62);
       var journeyW = narrow ? Math.min(box.w, 168) : box.w;
-      var journeyH = narrow ? Math.min(box.h - 150, 280) : 78;
+      var journeyH = narrow ? Math.min(box.h - 150, 280) : 92;
       journey.style.width = journeyW + 'px';
       journey.style.height = journeyH + 'px';
       paperPlace(journey, box.x + (box.w - journeyW) / 2, box.y, 1, 1 - paperClamp((local - 0.78) / 0.08));
@@ -2303,8 +2468,9 @@
           stop.style.left = '28px';
           stop.style.top = (6 + i * ((journeyH - 20) / 6)) + 'px';
         } else {
-          stop.style.left = (i * ((journeyW - 118) / 6)) + 'px';
-          stop.style.top = (i % 2 === 0 ? 36 : 4) + 'px';
+          stop.style.left = (8 + i * ((journeyW - 16) / 7)) + 'px';
+          stop.style.top = (i % 2 === 0 ? 48 : 6) + 'px';
+          stop.style.width = Math.max(72, (journeyW / 7) - 8) + 'px';
         }
       });
       var lineFill = journey.querySelector('.los-journey-line b');
@@ -2321,15 +2487,16 @@
       }
       var minted = 0;
       scene.querySelectorAll('.los-mint').forEach(function (token, i) {
-        var on = travel >= (i + 0.35) / 6 && local < 0.76;
-        if (travel >= (i + 0.2) / 6) minted = i + 1;
+        var on = travel >= (i + 0.15) / 7 && local < 0.84;
+        if (travel >= (i + 0.1) / 7) minted = i + 1;
         token.style.width = narrow ? '72px' : '78px';
-        var x = narrow ? box.x + box.w - 78 : box.x + i * ((box.w - 78) / 6);
-        var y = narrow ? box.y + 8 + i * 34 : box.y + 86;
+        token.style.height = '52px';
+        var x = narrow ? box.x + box.w - 78 : box.x + 8 + i * ((box.w - 86) / 7);
+        var y = narrow ? box.y + 8 + i * 34 : box.y + 108;
         paperPlace(token, x, y, 1, on ? 1 : 0);
         if (on) losBurst(token, 'mint-' + i);
       });
-      var midY = box.y + (narrow ? journeyH + 12 : 168);
+      var midY = box.y + (narrow ? journeyH + 12 : 188);
       var history = document.getElementById('los-history');
       var histW = narrow ? 132 : 176;
       if (history) {
@@ -2356,7 +2523,7 @@
       scene.querySelectorAll('.los-glance').forEach(function (glance, i) {
         glance.style.width = '112px';
         glance.style.height = '78px';
-        paperPlace(glance, (L.w - 360) / 2 + i * 124, box.y + box.h - 86, 1, paperClamp((local - 0.86 - i * 0.02) / 0.06));
+        paperPlace(glance, (L.w - 360) / 2 + i * 124, box.y + box.h - 118, 1, paperClamp((local - 0.86 - i * 0.02) / 0.06));
       });
       var caption = document.getElementById('los-mile-caption');
       if (caption) {
@@ -2468,7 +2635,7 @@
     var head = document.getElementById('orbit-head');
     if (!frame || !svg || !pin || !head) return;
     var nextOn = document.getElementById('orbit-next') && document.getElementById('orbit-next').classList.contains('is-on');
-    var vb = nextOn ? [16, 24, 488, 424] : [36, 28, 448, 332];
+    var vb = nextOn ? [0, 16, 520, 440] : [0, 8, 520, 360];
     svg.setAttribute('viewBox', vb.join(' '));
     var availW = Math.max(180, frame.clientWidth - 8);
     var captionReserve = window.innerWidth < 901 ? 78 : 0;
@@ -2577,7 +2744,9 @@
       scene.style.opacity = String(shown);
       scene.style.visibility = shown > 0.02 ? 'visible' : 'hidden';
       var mobileMini = scene.classList.contains('mini-scene') && window.innerWidth <= 800;
-      scene.style.transform = scene.classList.contains('id-scene')
+      scene.style.transform = scene.closest('.orbit-lens')
+        ? 'none'
+        : scene.classList.contains('id-scene')
         ? 'translateY(calc(-50% + ' + ((1 - shown) * 12).toFixed(1) + 'px))'
         : mobileMini
           ? 'translate(-50%, calc(-50% + ' + ((1 - shown) * 12).toFixed(1) + 'px))'
@@ -3169,6 +3338,30 @@
       card.classList.toggle('is-proof', !!done && on > 0.55);
       card.style.zIndex = '6';
     }
+    function paintRockyScene(index, local, L, narrow) {
+      var scene = document.getElementById('rocky-scene');
+      if (!scene) return;
+      if (window.NFTiScene) window.NFTiScene.mount(scene);
+      var actors = {};
+      scene.querySelectorAll('[data-rocky-actor]').forEach(function (node) { actors[node.getAttribute('data-rocky-actor')] = node; });
+      var left = narrow ? 8 : Math.max(12, L.w * 0.06);
+      var mid = L.w * 0.34;
+      var baseY = Math.max(24, L.h * 0.28);
+      function put(name, x, y, on) {
+        var node = actors[name];
+        if (!node) return;
+        node.style.width = '92px';
+        node.style.height = '88px';
+        paperPlace(node, x, y, 1, on);
+      }
+      put('folder', left, baseY, 1);
+      put('rocky', left + 150, baseY, 1);
+      put('borrower', left, baseY + 130, 1);
+      put('va', left + 300, baseY + 130, index >= 1 ? 1 : 0);
+      put('dd214', left + 150, baseY + 130, index >= 1 ? 1 : 0);
+      put('coe', left + 40, baseY + 8, index >= 3 ? 1 : 0);
+      put('proof', left + 78, baseY + 62, index >= 4 ? 1 : 0);
+    }
     function renderRocky(index, local) {
       if (!rockyLayout || rockyLayout.w !== rockyBoard.clientWidth || rockyLayout.h !== rockyBoard.clientHeight) measureRocky();
       var p = index + local;
@@ -3185,8 +3378,9 @@
       file.style.height = cardH + 'px';
       var fileX = narrow ? (L.w - cardW) / 2 : Math.max(8, (L.w - cardW - 250) / 2);
       var fileY = narrow ? 8 : Math.max(12, (L.h - cardH) / 2 - 24);
-      paperPlace(file, fileX, fileY, 1, 1);
+      paperPlace(file, fileX, fileY, 1, 0);
       file.style.zIndex = '4';
+      paintRockyScene(index, local, L, narrow);
       file.querySelector('[data-rocky="file"]').classList.toggle('is-on', p > 0.15);
       file.querySelector('[data-rocky="ask"]').classList.toggle('is-on', p > 1.35);
       file.querySelector('[data-rocky="coe"]').classList.toggle('is-on', p > 3.35);
@@ -3846,8 +4040,10 @@
       placeOverlays(story);
       endOverlay.hidden = true;
       var lasCount = document.getElementById('las-count');
-      var lasOnChoice = activeStory && activeStory.id === 'las-story' && lasCount && /^1\s*\//.test(lasCount.textContent || '');
-      playOverlay.hidden = !!lasOnChoice;
+      var pinNow = activeStory && storyPin(activeStory);
+      var pinBox = pinNow && pinNow.getBoundingClientRect();
+      var pinVisible = pinBox && pinBox.top < 80 && pinBox.bottom > window.innerHeight * 0.6;
+      playOverlay.hidden = !!pinVisible;
     }
     function showEndOverlay(story) {
       placeOverlays(story);
@@ -4705,6 +4901,7 @@
       for (var i = 0; i < count; i++) {
         var bar = document.createElement('i');
         bar.className = 'tok-hero-bar';
+        bar.classList.remove('is-lift');
         field.appendChild(bar);
       }
     }
@@ -4717,7 +4914,10 @@
     var running = false;
     var visible = true;
     function clearLift() {
-      bars.forEach(function (bar) { bar.classList.remove('is-lift'); });
+      field.querySelectorAll('.tok-hero-bar').forEach(function (bar) {
+        bar.classList.remove('is-lift');
+        bar.style.boxShadow = 'none';
+      });
     }
     function step() {
       if (!running || !visible || document.hidden) return;
@@ -4732,7 +4932,10 @@
       }
       (function (bar) {
         bar.classList.add('is-lift');
-        window.setTimeout(function () { bar.classList.remove('is-lift'); }, 1400);
+        window.setTimeout(function () {
+          bar.classList.remove('is-lift');
+          bar.style.boxShadow = '';
+        }, 1400);
       })(bars[index]);
       index += 1;
       timer = window.setTimeout(step, 560);
