@@ -885,21 +885,49 @@ body.tok-page,
 .orbit-stage .story-head { margin-bottom: 0.2rem; }
 .orbit-stage .story-copy { min-height: 4.7rem; }
 .flow-shell.flow-shell-cards { display: block; margin-top: 0.5rem; width: 100%; }
+.how-page .stage {
+  display: flex;
+  grid-template-columns: none;
+  gap: 0;
+  padding: 0 0 1rem;
+}
+.how-page .stage:before,
+.how-page .connector-pulse { display: none; }
+.how-page .stage-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  padding: 1.15rem 1.2rem 1.25rem;
+  box-sizing: border-box;
+}
+.how-page .stage-dot {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  margin: 0 0 0.75rem;
+}
+.how-page .stage-dot svg { width: 18px; height: 18px; }
+.how-page .stage.is-in .stage-dot { box-shadow: 0 0 12px rgba(57,255,122,.28); }
+.how-page .stage-meta { margin-top: 0; }
+.how-page .stage-card h3 { margin-top: 0.3rem; }
+.how-page .stage-card p { max-width: none; }
 @media (min-width: 901px) {
   .how-page .flow-steps {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem 1.25rem;
+    align-items: stretch;
   }
   .how-page .flow-steps .record,
   .how-page .page-body > div > p { grid-column: 1 / -1; }
-  .how-page .stage { padding-bottom: 0; }
-  .how-page .stage:before,
-  .how-page .connector-pulse { display: none; }
-  .how-page .stage-card p { max-width: 38rem; }
+  .how-page .stage { height: 100%; padding-bottom: 0; }
 }
 @media (min-width: 1280px) {
   .how-page .flow-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .how-page .stage[data-stage="Next loan"] { grid-column: 1 / -1; }
+  .how-page .stage[data-stage="Next loan"] .stage-card p { max-width: 46rem; }
 }
 .sec-hash { animation: sec-hash 7s ease-in-out infinite; }
 @keyframes sec-hash {
