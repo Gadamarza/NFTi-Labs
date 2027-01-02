@@ -347,9 +347,9 @@
     return { index: index, local: local };
   }
   var stageAnimTable = {
-    'las-story': { 0: 2400, 1: 1900, 2: 1700, 3: 1600, 5: 1800 },
-    'los-story': { 1: 9800, 2: 2400 },
-    'orbit-story': { 0: 2400, 1: 2400, 2: 2400, 3: 2400, 4: 2400, 5: 2400, 6: 2400, 7: 2400, 8: 2400, 9: 2400 },
+    'las-story': { 0: 6200, 1: 1900, 2: 1700, 3: 1600, 5: 1800 },
+    'los-story': { 1: 9800, 2: 2400, 3: 7600, 4: 6800, 5: 8200, 7: 8600 },
+    'orbit-story': { 0: 4600, 1: 4600, 2: 4600, 3: 4600, 4: 4600, 5: 4600, 6: 4600, 7: 4600, 8: 4600, 9: 4600 },
     'tok-story': { 1: 6400, 4: 1700 },
     'docs-story': { 0: 2800, 1: 2000 },
     'rocky-story': { 2: 1900, 4: 1600 }
@@ -357,11 +357,56 @@
   function stageAnimMs(storyId, index) {
     return (stageAnimTable[storyId] && stageAnimTable[storyId][index]) || 1300;
   }
+  var lasAccountBeats = {
+    card: 420,
+    cards: 4,
+    pauseCards: 1000,
+    select: 700,
+    pauseSelect: 1500,
+    object: 560,
+    gap: 200
+  };
+  function lasAccountAnimMs() {
+    var b = lasAccountBeats;
+    return b.card * b.cards + b.pauseCards + b.select + b.pauseSelect + b.object + b.gap + b.object;
+  }
+  function lasAccountBeat(local) {
+    var b = lasAccountBeats;
+    var ms = Math.max(0, Math.min(1, local)) * lasAccountAnimMs();
+    var cardsEnd = b.card * b.cards;
+    var pauseCardsEnd = cardsEnd + b.pauseCards;
+    var selectEnd = pauseCardsEnd + b.select;
+    var pauseSelectEnd = selectEnd + b.pauseSelect;
+    var docEnd = pauseSelectEnd + b.object;
+    var gapEnd = docEnd + b.gap;
+    var idEnd = gapEnd + b.object;
+    var name = 'cards';
+    if (ms >= idEnd - 1) name = 'settled';
+    else if (ms >= gapEnd) name = 'identity';
+    else if (ms >= docEnd) name = 'gap';
+    else if (ms >= pauseSelectEnd) name = 'agreement';
+    else if (ms >= selectEnd) name = 'pause-select';
+    else if (ms >= pauseCardsEnd) name = 'select';
+    else if (ms >= cardsEnd) name = 'pause-cards';
+    return {
+      ms: ms,
+      name: name,
+      cardsEnd: cardsEnd,
+      pauseCardsEnd: pauseCardsEnd,
+      selectEnd: selectEnd,
+      pauseSelectEnd: pauseSelectEnd,
+      docEnd: docEnd,
+      gapEnd: gapEnd,
+      idEnd: idEnd
+    };
+  }
   var stageSettleTable = {
-    'las-story': { 0: 3000, 6: 2800, 7: 2800 },
-    'los-story': { 1: 2800 },
-    'tok-story': { 1: 2800 },
-    'docs-story': { 0: 2800, 1: 2800 }
+    'las-story': { 0: 5000, 1: 4500, 2: 4500, 3: 4500, 4: 4500, 5: 4500, 6: 4500, 7: 4500 },
+    'los-story': { 0: 4500, 1: 4500, 2: 4500, 3: 5000, 4: 5000, 5: 5000, 6: 4500, 7: 5000 },
+    'orbit-story': { 0: 4500, 1: 4500, 2: 4500, 3: 4500, 4: 4500, 5: 4500, 6: 4500, 7: 4500, 8: 4500, 9: 4500 },
+    'tok-story': { 0: 4500, 1: 4500, 2: 4500, 3: 4500, 4: 4500, 5: 4500, 6: 4500, 7: 4500 },
+    'docs-story': { 0: 4500, 1: 4500, 2: 4500 },
+    'rocky-story': { 0: 4500, 1: 4500, 2: 4500, 3: 4500, 4: 4500 }
   };
   function stageSettleMs(storyId, index) {
     return (stageSettleTable[storyId] && stageSettleTable[storyId][index]) || 0;
@@ -417,7 +462,7 @@
     function runAnimFrame(now) {
       if (!anim || anim.pausedAt) return;
       var t = Math.min(1, (now - anim.start) / anim.duration);
-      var linear = story.id === 'los-story' && anim.duration >= 8000;
+      var linear = (story.id === 'los-story' && anim.duration >= 6400) || (story.id === 'las-story' && anim.toP <= 1.001);
       var eased = linear ? t : (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
       p = anim.from + (anim.toP - anim.from) * eased;
       renderStoryProgress(p, count, render);
@@ -492,6 +537,7 @@
     }
     function syncFromScroll() {
       if (held) return;
+      if (typeof railJumpUntil === 'number' && performance.now() < railJumpUntil) return;
       var next = scrollTarget();
       if (!started) {
         started = true;
@@ -733,31 +779,46 @@
       var typeCards = Array.prototype.slice.call(lasBoard.querySelectorAll('.las-type-card'));
       var chosenLoan = 0;
       var typeCarry = paperSpan(p, 1.02, 1.28) * (1 - paperSpan(p, 1.55, 1.78));
+      var beat = lasAccountBeat(p < 1 ? Math.max(0, p) : 1);
+      var stage0 = p < 1.02;
+      var cardIn = function (i) {
+        if (!stage0) return 1;
+        return paperClamp((beat.ms - i * lasAccountBeats.card) / 280);
+      };
+      var selected = stage0 && beat.ms >= beat.pauseCardsEnd;
+      var selectFade = stage0 ? paperClamp((beat.ms - beat.pauseCardsEnd) / 220) : 0;
+      var leavePick = p < 1.02 ? 1 : 1 - paperSpan(p, 1.02, 1.16);
+      var typeW = 0;
+      var typeH = 0;
+      var fanY = 0;
+      var typesY = 0;
+      var mobileCardY = 0;
       if (desktopTypes) {
         paperPlace(account, centerX, centerY, 1, 0);
         if (types) paperPlace(types, 0, 0, 1, 0);
-        var typeW = Math.min(L.w > 980 ? 168 : 128, (L.w - 36) / 4.35);
-        var typeH = typeW / 0.77;
-        if (typeH > L.h * 0.62) {
-          typeH = L.h * 0.62;
+        typeW = Math.min(L.w > 980 ? 168 : 128, (L.w - 36) / 4.35);
+        typeH = typeW / 0.77;
+        if (typeH > L.h * 0.52) {
+          typeH = L.h * 0.52;
           typeW = typeH * 0.77;
         }
         var fan = Math.min(L.w - typeW - 10, typeW * (L.w > 980 ? 3.6 : 3.2));
         var fanX = (L.w - fan - typeW) / 2;
-        var fanY = Math.max(10, (L.h - typeH) / 2);
+        fanY = Math.max(8, Math.min((L.h - typeH) / 2 - 36, L.h - typeH - 168));
         typeCards.forEach(function (card, i) {
           card.style.width = typeW + 'px';
           card.style.height = typeH + 'px';
-          var lit = p > 0.14 + i * 0.18;
-          var chosen = i === chosenLoan && p > 0.78 && p < 1.02;
+          var arrive = cardIn(i);
+          var lit = arrive > 0.55;
+          var chosen = i === chosenLoan && selected && p < 1.02;
           card.classList.toggle('is-on', lit);
           card.classList.toggle('is-chosen', chosen);
-          card.classList.toggle('is-dim', p > 0.78 && p < 1.02 && i !== chosenLoan);
+          card.classList.toggle('is-dim', selected && p < 1.02 && i !== chosenLoan);
           var x = fanX + (fan / 3) * i;
-          var y = fanY + Math.abs(i - 1.5) * 8;
+          var y = fanY + Math.abs(i - 1.5) * 8 + (1 - arrive) * 16;
           var rot = (i - 1.5) * 5;
-          var op = accountOn;
-          if (p > 0.78 && p < 1.02 && i !== chosenLoan) op = Math.min(op, 0.28);
+          var op = accountOn * arrive;
+          if (selected && p < 1.02 && i !== chosenLoan) op = Math.min(op, 0.28);
           if (p >= 1) {
             op = i === chosenLoan ? Math.max(typeCarry, 0) : 0;
             x = paperLerp(x, Math.max(8, leftX), paperSpan(p, 1.02, 1.28));
@@ -774,43 +835,70 @@
           card.classList.remove('is-chosen', 'is-on');
         });
         var typesW = Math.min(L.w - 8, 320);
-        var typesY = Math.max(4, centerY - 56);
-        var mobileCardY = Math.min(L.h - L.cardH - 4, typesY + 50);
-        paperPlace(account, centerX, mobileCardY, 1, (p < 0.02 ? 1 : accountOn) * (p > 0.78 && p < 1.04 ? 0 : 1));
+        typesY = Math.max(4, centerY - 72);
+        mobileCardY = Math.min(L.h - L.cardH - 4, typesY + 50);
+        paperPlace(account, centerX, mobileCardY, 1, 0);
         if (account) account.style.zIndex = '4';
         if (types) {
           types.style.width = typesW + 'px';
-          paperPlace(types, (L.w - typesW) / 2, typesY, 1, accountOn);
+          paperPlace(types, (L.w - typesW) / 2, typesY, 1, accountOn * leavePick);
           types.querySelectorAll('span').forEach(function (item, i) {
-            item.classList.toggle('is-on', p > 0.16 + i * 0.18);
-            item.classList.toggle('is-chosen', i === 0 && p > 0.78 && p < 1.02);
-            item.classList.toggle('is-dim', p > 0.78 && p < 1.02 && i !== 0);
+            var arrive = cardIn(i);
+            item.style.opacity = String(arrive);
+            item.classList.toggle('is-on', arrive > 0.55);
+            item.classList.toggle('is-chosen', i === 0 && selected && p < 1.02);
+            item.classList.toggle('is-dim', selected && p < 1.02 && i !== 0);
           });
         }
       }
       if (account && desktopTypes) account.style.zIndex = '4';
-      var pickOn = p > 0.78 && p < 1.04 ? paperClamp((p - 0.78) / 0.08) * (1 - paperSpan(p, 1.0, 1.04)) : 0;
       var pickDoc = document.getElementById('las-pick-doc');
+      var pickId = document.getElementById('las-pick-id');
+      var pickDocLabel = document.getElementById('las-pick-doc-label');
+      var pickIdLabel = document.getElementById('las-pick-id-label');
       var pickCaption = document.getElementById('las-pick-caption');
       var pickCursor = document.getElementById('las-pick-cursor');
-      if (pickOn > 0.6) noteStoryKey(lasStory, 0);
+      var docArrive = stage0 ? paperClamp((beat.ms - beat.pauseSelectEnd) / lasAccountBeats.object) : 0;
+      var idArrive = stage0 ? paperClamp((beat.ms - beat.gapEnd) / lasAccountBeats.object) : 0;
+      var captionOn = selected ? selectFade * leavePick : 0;
+      if (stage0 && idArrive >= 0.98) noteStoryKey(lasStory, 0);
+      lasBoard.setAttribute('data-beat', stage0 ? beat.name : '');
+      lasBoard.classList.toggle('is-settled', stage0 && beat.name === 'settled');
+      var objW = Math.min(156, (L.w - 28) / 2);
+      var objH = 68;
+      var rowY = desktopTypes ? Math.min(L.h - objH - 28, fanY + typeH + 18) : Math.min(L.h - objH - 28, typesY + 52);
+      if (rowY < 8) rowY = 8;
+      var docX = desktopTypes ? Math.max(8, L.w / 2 - objW - 8) : (L.w - objW) / 2;
+      var idX = desktopTypes ? Math.min(L.w - objW - 8, L.w / 2 + 8) : (L.w - objW) / 2;
+      var idY = desktopTypes ? rowY : Math.min(L.h - objH - 22, rowY + objH + 22);
       if (pickCaption) {
-        pickCaption.style.opacity = String(pickOn);
+        pickCaption.style.opacity = String(captionOn);
         pickCaption.style.bottom = 'auto';
-        pickCaption.style.top = Math.min(L.h - 22, (desktopTypes ? Math.min(L.h - 86, fanY + typeH + 14) : Math.min(L.h - 78, mobileCardY + L.cardH + 8)) + 80) + 'px';
+        pickCaption.style.top = Math.max(4, rowY - 22) + 'px';
       }
       if (pickDoc) {
-        var docW = Math.min(168, L.w - 16);
-        pickDoc.style.width = docW + 'px';
-        pickDoc.style.height = '72px';
-        var docX = (L.w - docW) / 2;
-        var docY = desktopTypes ? Math.min(L.h - 86, fanY + typeH + 14) : Math.min(L.h - 78, mobileCardY + L.cardH + 8);
-        if (!desktopTypes && docY + 64 > L.h - 28) docY = Math.max(4, L.h - 96);
-        paperPlace(pickDoc, docX, docY, 1, pickOn);
+        pickDoc.style.width = objW + 'px';
+        pickDoc.style.height = objH + 'px';
+        paperPlace(pickDoc, docX, rowY + (1 - docArrive) * 14, 1, docArrive * leavePick);
+      }
+      if (pickDocLabel) {
+        pickDocLabel.style.width = objW + 'px';
+        pickDocLabel.style.transform = 'translate(' + docX.toFixed(1) + 'px,' + (rowY + objH + 4).toFixed(1) + 'px)';
+        pickDocLabel.style.opacity = String(docArrive * leavePick);
+      }
+      if (pickId) {
+        pickId.style.width = objW + 'px';
+        pickId.style.height = objH + 'px';
+        paperPlace(pickId, idX, idY + (1 - idArrive) * 14, 1, idArrive * leavePick);
+      }
+      if (pickIdLabel) {
+        pickIdLabel.style.width = objW + 'px';
+        pickIdLabel.style.transform = 'translate(' + idX.toFixed(1) + 'px,' + (idY + objH + 4).toFixed(1) + 'px)';
+        pickIdLabel.style.opacity = String(idArrive * leavePick);
       }
       if (pickCursor) {
         var anchor = desktopTypes ? typeCards[0] : (types && types.querySelector('[data-type="0"]'));
-        if (anchor && pickOn > 0.2) {
+        if (anchor && selected && beat.ms < beat.selectEnd + 80 && p < 1.02) {
           var boardBox = lasBoard.getBoundingClientRect();
           var cardBox = anchor.getBoundingClientRect();
           var tapX = cardBox.left - boardBox.left + cardBox.width * 0.62;
@@ -824,7 +912,7 @@
             void pickCursor.offsetWidth;
             pickCursor.classList.add('is-on');
           }
-        } else if (pickCursor.dataset.armed === '1' && pickOn <= 0.2) {
+        } else if (pickCursor.dataset.armed === '1' && (!selected || beat.ms >= beat.selectEnd + 80 || p >= 1.02)) {
           pickCursor.dataset.armed = '0';
           pickCursor.classList.remove('is-on');
         }
@@ -1083,6 +1171,13 @@
         id.style.setProperty('--id-scale', String(Math.max(0.12, landed.scale)));
       }
 
+      if (index === 1 && local >= 0.58) noteStoryKey(lasStory, 1);
+      if (index === 2 && local >= 0.96) noteStoryKey(lasStory, 2);
+      if (index === 3 && local >= 0.58) noteStoryKey(lasStory, 3);
+      if (index === 4 && local >= 0.96) noteStoryKey(lasStory, 4);
+      if (index === 5 && local >= 0.98) noteStoryKey(lasStory, 5);
+      if (index === 6 && local >= 0.98) noteStoryKey(lasStory, 6);
+      if (index === 7 && local >= 0.92) noteStoryKey(lasStory, 7);
       paintNarration('las-slide-now', 'las-slide-next', 'las-count', lasNarration, index, local);
     }
     var lasPlayer = null;
@@ -1195,7 +1290,7 @@
       losDocGrid.appendChild(stack);
       var rockyMark = document.createElement('div');
       rockyMark.className = 'los-doc-rocky';
-      rockyMark.innerHTML = '<img src="/assets/rocky-logo-sage.png" alt=""><span>Rocky</span>';
+      rockyMark.innerHTML = '<img src="/assets/rocky-logo-white.png" alt=""><span>Rocky</span>';
       losDocGrid.appendChild(rockyMark);
       var complete = document.createElement('div');
       complete.className = 'los-doc-complete';
@@ -1434,7 +1529,7 @@
           complete.style.opacity = String(finish);
           complete.style.transform = 'translate(-50%, -50%) scale(' + paperLerp(0.92, 1, finish).toFixed(3) + ')';
         }
-        if (finish > 0.7) noteStoryKey(losStory, 1);
+        if (landedCount >= losDocChips.length && finish > 0.98) noteStoryKey(losStory, 1);
       }
       var roles = document.getElementById('los-roles');
       if (roles) {
@@ -1561,7 +1656,229 @@
         if (decision) decision.classList.toggle('is-on', p > 2.68);
         if (miles && uwOn > 0) miles.style.opacity = String(Math.min(Number(miles.style.opacity || 0), 1 - uwOn * 0.92));
       }
+      paintLosScenes(index, local, L, narrow, file, fileX, fileY);
+      if (index === 0 && local >= 0.62) noteStoryKey(losStory, 0);
+      if (index === 2 && local >= 0.72) noteStoryKey(losStory, 2);
+      if (index === 3 && local >= 0.9) noteStoryKey(losStory, 3);
+      if (index === 4 && local >= 0.9) noteStoryKey(losStory, 4);
+      if (index === 5 && local >= 0.92) noteStoryKey(losStory, 5);
+      if (index === 6 && local >= 0.58) noteStoryKey(losStory, 6);
+      if (index === 7 && local >= 0.94) noteStoryKey(losStory, 7);
       paintNarration('los-slide-now', 'los-slide-next', 'los-count', losNarration, index, local, index === 1 || index === 2 ? 0.88 : 0.68, index === 1 ? 0.07 : 0.28);
+    }
+    function losBurst(el, key) {
+      if (!el || !window.NFTiDigitize) return;
+      if (el.dataset.burst === key) return;
+      el.dataset.burst = key;
+      window.NFTiDigitize.burst(el, 'in');
+    }
+    function paintLosScenes(index, local, L, narrow, file, fileX, fileY) {
+      var cond = document.getElementById('los-cond-scene');
+      var clear = document.getElementById('los-clear-scene');
+      var close = document.getElementById('los-close-scene');
+      var mile = document.getElementById('los-mile-scene');
+      [cond, clear, close, mile].forEach(function (scene) {
+        if (!scene) return;
+        scene.hidden = true;
+        scene.style.opacity = '0';
+      });
+      var roles = document.getElementById('los-roles');
+      var miles = document.getElementById('los-miles');
+      if (index === 3 || index === 4 || index === 5 || index === 7) {
+        if (roles) roles.style.opacity = '0';
+        if (miles) miles.style.opacity = '0';
+      }
+      if (index === 3 && cond) paintCondScene(local, L, narrow, file);
+      if (index === 4 && clear) paintClearScene(local, L, narrow, file);
+      if (index === 5 && close) paintCloseScene(local, L, narrow, file, fileX, fileY);
+      if (index === 7 && mile) paintMileScene(local, L, narrow, file);
+    }
+    function showScene(scene) {
+      scene.hidden = false;
+      scene.style.opacity = '1';
+    }
+    function paintCondScene(local, L, narrow, file) {
+      var scene = document.getElementById('los-cond-scene');
+      showScene(scene);
+      var cleared = 0;
+      var cardW = narrow ? Math.min(148, (L.w - 16) / 2) : 156;
+      scene.querySelectorAll('.los-cond').forEach(function (card, i) {
+        var fly = paperClamp((local - i * 0.05) / 0.12);
+        var clearAt = 0.46 + i * 0.08;
+        var done = local > clearAt;
+        if (done) cleared += 1;
+        card.classList.toggle('is-clear', done);
+        card.querySelector('em').textContent = done ? 'Cleared' : 'Open';
+        var x = narrow ? 4 + (i % 2) * (cardW + 6) : Math.max(8, L.w - cardW - 8);
+        var y = narrow ? 78 + Math.floor(i / 2) * 62 : 8 + i * 58;
+        paperPlace(card, x, y + (1 - fly) * 18, 1, fly);
+        card.style.width = cardW + 'px';
+      });
+      var count = document.getElementById('los-cond-count');
+      if (count) {
+        count.textContent = 'Conditions ' + cleared + '/4';
+        count.style.opacity = '1';
+      }
+      var rocky = document.getElementById('los-cond-rocky');
+      var rockyOn = paperClamp((local - 0.22) / 0.08);
+      if (rocky) paperPlace(rocky, narrow ? 8 : 12, narrow ? L.h - 36 : L.h - 42, 1, rockyOn);
+      scene.querySelectorAll('.los-party').forEach(function (party, i) {
+        var on = paperClamp((local - 0.26 - i * 0.04) / 0.08);
+        var x = narrow ? 8 + i * Math.min(110, (L.w - 16) / 3) : 120 + i * 108;
+        paperPlace(party, x, narrow ? L.h - 68 : L.h - 40, 1, on);
+      });
+      scene.querySelectorAll('.los-return').forEach(function (doc, i) {
+        var start = 0.42 + i * 0.08;
+        var t = paperClamp((local - start) / 0.1);
+        var x = paperLerp(narrow ? 20 : L.w * 0.42, narrow ? L.w * 0.35 : L.w * 0.28, t);
+        var y = paperLerp(narrow ? L.h - 90 : L.h - 70, narrow ? 40 : 24, t);
+        paperPlace(doc, x, y, 1, t > 0 && t < 0.96 ? 1 : 0);
+        if (t > 0.82) losBurst(doc, 'cond-' + i);
+      });
+      var lines = document.getElementById('los-cond-lines');
+      if (lines) {
+        lines.setAttribute('viewBox', '0 0 ' + L.w + ' ' + L.h);
+        lines.style.opacity = local > 0.24 && local < 0.7 ? '1' : '0';
+        var draw = paperClamp((local - 0.24) / 0.16);
+        lines.innerHTML = [0, 1, 2].map(function (i) {
+          var x2 = narrow ? 30 + i * 100 : 150 + i * 108;
+          var y2 = narrow ? L.h - 58 : L.h - 30;
+          return '<path d="M28 ' + (L.h - 28) + ' L' + x2 + ' ' + y2 + '" pathLength="100" style="stroke-dasharray:100;stroke-dashoffset:' + ((1 - draw) * 100).toFixed(1) + '"></path>';
+        }).join('');
+      }
+      if (file && local > 0.2) file.style.opacity = '0.92';
+    }
+    function paintClearScene(local, L, narrow) {
+      var scene = document.getElementById('los-clear-scene');
+      showScene(scene);
+      var items = scene.querySelectorAll('#los-checks-sweep li');
+      var done = 0;
+      items.forEach(function (item, i) {
+        var on = local > 0.08 + i * 0.07;
+        item.classList.toggle('is-on', on);
+        if (on) done += 1;
+      });
+      var gauge = document.getElementById('los-gauge');
+      var pct = Math.round((done / items.length) * 100);
+      if (gauge) {
+        gauge.querySelector('b').textContent = pct + '%';
+        gauge.style.setProperty('--ready', String(pct));
+        paperPlace(gauge, narrow ? (L.w - 92) / 2 : 16, narrow ? 8 : 16, 1, 1);
+      }
+      var list = document.getElementById('los-checks-sweep');
+      if (list) {
+        list.style.width = narrow ? (L.w - 16) + 'px' : '168px';
+        paperPlace(list, narrow ? 8 : L.w - 180, narrow ? 108 : 12, 1, 1);
+      }
+      var stamp = document.getElementById('los-clear-stamp');
+      var stampOn = paperClamp((local - 0.62) / 0.12);
+      if (stamp) {
+        paperPlace(stamp, (L.w - 168) / 2, narrow ? L.h - 118 : L.h * 0.42, paperLerp(0.86, 1, stampOn), stampOn);
+        if (stampOn > 0.7) losBurst(stamp, 'clear-stamp');
+      }
+      var pulse = document.getElementById('los-close-pulse');
+      var date = document.getElementById('los-close-date');
+      paperPlace(pulse, narrow ? 8 : 16, L.h - 36, 1, paperClamp((local - 0.74) / 0.08));
+      paperPlace(date, narrow ? L.w - 168 : L.w - 188, L.h - 36, 1, paperClamp((local - 0.8) / 0.08));
+    }
+    function paintCloseScene(local, L, narrow, file) {
+      var scene = document.getElementById('los-close-scene');
+      showScene(scene);
+      scene.querySelectorAll('.los-avatar').forEach(function (avatar, i) {
+        paperPlace(avatar, narrow ? 8 + i * 92 : 12 + i * 100, 8, 1, paperClamp((local - i * 0.05) / 0.08));
+      });
+      scene.querySelectorAll('.los-sign-doc').forEach(function (doc, i) {
+        var on = paperClamp((local - 0.12 - i * 0.08) / 0.1);
+        var draw = paperClamp((local - 0.2 - i * 0.1) / 0.12);
+        doc.style.width = narrow ? Math.min(150, L.w - 16) + 'px' : '150px';
+        var x = narrow ? (L.w - Math.min(150, L.w - 16)) / 2 : 12;
+        var y = narrow ? 48 + i * 52 : 52 + i * 58;
+        paperPlace(doc, x, y, 1, on);
+        var line = doc.querySelector('.los-sign-line');
+        if (line) line.style.transform = 'scaleX(' + draw.toFixed(3) + ')';
+      });
+      var home = document.getElementById('los-close-home');
+      var lien = document.getElementById('los-close-lien');
+      var keys = document.getElementById('los-close-keys');
+      paperPlace(home, narrow ? L.w - 78 : L.w - 92, narrow ? 48 : 28, 1, paperClamp((local - 0.48) / 0.08));
+      paperPlace(lien, narrow ? L.w - 78 : L.w - 92, narrow ? 84 : 68, 1, paperClamp((local - 0.56) / 0.08));
+      var keyT = paperClamp((local - 0.64) / 0.1);
+      paperPlace(keys, paperLerp(narrow ? L.w - 78 : L.w - 92, narrow ? 16 : 24, keyT), paperLerp(narrow ? 120 : 112, narrow ? 28 : 16, keyT), 1, keyT);
+      var pack = document.getElementById('los-sealed-pack');
+      var packT = paperClamp((local - 0.76) / 0.14);
+      if (pack) {
+        pack.style.width = '132px';
+        pack.style.height = '72px';
+        paperPlace(pack, paperLerp((L.w - 132) / 2, narrow ? 8 : L.w - 150, packT), paperLerp(L.h - 88, L.h - 84, packT), paperLerp(1, 0.92, packT), packT);
+        if (packT > 0.4) losBurst(pack, 'close-pack');
+      }
+      if (file) file.style.opacity = String(1 - packT * 0.35);
+    }
+    function paintMileScene(local, L, narrow, file) {
+      var scene = document.getElementById('los-mile-scene');
+      showScene(scene);
+      var journey = document.getElementById('los-journey');
+      var stops = journey.querySelectorAll('[data-mile-stop]');
+      var travel = paperClamp(local / 0.62);
+      journey.style.width = narrow ? '118px' : (L.w - 16) + 'px';
+      journey.style.height = narrow ? (L.h - 92) + 'px' : '54px';
+      paperPlace(journey, 8, 6, 1, 1);
+      stops.forEach(function (stop, i) {
+        stop.classList.toggle('is-on', travel >= i / 6);
+        if (narrow) {
+          stop.style.left = '18px';
+          stop.style.top = (8 + i * ((L.h - 120) / 6)) + 'px';
+        } else {
+          stop.style.left = (8 + i * ((L.w - 48) / 6)) + 'px';
+          stop.style.top = '22px';
+        }
+      });
+      var lineFill = journey.querySelector('.los-journey-line b');
+      if (lineFill) lineFill.style.transform = narrow ? 'scaleY(' + travel.toFixed(3) + ')' : 'scaleX(' + travel.toFixed(3) + ')';
+      var marker = document.getElementById('los-journey-marker');
+      if (marker) {
+        if (narrow) {
+          marker.style.left = '8px';
+          marker.style.top = (8 + travel * (L.h - 120)) + 'px';
+        } else {
+          marker.style.left = (8 + travel * (L.w - 48)) + 'px';
+          marker.style.top = '14px';
+        }
+      }
+      var minted = 0;
+      scene.querySelectorAll('.los-mint').forEach(function (token, i) {
+        var on = travel >= (i + 0.35) / 6 && local < 0.78;
+        if (travel >= (i + 0.2) / 6) minted = i + 1;
+        var x = narrow ? L.w - 86 : 12 + i * Math.min(78, (L.w - 24) / 7);
+        var y = narrow ? 10 + i * 28 : 68;
+        paperPlace(token, x, y, 1, on ? 1 : 0);
+        if (on) losBurst(token, 'mint-' + i);
+      });
+      var history = document.getElementById('los-history');
+      if (history) {
+        history.style.width = narrow ? '92px' : '120px';
+        history.textContent = 'Loan history · ' + Math.min(minted, 7);
+        paperPlace(history, narrow ? 8 : 12, L.h - 78, 1, paperClamp((local - 0.18) / 0.1) * (1 - paperClamp((local - 0.78) / 0.08)));
+      }
+      var home = document.getElementById('los-mile-home');
+      paperPlace(home, narrow ? L.w - 70 : 140, L.h - 74, 1, paperClamp((local - 0.22) / 0.08) * (1 - paperClamp((local - 0.8) / 0.08)));
+      var record = document.getElementById('los-history-record');
+      var seal = paperClamp((local - 0.78) / 0.1);
+      if (record) {
+        record.style.width = '168px';
+        record.style.height = '64px';
+        paperPlace(record, (L.w - 168) / 2, narrow ? L.h - 150 : L.h * 0.38, 1, seal);
+        if (seal > 0.6) losBurst(record, 'mile-record');
+      }
+      scene.querySelectorAll('.los-glance').forEach(function (glance, i) {
+        paperPlace(glance, narrow ? 8 + i * 8 : 16 + i * 118, L.h - 52, 1, paperClamp((local - 0.86 - i * 0.02) / 0.06));
+      });
+      var caption = document.getElementById('los-mile-caption');
+      if (caption) {
+        caption.style.width = Math.min(L.w - 16, 420) + 'px';
+        paperPlace(caption, (L.w - Math.min(L.w - 16, 420)) / 2, L.h - 28, 1, paperClamp((local - 0.9) / 0.06));
+      }
+      if (file) file.style.opacity = String(local > 0.78 ? 0.25 : 0.7);
     }
     var losPlayer = null;
     function updateLos() {
@@ -1672,6 +1989,43 @@
     cam.style.opacity = String(1 - 0.42 * zoom);
   }
 
+  function paintWordlessScene(scene, sceneT) {
+    var beats = scene.querySelectorAll('[data-beat]');
+    beats.forEach(function (el) {
+      var beat = Number(el.getAttribute('data-beat'));
+      var t = paperClamp((sceneT - (beat - 1) * 0.28) / 0.24);
+      el.style.opacity = String(0.15 + 0.85 * t);
+      el.style.transform = 'translateY(' + ((1 - t) * 6).toFixed(1) + 'px)';
+    });
+    var needle = scene.querySelector('.wl-needle');
+    if (needle) needle.style.transform = 'rotate(' + (-50 + paperClamp(sceneT / 0.28) * 70).toFixed(1) + 'deg)';
+    var glass = scene.querySelector('.wl-glass');
+    if (glass) glass.style.transform = 'translate(' + (paperClamp(sceneT / 0.28) * 10).toFixed(1) + 'px, 0)';
+    var stamp = scene.querySelector('.wl-stamp');
+    if (stamp) {
+      var drop = paperClamp((sceneT - 0.28) / 0.22);
+      var squash = drop > 0.82 ? 1 - (drop - 0.82) * 0.8 : 1;
+      stamp.style.transform = 'translateY(' + ((1 - drop) * -28).toFixed(1) + 'px) scaleY(' + squash.toFixed(3) + ')';
+    }
+    var key = scene.querySelector('.wl-key');
+    if (key) key.style.transform = 'translateX(' + (paperClamp(sceneT / 0.3) * 78).toFixed(1) + 'px)';
+    var file = scene.querySelector('.wl-file');
+    if (file) file.style.transform = 'translateX(' + (paperClamp((sceneT - 0.2) / 0.3) * 70).toFixed(1) + 'px)';
+    var deed = scene.querySelector('.wl-deed');
+    if (deed) deed.style.transform = 'translateX(' + (paperClamp((sceneT - 0.28) / 0.24) * 46).toFixed(1) + 'px)';
+    var token = scene.querySelector('.wl-token');
+    if (token) token.style.transform = 'translateX(' + (paperClamp((sceneT - 0.28) / 0.24) * 28).toFixed(1) + 'px)';
+    scene.querySelectorAll('.wl-coin').forEach(function (coin, i) {
+      var t = paperClamp((sceneT - 0.12 - i * 0.22) / 0.2);
+      coin.style.transform = 'translateX(' + (t * 18).toFixed(1) + 'px)';
+    });
+    var block = scene.querySelector('.wl-block');
+    if (block && sceneT > 0.72 && window.NFTiDigitize && block.dataset.burst !== '1') {
+      block.dataset.burst = '1';
+      window.NFTiDigitize.burst(block, 'in');
+    }
+    if (block && sceneT < 0.5) block.dataset.burst = '';
+  }
   function paintScene(index, sceneT, zoom, leavePrev) {
     var scenes = document.querySelectorAll('.orbit-scene');
     var prevShown = leavePrev || 0;
@@ -1690,14 +2044,7 @@
       scene.style.pointerEvents = shown > 0.6 ? 'auto' : 'none';
       scene.setAttribute('aria-hidden', shown > 0.6 ? 'false' : 'true');
       if (!mine) return;
-      scene.querySelectorAll('[data-beat]').forEach(function (el) {
-        var beat = Number(el.getAttribute('data-beat'));
-        var t = paperClamp((sceneT - (beat - 1) * 0.18) / 0.22);
-        el.style.opacity = String(t);
-        el.style.transform = 'translateY(' + ((1 - t) * 8).toFixed(1) + 'px)';
-        if (el.classList.contains('pov-stroke')) el.style.setProperty('--draw', String(t));
-        if (el.matches('li')) el.classList.toggle('is-on', t > 0.85);
-      });
+      paintWordlessScene(scene, sceneT);
     });
     var core = document.querySelector('.did-core');
     var coreHide = Math.max(sceneT, prevShown);
@@ -1753,6 +2100,8 @@
     applyCamera(current, reduced ? 0 : zoom, sceneT > 0.15 || leavePrev > 0.15);
     paintScene(current, sceneT, reduced ? 1 : zoom, leavePrev);
     if (reduced) applyCamera(current, 0, false);
+    var orbitStory = document.getElementById('orbit-story');
+    if (orbitStory && local >= 0.88 && sceneT >= 0.98) noteStoryKey(orbitStory, current);
   }
   var orbitPlayer = null;
   function update() {
@@ -1980,7 +2329,8 @@
       });
       var hashEl = file.querySelector('.tok-hash');
       var hashOn = p >= 2 ? 1 : (index === 1 ? paperClamp((local - 0.86) / 0.05) : 0);
-      if (index === 1 && hashOn > 0.7) noteStoryKey(tokStory, 1);
+      if (index === 1 && hashOn > 0.95) noteStoryKey(tokStory, 1);
+      if (index !== 1 && local >= 0.9) noteStoryKey(tokStory, index);
       if (hashEl) hashEl.style.opacity = String(hashOn * (1 - titleIn));
       if (mint > 0.55) {
         var face = tokenFace;
@@ -2240,6 +2590,11 @@
       var signoff = document.getElementById('rocky-signoff');
       signoff.style.width = Math.min(L.w - 8, 360) + 'px';
       paperPlace(signoff, (L.w - Math.min(L.w - 8, 360)) / 2, Math.max(4, L.h - 58), 1, paperSpan(p, 0.2, 0.45));
+      if (index === 0 && local >= 0.5) noteStoryKey(rockyStory, 0);
+      if (index === 1 && local >= 0.45) noteStoryKey(rockyStory, 1);
+      if (index === 2 && local >= 0.55) noteStoryKey(rockyStory, 2);
+      if (index === 3 && local >= 0.45) noteStoryKey(rockyStory, 3);
+      if (index === 4 && local >= 0.5) noteStoryKey(rockyStory, 4);
       paintNarration('rocky-slide-now', 'rocky-slide-next', 'rocky-count', rockyNarration, index, local);
     }
     var rockyPlayer = null;
@@ -2472,8 +2827,9 @@
       var contrast = paperSpan(p, 2.12, 2.62);
       var shown = Math.round(appear * docsItems.length);
       if (docsTally) docsTally.textContent = String(p >= 1 ? docsItems.length : shown);
-      if (index === 0 && appear > 0.92) noteStoryKey(docsStory, 0);
-      if (index === 1 && compress > 0.92) noteStoryKey(docsStory, 1);
+      if (index === 0 && appear > 0.98) noteStoryKey(docsStory, 0);
+      if (index === 1 && local >= 0.96) noteStoryKey(docsStory, 1);
+      if (index === 2 && contrast > 0.98) noteStoryKey(docsStory, 2);
       if (docsMeter) docsMeter.style.opacity = String(1 - contrast * 0.85);
       docsGroups.forEach(function (group, gi) {
         var layout = L.groups[gi];
@@ -2671,6 +3027,120 @@
         bar = wrap.querySelector('i');
       }
       bar.style.transform = 'scaleX(' + Math.max(0, Math.min(1, ratio)) + ')';
+      paintStoryRail(story, ratio);
+    }
+    function railDesktop() {
+      return window.innerWidth >= 901;
+    }
+    function storyStageIndex(story) {
+      var player = playerFor(story);
+      var count = stageCount(story);
+      if (!player) return 0;
+      var p = player.progress();
+      if (p >= count) return count - 1;
+      if (p <= 0) return 0;
+      var index = Math.floor(p);
+      var local = p - index;
+      if (local <= 0.0001 && index > 0) return index - 1;
+      return Math.min(count - 1, index);
+    }
+    function storyStageLabels(story) {
+      var steps = story && story._narration;
+      if (steps && steps.length) return steps.map(function (step) { return step[0]; });
+      return [];
+    }
+    function mountStoryRail(story) {
+      var pin = storyPin(story);
+      if (!pin || pin.querySelector('.story-rail')) return pin && pin.querySelector('.story-rail');
+      var labels = storyStageLabels(story);
+      var count = stageCount(story);
+      var rail = document.createElement('nav');
+      rail.className = 'story-rail';
+      rail.setAttribute('aria-label', 'Story stages');
+      var line = document.createElement('i');
+      line.className = 'story-rail-line';
+      line.innerHTML = '<b></b>';
+      var list = document.createElement('ol');
+      for (var i = 0; i < count; i++) {
+        var item = document.createElement('li');
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('data-stage', String(i));
+        button.innerHTML = '<span class="story-rail-num">' + (i + 1) + '/' + count + '</span><span class="story-rail-name"></span><i class="story-rail-fill"><b></b></i>';
+        button.querySelector('.story-rail-name').textContent = labels[i] || ('Stage ' + (i + 1));
+        button.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          jumpToStoryStage(story, Number(this.getAttribute('data-stage')));
+        });
+        item.appendChild(button);
+        list.appendChild(item);
+      }
+      rail.appendChild(line);
+      rail.appendChild(list);
+      pin.appendChild(rail);
+      return rail;
+    }
+    function paintStoryRail(story, dwellRatio) {
+      if (!story || !railDesktop()) return;
+      var rail = mountStoryRail(story);
+      if (!rail) return;
+      var count = stageCount(story);
+      var index = storyStageIndex(story);
+      var player = playerFor(story);
+      var p = player ? player.progress() : 0;
+      var local = Math.max(0, Math.min(1, p - index));
+      if (p >= index + 1) local = 1;
+      var fill = typeof dwellRatio === 'number' ? dwellRatio : local;
+      if (autoplay.dwellStory === story && autoplay.dwellTotal) {
+        var elapsed = autoplay.dwellPaused ? autoplay.dwellElapsed : (performance.now() - autoplay.dwellStarted);
+        fill = Math.max(0, Math.min(1, elapsed / autoplay.dwellTotal));
+      }
+      rail.querySelectorAll('button').forEach(function (button, i) {
+        button.classList.toggle('is-done', i < index);
+        button.classList.toggle('is-current', i === index);
+        button.classList.toggle('is-next', i > index);
+        button.setAttribute('aria-current', i === index ? 'step' : 'false');
+        var bar = button.querySelector('.story-rail-fill b');
+        if (bar) bar.style.transform = 'scaleX(' + (i === index ? fill : (i < index ? 1 : 0)) + ')';
+      });
+      var line = rail.querySelector('.story-rail-line b');
+      var advanced = count <= 1 ? 1 : (index + (index === count - 1 ? fill : fill * 0.85)) / (count - 1);
+      if (line) line.style.transform = 'scaleY(' + Math.max(0, Math.min(1, advanced)) + ')';
+    }
+    var railJumpUntil = 0;
+    function jumpToStoryStage(story, index) {
+      var player = playerFor(story);
+      var pin = storyPin(story);
+      if (!player || !pin) return;
+      if (autoplay.playing && autoplay.story === story) pauseInPlace(true, false);
+      autoplay.story = story;
+      autoplay.started = true;
+      autoplay.ended = false;
+      autoplay.holdLeft = 0;
+      stopDwellMeter();
+      player.hold();
+      var count = stageCount(story);
+      index = Math.max(0, Math.min(count - 1, index));
+      player.jumpTo(index + 0.999);
+      var scrollable = Math.max(1, story.offsetHeight - pin.offsetHeight);
+      var top = story.getBoundingClientRect().top + window.scrollY;
+      railJumpUntil = performance.now() + 500;
+      window.scrollTo(0, top + scrollable * ((index + 0.92) / count));
+      hideOverlays();
+      setPlayLabel();
+      paintStoryRail(story, 1);
+      requestAnimationFrame(function () {
+        player.hold();
+        player.jumpTo(index + 0.999);
+        paintStoryRail(story, 1);
+      });
+    }
+    function paintVisibleRails() {
+      if (!railDesktop()) return;
+      storySections.forEach(function (story) {
+        if (storyInView(story)) paintStoryRail(story);
+      });
     }
     function tickDwellMeter(story) {
       function tick(now) {
@@ -3017,6 +3487,7 @@
       if (storyControls) storyControls.hidden = !activeStory || open;
       else storySkip.hidden = !activeStory || open;
       if (storyPlay) storyPlay.hidden = !activeStory || open;
+      paintVisibleRails();
       if (open && autoplay.playing) pauseInPlace(true, false);
       if (!activeStory) {
         if (autoplay.playing) pauseInPlace(false, true);
@@ -3191,6 +3662,78 @@
       personal: 'wallet',
       all: 'warehouse'
     };
+    var routeStages = [
+      'File enters',
+      'Split',
+      'Public XRPL hash',
+      'Private NFTi ledger',
+      'Corporate ledger',
+      'Borrower wallet',
+      'Data warehouse'
+    ];
+    var routeStageDest = ['', '', 'public', 'nfti', 'corp', 'wallet', 'warehouse'];
+    var routePlay = { index: 0, playing: false, timer: 0, raf: 0, fill: 0 };
+    var routeHost = routeBoard.parentNode;
+    function routeDesktop() {
+      return window.innerWidth >= 901;
+    }
+    function mountRouteRail() {
+      if (!routeDesktop() || routeHost.querySelector('.story-rail')) return;
+      var rail = document.createElement('nav');
+      rail.className = 'story-rail';
+      rail.setAttribute('aria-label', 'Routing stages');
+      var line = document.createElement('i');
+      line.className = 'story-rail-line';
+      line.innerHTML = '<b></b>';
+      var list = document.createElement('ol');
+      routeStages.forEach(function (label, i) {
+        var item = document.createElement('li');
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('data-stage', String(i));
+        button.innerHTML = '<span class="story-rail-num">' + (i + 1) + '/' + routeStages.length + '</span><span class="story-rail-name"></span><i class="story-rail-fill"><b></b></i>';
+        button.querySelector('.story-rail-name').textContent = label;
+        button.addEventListener('click', function (event) {
+          event.preventDefault();
+          jumpRouteStage(Number(this.getAttribute('data-stage')));
+        });
+        item.appendChild(button);
+        list.appendChild(item);
+      });
+      rail.appendChild(line);
+      rail.appendChild(list);
+      routeHost.insertBefore(rail, routeBoard);
+      var controls = document.createElement('div');
+      controls.className = 'route-controls';
+      controls.innerHTML = '<button type="button" data-route="play">Play</button><button type="button" data-route="replay">Replay</button>';
+      routeBoard.parentNode.insertBefore(controls, routeBoard.nextSibling);
+      controls.addEventListener('click', function (event) {
+        var action = event.target && event.target.getAttribute('data-route');
+        if (action === 'play') {
+          if (routePlay.playing) pauseRoute();
+          else startRoute(false);
+        } else if (action === 'replay') {
+          startRoute(true);
+        }
+      });
+    }
+    function paintRouteRail() {
+      mountRouteRail();
+      var rail = routeHost.querySelector('.story-rail');
+      if (!rail) return;
+      rail.querySelectorAll('button').forEach(function (button, i) {
+        button.classList.toggle('is-done', i < routePlay.index);
+        button.classList.toggle('is-current', i === routePlay.index);
+        button.classList.toggle('is-next', i > routePlay.index);
+        var bar = button.querySelector('.story-rail-fill b');
+        if (bar) bar.style.transform = 'scaleX(' + (i === routePlay.index ? routePlay.fill : (i < routePlay.index ? 1 : 0)) + ')';
+      });
+      var line = rail.querySelector('.story-rail-line b');
+      var advanced = (routePlay.index + routePlay.fill) / Math.max(1, routeStages.length - 1);
+      if (line) line.style.transform = 'scaleY(' + Math.max(0, Math.min(1, advanced)) + ')';
+      var playBtn = routeHost.querySelector('[data-route="play"]');
+      if (playBtn) playBtn.textContent = routePlay.playing ? 'Pause' : 'Play';
+    }
     function placeRoutePiece(piece, dest, t) {
       var board = routeBoard.getBoundingClientRect();
       var file = document.getElementById('route-file').getBoundingClientRect();
@@ -3204,48 +3747,101 @@
       piece.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
       piece.style.opacity = t <= 0 ? '0' : String(Math.min(1, t * 3) * (t > 0.92 ? (1 - t) / 0.08 : 1));
     }
-    function settleRoute() {
-      routeBoard.classList.add('is-routed');
+    function showRouteStage(index, local) {
+      var file = document.getElementById('route-file');
+      routeBoard.querySelectorAll('.route-dest').forEach(function (dest) { dest.classList.remove('is-on'); });
       routeBoard.querySelectorAll('.route-piece').forEach(function (piece) { piece.style.opacity = '0'; });
-      routeBoard.querySelectorAll('.route-dest').forEach(function (dest) { dest.classList.add('is-on'); });
-    }
-    function playRoute() {
-      if (routeBoard.classList.contains('is-routed') || routeBoard.classList.contains('is-playing')) return;
-      if (reduced) {
-        settleRoute();
-        return;
+      if (file) {
+        file.style.opacity = index === 0 ? String(Math.max(0.15, local)) : '1';
+        file.style.transform = index === 0 ? 'translateY(' + ((1 - local) * 16).toFixed(1) + 'px)' : 'none';
       }
-      routeBoard.classList.add('is-playing');
-      var pieces = Array.prototype.slice.call(routeBoard.querySelectorAll('.route-piece'));
-      var start = performance.now();
-      function frame(now) {
-        var elapsed = now - start;
-        pieces.forEach(function (piece, i) {
-          var local = Math.max(0, Math.min(1, (elapsed - 280 - i * 220) / 900));
-          var eased = local < 0.5 ? 2 * local * local : 1 - Math.pow(-2 * local + 2, 2) / 2;
-          placeRoutePiece(piece, routeMap[piece.getAttribute('data-piece')], eased);
-          if (local > 0.85) {
-            var dest = routeBoard.querySelector('[data-dest="' + routeMap[piece.getAttribute('data-piece')] + '"]');
-            if (dest) dest.classList.add('is-on');
-          }
+      routeStages.forEach(function (_, stage) {
+        if (stage < 2 || stage > index) return;
+        var destName = routeStageDest[stage];
+        var dest = routeBoard.querySelector('[data-dest="' + destName + '"]');
+        var arrived = stage < index || (stage === index && local > 0.86);
+        if (dest && arrived) dest.classList.add('is-on');
+        if (stage === index && local < 1) {
+          routeBoard.querySelectorAll('.route-piece').forEach(function (piece) {
+            if (routeMap[piece.getAttribute('data-piece')] !== destName) return;
+            placeRoutePiece(piece, destName, local);
+          });
+        }
+      });
+      if (index === 1) {
+        routeBoard.querySelectorAll('.route-piece').forEach(function (piece, i) {
+          var board = routeBoard.getBoundingClientRect();
+          var fileBox = file.getBoundingClientRect();
+          var x = fileBox.left - board.left + 18 + (i % 3) * 54;
+          var y = fileBox.bottom - board.top + 8 + Math.floor(i / 3) * 22;
+          piece.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+          piece.style.opacity = String(Math.min(1, local * 1.4));
         });
-        if (elapsed < 280 + pieces.length * 220 + 980) requestAnimationFrame(frame);
-        else settleRoute();
       }
-      requestAnimationFrame(frame);
+      routePlay.fill = local;
+      paintRouteRail();
     }
-    if ('IntersectionObserver' in window) {
+    function pauseRoute() {
+      routePlay.playing = false;
+      if (routePlay.timer) clearTimeout(routePlay.timer);
+      routePlay.timer = 0;
+      if (routePlay.raf) cancelAnimationFrame(routePlay.raf);
+      routePlay.raf = 0;
+      paintRouteRail();
+    }
+    function runRouteStage(index) {
+      routePlay.index = index;
+      routePlay.playing = true;
+      var start = performance.now();
+      var duration = reduced ? 0 : 1400;
+      function frame(now) {
+        if (!routePlay.playing) return;
+        var local = duration <= 0 ? 1 : Math.min(1, (now - start) / duration);
+        showRouteStage(index, local);
+        if (local < 1) routePlay.raf = requestAnimationFrame(frame);
+        else {
+          routePlay.raf = 0;
+          routePlay.timer = setTimeout(function () {
+            if (!routePlay.playing) return;
+            if (index >= routeStages.length - 1) {
+              routePlay.playing = false;
+              routeBoard.classList.add('is-routed');
+              paintRouteRail();
+            } else runRouteStage(index + 1);
+          }, reduced ? 200 : 2200);
+        }
+      }
+      routePlay.raf = requestAnimationFrame(frame);
+    }
+    function startRoute(fromStart) {
+      pauseRoute();
+      routeBoard.classList.remove('is-routed');
+      if (fromStart) routePlay.index = 0;
+      runRouteStage(routePlay.index);
+    }
+    function jumpRouteStage(index) {
+      pauseRoute();
+      routePlay.index = Math.max(0, Math.min(routeStages.length - 1, index));
+      showRouteStage(routePlay.index, 1);
+    }
+    mountRouteRail();
+    paintRouteRail();
+    if (reduced) {
+      jumpRouteStage(routeStages.length - 1);
+      routeBoard.querySelectorAll('.route-dest').forEach(function (dest) { dest.classList.add('is-on'); });
+    } else if ('IntersectionObserver' in window) {
       var routeIo = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) {
-            playRoute();
+            startRoute(true);
             routeIo.disconnect();
           }
         });
       }, { threshold: 0.28 });
       routeIo.observe(routeBoard);
     } else {
-      playRoute();
+      startRoute(true);
     }
+    window.addEventListener('resize', function () { mountRouteRail(); paintRouteRail(); });
   }
 })();

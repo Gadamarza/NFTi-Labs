@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701020615" />
+  <link rel="stylesheet" href="/css/added.css?v=202701020830" />
   <link rel="stylesheet" href="/css/nav.css?v=202701014500" />
 </head>
 <body class="how-page">
@@ -142,96 +142,95 @@
         </div>
         <div class="orbit-slot" id="orbit-slot">
         <div class="orbit-scenes" id="orbit-scenes" aria-hidden="true">
-          <article class="orbit-scene mini-scene" data-scene="0">
-            <span>Access grant</span>
-            <div class="mini-objects">
-              <b data-beat="1">Borrower DID</b>
-              <i data-beat="2">Access key</i>
-              <em data-beat="3">Lender can view</em>
-            </div>
-            <p class="mini-caption">The borrower grants access. Data stays accessible.</p>
+          <article class="orbit-scene mini-scene wordless-scene" data-scene="0" aria-label="A key passes from the borrower DID to the lender and a padlock opens">
+            <svg viewBox="0 0 220 200" aria-hidden="true">
+              <circle class="wl-did" cx="46" cy="100" r="22" fill="#141918" stroke="#2DA8FF"/>
+              <g class="wl-key" data-beat="1"><circle cx="46" cy="100" r="6" fill="none" stroke="#39FF7A"/><path d="M52 100 H92" stroke="#39FF7A" fill="none"/><path d="M84 100 V110 M92 100 V108" stroke="#39FF7A"/></g>
+              <g class="wl-lock" data-beat="2"><rect x="148" y="92" width="36" height="28" rx="3" fill="#161b1a" stroke="#A8B8B4"/><path class="wl-shackle" d="M156 92 V80 a10 10 0 0 1 20 0 V92" fill="none" stroke="#A8B8B4"/></g>
+              <path class="wl-check" data-beat="3" d="M154 128 l8 8 16-18" fill="none" stroke="#39FF7A" stroke-width="3"/>
+            </svg>
           </article>
-          <article class="orbit-scene mini-scene" data-scene="1">
-            <span>Application</span>
-            <div class="mini-objects">
-              <b data-beat="1">Intake</b>
-              <i data-beat="2">Documents</i>
-              <em data-beat="3">Web3 ID</em>
-            </div>
-            <p class="mini-caption">Structured intake, documents, and Web3 ID.</p>
+          <article class="orbit-scene mini-scene wordless-scene" data-scene="1" aria-label="An application form fills, documents fly in, and a Web3 ID appears">
+            <svg viewBox="0 0 220 200" aria-hidden="true">
+              <rect x="28" y="28" width="78" height="110" fill="#161b1a" stroke="#A8B8B4"/>
+              <path class="wl-line" data-beat="1" d="M40 52 H94 M40 68 H88 M40 84 H92" stroke="#39FF7A" fill="none"/>
+              <g class="wl-doc" data-beat="2"><rect x="118" y="46" width="54" height="70" fill="#161b1a" stroke="#2DA8FF"/><path d="M128 66 H160 M128 80 H154" stroke="#7E908C"/></g>
+              <g class="wl-id" data-beat="3"><rect x="124" y="124" width="70" height="42" rx="4" fill="#141918" stroke="#39FF7A"/><circle cx="142" cy="145" r="8" fill="none" stroke="#39FF7A"/></g>
+            </svg>
           </article>
-          <article class="orbit-scene mini-scene" data-scene="2">
-            <span>Origination</span>
-            <div class="mini-objects">
-              <b data-beat="1">Lender-ready file</b>
-              <i data-beat="2">Moves into the LOS</i>
-              <em data-beat="3">Rocky picks it up</em>
-            </div>
-            <p class="mini-caption">A lender-ready application moves into the LOS.</p>
+          <article class="orbit-scene mini-scene wordless-scene" data-scene="2" aria-label="A lender-ready file slides into the LOS tray and Rocky picks it up">
+            <svg viewBox="0 0 220 200" aria-hidden="true">
+              <g class="wl-file" data-beat="1"><rect x="24" y="58" width="62" height="80" fill="#161b1a" stroke="#A8B8B4"/></g>
+              <g data-beat="2"><path d="M108 128 H196" stroke="#7E908C"/><path d="M108 128 V150 H196 V128" fill="#141918" stroke="#39FF7A"/></g>
+              <g class="wl-rocky" data-beat="3"><circle cx="176" cy="52" r="16" fill="#141918" stroke="#39FF7A"/><circle cx="170" cy="50" r="2" fill="#39FF7A"/><circle cx="182" cy="50" r="2" fill="#39FF7A"/></g>
+            </svg>
           </article>
-          <article class="orbit-scene mini-scene" data-scene="3">
-            <span>Processing</span>
-            <div class="mini-objects">
-              <b data-beat="1">Borrower docs</b>
-              <i data-beat="2">To the processor</i>
-              <em data-beat="3">Rocky checks them off</em>
-            </div>
-            <p class="mini-caption">Docs move to processing. Rocky checks them off.</p>
+          <article class="orbit-scene mini-scene wordless-scene" data-scene="3" aria-label="Rocky sorts documents into folders and checks pop on">
+            <svg viewBox="0 0 220 200" aria-hidden="true">
+              <g class="wl-doc" data-beat="1"><rect x="22" y="36" width="40" height="52" fill="#161b1a" stroke="#2DA8FF"/><rect x="40" y="52" width="40" height="52" fill="#161b1a" stroke="#2DA8FF"/></g>
+              <g data-beat="2"><path d="M108 78 H128 V150 H78 V96 Z" fill="#161b1a" stroke="#A8B8B4"/><path d="M150 78 H170 V150 H120 V96 Z" fill="#161b1a" stroke="#A8B8B4"/></g>
+              <g data-beat="3"><circle cx="176" cy="48" r="14" fill="#141918" stroke="#39FF7A"/><path class="wl-check" d="M96 118 l6 6 12-14" fill="none" stroke="#39FF7A" stroke-width="3"/><path class="wl-check" d="M138 118 l6 6 12-14" fill="none" stroke="#39FF7A" stroke-width="3"/></g>
+            </svg>
           </article>
-          <article class="orbit-scene mini-scene" data-scene="4">
-            <span>Underwriting</span>
-            <div class="mini-objects">
-              <b data-beat="1">Underwriter stamp</b>
-              <i data-beat="2">Credit verified</i>
-              <em data-beat="3">Decision recorded</em>
-            </div>
-            <p class="mini-caption">The underwriter reviews and makes the call.</p>
+          <article class="orbit-scene mini-scene wordless-scene" data-scene="4" aria-label="Credit is verified, an underwriter stamp seals the file, and the decision is recorded on a chain">
+            <svg viewBox="0 0 220 200" aria-hidden="true">
+              <g data-beat="1">
+                <rect x="16" y="28" width="70" height="88" fill="#161b1a" stroke="#A8B8B4"/>
+                <path d="M28 78 A22 22 0 0 1 72 78" fill="none" stroke="#2DA8FF"/>
+                <path class="wl-needle" d="M50 78 L66 62" stroke="#39FF7A" stroke-width="2"/>
+                <circle class="wl-glass" cx="78" cy="48" r="12" fill="none" stroke="#E4EEEA"/>
+                <path class="wl-check" d="M30 104 l6 6 12-14" fill="none" stroke="#39FF7A" stroke-width="3"/>
+              </g>
+              <g data-beat="2">
+                <rect x="104" y="78" width="58" height="72" fill="#161b1a" stroke="#A8B8B4"/>
+                <g class="wl-stamp"><rect x="118" y="28" width="28" height="16" fill="#1C2120" stroke="#39FF7A"/><rect x="124" y="44" width="16" height="18" fill="#39FF7A"/></g>
+                <circle class="wl-seal" cx="133" cy="112" r="16" fill="none" stroke="#39FF7A" stroke-width="2"/>
+                <path class="wl-seal" d="M126 112 l5 5 10-12" fill="none" stroke="#39FF7A" stroke-width="2"/>
+              </g>
+              <g data-beat="3">
+                <rect class="wl-block" x="168" y="132" width="18" height="18" fill="#141918" stroke="#39FF7A"/>
+                <rect x="190" y="132" width="18" height="18" fill="#141918" stroke="#2DA8FF"/>
+                <path d="M186 141 H190" stroke="#7E908C"/>
+              </g>
+            </svg>
           </article>
-          <article class="orbit-scene mini-scene" data-scene="5">
-            <span>Approval</span>
-            <div class="mini-objects">
-              <b data-beat="1">Conditions</b>
-              <i data-beat="2">Signed checklist</i>
-              <em data-beat="3">Approved</em>
-            </div>
-            <p class="mini-caption">A traceable, lender-approved asset.</p>
+          <article class="orbit-scene mini-scene wordless-scene" data-scene="5" aria-label="A conditions checklist ticks off and an approval seal lands">
+            <svg viewBox="0 0 220 200" aria-hidden="true">
+              <rect x="36" y="28" width="90" height="120" fill="#161b1a" stroke="#A8B8B4"/>
+              <g data-beat="1"><path d="M52 58 H104 M52 82 H104 M52 106 H104" stroke="#7E908C"/><path class="wl-check" d="M48 54 l5 5 10-12" fill="none" stroke="#39FF7A" stroke-width="2"/><path class="wl-check" d="M48 78 l5 5 10-12" fill="none" stroke="#39FF7A" stroke-width="2"/></g>
+              <path class="wl-check" data-beat="2" d="M48 102 l5 5 10-12" fill="none" stroke="#39FF7A" stroke-width="2"/>
+              <g data-beat="3"><circle cx="158" cy="118" r="22" fill="none" stroke="#39FF7A" stroke-width="2"/><path d="M148 118 l7 7 14-16" fill="none" stroke="#39FF7A" stroke-width="3"/></g>
+            </svg>
           </article>
-          <article class="orbit-scene mini-scene" data-scene="6">
-            <span>Closing</span>
-            <div class="mini-objects">
-              <b data-beat="1">Signatures</b>
-              <i data-beat="2">Deed</i>
-              <em data-beat="3">Lien attaches to the home</em>
-            </div>
-            <p class="mini-caption">Signatures, the deed, and the lien stay with the home.</p>
+          <article class="orbit-scene mini-scene wordless-scene" data-scene="6" aria-label="Pens sign, the deed moves to the house, and a lien chain attaches">
+            <svg viewBox="0 0 220 200" aria-hidden="true">
+              <g data-beat="1"><rect x="18" y="36" width="70" height="52" fill="#161b1a" stroke="#A8B8B4"/><path class="wl-sign" d="M28 70 C40 58, 52 78, 70 64" fill="none" stroke="#39FF7A"/><path d="M78 48 l16 28" stroke="#E4EEEA"/></g>
+              <g class="wl-deed" data-beat="2"><rect x="96" y="48" width="36" height="46" fill="#161b1a" stroke="#2DA8FF"/></g>
+              <g data-beat="3"><path d="M150 118 L168 96 L186 118 Z" fill="none" stroke="#39FF7A"/><rect x="154" y="118" width="28" height="24" fill="none" stroke="#39FF7A"/><path class="wl-chain" d="M132 150 H196" stroke="#39FF7A" stroke-dasharray="4 3"/></g>
+            </svg>
           </article>
-          <article class="orbit-scene mini-scene" data-scene="7">
-            <span>Funding</span>
-            <div class="mini-objects">
-              <b data-beat="1">Lender</b>
-              <i data-beat="2">Funds transfer</i>
-              <em data-beat="3">Funder</em>
-            </div>
-            <p class="mini-caption">Disbursement on the same record.</p>
+          <article class="orbit-scene mini-scene wordless-scene" data-scene="7" aria-label="Funds move from the lender to the funder and then to the seller">
+            <svg viewBox="0 0 220 200" aria-hidden="true">
+              <g data-beat="1"><rect x="16" y="78" width="44" height="36" fill="#161b1a" stroke="#A8B8B4"/><circle class="wl-coin" cx="78" cy="96" r="8" fill="none" stroke="#39FF7A"/></g>
+              <g data-beat="2"><rect x="90" y="78" width="44" height="36" fill="#161b1a" stroke="#A8B8B4"/><circle class="wl-coin" cx="148" cy="96" r="8" fill="none" stroke="#39FF7A"/></g>
+              <g data-beat="3"><path d="M168 108 L186 88 L204 108 Z" fill="none" stroke="#39FF7A"/><rect x="172" y="108" width="28" height="22" fill="none" stroke="#39FF7A"/></g>
+            </svg>
           </article>
-          <article class="orbit-scene mini-scene" data-scene="8">
-            <span>Servicing</span>
-            <div class="mini-objects">
-              <b data-beat="1">Payment 1</b>
-              <i data-beat="2">Payment 2</i>
-              <em data-beat="3">History stays with the loan</em>
-            </div>
-            <p class="mini-caption">A payment timeline stays with the loan.</p>
+          <article class="orbit-scene mini-scene wordless-scene" data-scene="8" aria-label="A calendar fills with payment ticks and the token moves to an investor with a view-only eye">
+            <svg viewBox="0 0 220 200" aria-hidden="true">
+              <g data-beat="1"><rect x="18" y="36" width="84" height="78" fill="#161b1a" stroke="#A8B8B4"/><path d="M18 54 H102" stroke="#7E908C"/><path class="wl-check" d="M30 74 l5 5 10-12" fill="none" stroke="#39FF7A"/><path class="wl-check" d="M54 74 l5 5 10-12" fill="none" stroke="#39FF7A"/><path class="wl-check" d="M78 74 l5 5 10-12" fill="none" stroke="#39FF7A"/></g>
+              <g class="wl-token" data-beat="2"><rect x="118" y="70" width="36" height="28" fill="#141918" stroke="#39FF7A"/></g>
+              <g data-beat="3"><circle cx="176" cy="84" r="16" fill="#141918" stroke="#2DA8FF"/><ellipse cx="176" cy="84" rx="8" ry="5" fill="none" stroke="#39FF7A"/><circle cx="176" cy="84" r="2" fill="#39FF7A"/></g>
+            </svg>
           </article>
-          <article class="orbit-scene mini-scene" data-scene="9">
-            <span>Next loan</span>
-            <div class="mini-objects">
-              <b data-beat="1">Same DID</b>
-              <i data-beat="2">Investor views the record</i>
-              <em data-beat="3">History stays put</em>
-            </div>
-            <p class="mini-caption">Verified data is reused. The public chain receives a hash only.</p>
+          <article class="orbit-scene mini-scene wordless-scene" data-scene="9" aria-label="The same borrower DID re-grants a key to a new lender while verified data is reused">
+            <svg viewBox="0 0 220 200" aria-hidden="true">
+              <circle data-beat="1" cx="48" cy="96" r="22" fill="#141918" stroke="#2DA8FF"/>
+              <g class="wl-key" data-beat="2"><circle cx="48" cy="96" r="6" fill="none" stroke="#39FF7A"/><path d="M54 96 H108" stroke="#39FF7A"/><rect x="150" y="78" width="40" height="32" fill="#161b1a" stroke="#A8B8B4"/></g>
+              <g data-beat="3"><path class="wl-recycle" d="M86 140 a22 22 0 1 1 8 16" fill="none" stroke="#39FF7A"/><path d="M78 148 l8 10 10-8" fill="none" stroke="#39FF7A"/></g>
+            </svg>
           </article>
+        </div>
         </div>
         </div>
         </div>
@@ -422,7 +421,8 @@
   <button class="story-play" id="story-play" type="button" aria-pressed="false">Play</button>
   <a class="story-skip" id="story-skip" href="#orbit-story-after">Skip example</a>
 </div>
-<script src="/js/added.js?v=202701020628"></script>
+<script src="/js/digitize-fx.js?v=202701020618"></script>
+<script src="/js/added.js?v=202701020830"></script>
 <script src="/js/digitize.js?v=202701014500"></script>
 <script src="/js/nav.js?v=202701014500"></script>
 
