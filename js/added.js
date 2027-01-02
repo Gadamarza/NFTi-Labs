@@ -357,6 +357,22 @@
   function stageAnimMs(storyId, index) {
     return (stageAnimTable[storyId] && stageAnimTable[storyId][index]) || 1300;
   }
+  var stageSettleTable = {
+    'las-story': { 0: 3000, 6: 2800, 7: 2800 },
+    'los-story': { 1: 2800 },
+    'tok-story': { 1: 2800 },
+    'docs-story': { 0: 2800, 1: 2800 }
+  };
+  function stageSettleMs(storyId, index) {
+    return (stageSettleTable[storyId] && stageSettleTable[storyId][index]) || 0;
+  }
+  var storyKeyLanded = { id: '', index: -1, at: 0 };
+  function noteStoryKey(story, index) {
+    if (!story) return;
+    if (storyKeyLanded.id === story.id && storyKeyLanded.index === index) return;
+    storyKeyLanded = { id: story.id, index: index, at: performance.now() };
+    if (typeof window.__nftiStoryKey === 'function') window.__nftiStoryKey(story, index);
+  }
   function renderStoryProgress(p, count, render) {
     if (p <= 0) {
       render(0, 0);
@@ -733,13 +749,15 @@
           card.style.width = typeW + 'px';
           card.style.height = typeH + 'px';
           var lit = p > 0.14 + i * 0.18;
-          var chosen = i === chosenLoan && p > 0.86;
+          var chosen = i === chosenLoan && p > 0.78 && p < 1.02;
           card.classList.toggle('is-on', lit);
           card.classList.toggle('is-chosen', chosen);
+          card.classList.toggle('is-dim', p > 0.78 && p < 1.02 && i !== chosenLoan);
           var x = fanX + (fan / 3) * i;
           var y = fanY + Math.abs(i - 1.5) * 8;
           var rot = (i - 1.5) * 5;
           var op = accountOn;
+          if (p > 0.78 && p < 1.02 && i !== chosenLoan) op = Math.min(op, 0.28);
           if (p >= 1) {
             op = i === chosenLoan ? Math.max(typeCarry, 0) : 0;
             x = paperLerp(x, Math.max(8, leftX), paperSpan(p, 1.02, 1.28));
@@ -758,18 +776,59 @@
         var typesW = Math.min(L.w - 8, 320);
         var typesY = Math.max(4, centerY - 56);
         var mobileCardY = Math.min(L.h - L.cardH - 4, typesY + 50);
-        paperPlace(account, centerX, mobileCardY, 1, p < 0.02 ? 1 : accountOn);
+        paperPlace(account, centerX, mobileCardY, 1, (p < 0.02 ? 1 : accountOn) * (p > 0.78 && p < 1.04 ? 0 : 1));
         if (account) account.style.zIndex = '4';
         if (types) {
           types.style.width = typesW + 'px';
           paperPlace(types, (L.w - typesW) / 2, typesY, 1, accountOn);
           types.querySelectorAll('span').forEach(function (item, i) {
             item.classList.toggle('is-on', p > 0.16 + i * 0.18);
-            item.classList.toggle('is-chosen', i === 0 && p > 0.86);
+            item.classList.toggle('is-chosen', i === 0 && p > 0.78 && p < 1.02);
+            item.classList.toggle('is-dim', p > 0.78 && p < 1.02 && i !== 0);
           });
         }
       }
       if (account && desktopTypes) account.style.zIndex = '4';
+      var pickOn = p > 0.78 && p < 1.04 ? paperClamp((p - 0.78) / 0.08) * (1 - paperSpan(p, 1.0, 1.04)) : 0;
+      var pickDoc = document.getElementById('las-pick-doc');
+      var pickCaption = document.getElementById('las-pick-caption');
+      var pickCursor = document.getElementById('las-pick-cursor');
+      if (pickOn > 0.6) noteStoryKey(lasStory, 0);
+      if (pickCaption) {
+        pickCaption.style.opacity = String(pickOn);
+        pickCaption.style.bottom = 'auto';
+        pickCaption.style.top = Math.min(L.h - 22, (desktopTypes ? Math.min(L.h - 86, fanY + typeH + 14) : Math.min(L.h - 78, mobileCardY + L.cardH + 8)) + 80) + 'px';
+      }
+      if (pickDoc) {
+        var docW = Math.min(168, L.w - 16);
+        pickDoc.style.width = docW + 'px';
+        pickDoc.style.height = '72px';
+        var docX = (L.w - docW) / 2;
+        var docY = desktopTypes ? Math.min(L.h - 86, fanY + typeH + 14) : Math.min(L.h - 78, mobileCardY + L.cardH + 8);
+        if (!desktopTypes && docY + 64 > L.h - 28) docY = Math.max(4, L.h - 96);
+        paperPlace(pickDoc, docX, docY, 1, pickOn);
+      }
+      if (pickCursor) {
+        var anchor = desktopTypes ? typeCards[0] : (types && types.querySelector('[data-type="0"]'));
+        if (anchor && pickOn > 0.2) {
+          var boardBox = lasBoard.getBoundingClientRect();
+          var cardBox = anchor.getBoundingClientRect();
+          var tapX = cardBox.left - boardBox.left + cardBox.width * 0.62;
+          var tapY = cardBox.top - boardBox.top + cardBox.height * 0.55;
+          pickCursor.style.setProperty('--tap-x', tapX.toFixed(1) + 'px');
+          pickCursor.style.setProperty('--tap-y', tapY.toFixed(1) + 'px');
+          pickCursor.style.transform = 'translate(' + tapX.toFixed(1) + 'px,' + tapY.toFixed(1) + 'px)';
+          if (pickCursor.dataset.armed !== '1') {
+            pickCursor.dataset.armed = '1';
+            pickCursor.classList.remove('is-on');
+            void pickCursor.offsetWidth;
+            pickCursor.classList.add('is-on');
+          }
+        } else if (pickCursor.dataset.armed === '1' && pickOn <= 0.2) {
+          pickCursor.dataset.armed = '0';
+          pickCursor.classList.remove('is-on');
+        }
+      }
       paperPlace(docsCard, desktopTypes && p < 1.7 ? rightX : centerX, centerY, 1, docsOn);
       if (docsCard) {
         docsCard.style.zIndex = '4';
@@ -1002,6 +1061,8 @@
       hash.style.zIndex = '9';
       var tick = document.getElementById('las-ledger-tick');
       if (tick) tick.style.opacity = String(paperSpan(p, 6.9, 7.08));
+      if (p > 6.95) noteStoryKey(lasStory, 6);
+      if (p > 7.85) noteStoryKey(lasStory, 7);
 
       var under = document.getElementById('las-underwrite');
       var underIn = paperSpan(p, 7.12, 7.42);
@@ -1373,6 +1434,7 @@
           complete.style.opacity = String(finish);
           complete.style.transform = 'translate(-50%, -50%) scale(' + paperLerp(0.92, 1, finish).toFixed(3) + ')';
         }
+        if (finish > 0.7) noteStoryKey(losStory, 1);
       }
       var roles = document.getElementById('los-roles');
       if (roles) {
@@ -1918,6 +1980,7 @@
       });
       var hashEl = file.querySelector('.tok-hash');
       var hashOn = p >= 2 ? 1 : (index === 1 ? paperClamp((local - 0.86) / 0.05) : 0);
+      if (index === 1 && hashOn > 0.7) noteStoryKey(tokStory, 1);
       if (hashEl) hashEl.style.opacity = String(hashOn * (1 - titleIn));
       if (mint > 0.55) {
         var face = tokenFace;
@@ -2409,6 +2472,8 @@
       var contrast = paperSpan(p, 2.12, 2.62);
       var shown = Math.round(appear * docsItems.length);
       if (docsTally) docsTally.textContent = String(p >= 1 ? docsItems.length : shown);
+      if (index === 0 && appear > 0.92) noteStoryKey(docsStory, 0);
+      if (index === 1 && compress > 0.92) noteStoryKey(docsStory, 1);
       if (docsMeter) docsMeter.style.opacity = String(1 - contrast * 0.85);
       docsGroups.forEach(function (group, gi) {
         var layout = L.groups[gi];
@@ -2519,6 +2584,7 @@
       holdStory: null,
       dwellRaf: 0,
       dwellStory: null,
+      stageStarted: 0,
       dwellTotal: 0,
       dwellStarted: 0,
       gen: 0,
@@ -2753,15 +2819,34 @@
       if (!autoplay.playing || autoplay.story !== story || !player) return;
       var gen = autoplay.gen;
       var anim = reduced ? 0 : stageAnimMs(story.id, index);
-      var dwell = stageHoldMs(story, index);
+      var settle = reduced ? 0 : stageSettleMs(story.id, index);
+      var dwell = settle > 0 ? settle : stageHoldMs(story, index);
       var resumeSame = autoplay.dwellStory === story && autoplay.dwellIndex === index && autoplay.dwellElapsed > 0;
+      autoplay.stageStarted = performance.now();
+      if (storyKeyLanded.id !== story.id || storyKeyLanded.index !== index) storyKeyLanded = { id: '', index: -1, at: 0 };
+      window.__nftiStoryKey = function (keyStory, keyIndex) {
+        if (gen !== autoplay.gen || !autoplay.playing || keyStory !== story || keyIndex !== index || settle <= 0) return;
+        if (autoplay.dwellStory === story && autoplay.dwellIndex === index) return;
+        startDwellMeter(story, settle, index);
+      };
       if (resumeSame) resumeDwellMeter(story);
-      else startDwellMeter(story, dwell, index);
+      else if (settle <= 0) startDwellMeter(story, dwell, index);
+      else setDwellProgress(story, 0);
       function afterStage() {
         if (gen !== autoplay.gen || !autoplay.playing) return;
         pinHoldClass(story, true);
-        var elapsed = performance.now() - autoplay.dwellStarted;
-        var wait = Math.max(0, dwell - elapsed);
+        var wait;
+        if (settle > 0) {
+          if (!storyKeyLanded.at || storyKeyLanded.index !== index) {
+            storyKeyLanded = { id: story.id, index: index, at: performance.now() };
+            startDwellMeter(story, settle, index);
+          }
+          wait = Math.max(0, settle - (performance.now() - storyKeyLanded.at));
+          wait = Math.max(wait, stageReadingMs(story, index) - (performance.now() - autoplay.stageStarted));
+        } else {
+          var elapsed = performance.now() - autoplay.dwellStarted;
+          wait = Math.max(0, dwell - elapsed);
+        }
         autoplay.holdIndex = index;
         autoplay.holdStory = story;
         autoplay.holdLeft = wait;
