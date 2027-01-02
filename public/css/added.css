@@ -720,6 +720,13 @@ body.tok-page,
   font-size: 0.95rem;
   line-height: 1.45;
 }
+.arch-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+.arch-stack-line { display: block; }
 .about-flow {
   display: flex;
   align-items: stretch;
@@ -3466,7 +3473,12 @@ html.story-stacked .rocky-pin {
   min-height: 34rem;
 }
 .route-paths { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
-.route-paths path { fill: none; stroke: #39FF7A; stroke-width: 1.8; }
+.route-paths path { fill: none; stroke: #39FF7A; stroke-width: 1.8; stroke-dasharray: 7 6; stroke-linecap: round; }
+.route-paths path.is-drawing { stroke-dasharray: 100; }
+.route-paths path[data-dest="public"] { stroke: #2DA8FF; }
+.sec-route-section { padding-bottom: 9.5rem; }
+.route-controls { position: relative; z-index: 3; margin-top: 0.7rem; }
+.route-piece { min-width: 6.4rem; }
 .route-file {
   position: absolute;
   left: 50%;
@@ -3707,7 +3719,7 @@ html.story-stacked .rocky-pin {
 }
 .los-mile-caption { margin: 0; color: #C9D3D0; font-family: 'Space Grotesk', sans-serif; font-size: 0.72rem; text-align: center; }
 @media (min-width: 901px) {
-  .los-journey-line { left: 8px; right: 8px; top: 18px; height: 2px; }
+  .los-journey-line { left: 8px; right: 8px; top: 82px; height: 2px; }
 }
 @media (max-width: 900px) {
   .los-journey-line { left: 12px; top: 8px; bottom: 8px; width: 2px; }
@@ -3868,7 +3880,8 @@ html.story-stacked .rocky-pin {
   from { left: 0; }
   to { left: calc(100% - 8px); }
 }
-.los-scene .scene-icon { color: #E4EEEA; }
+.los-scene .scene-icon { color: #E4EEEA; overflow: visible; }
+.los-keys .scene-icon, .los-lien .scene-icon, .los-home .scene-icon { width: 56px; height: 56px; }
 .los-cond-file, .los-clear-file, .los-ready, .los-avatar, .los-sign-doc, .los-home, .los-lien, .los-keys, .los-pen, .los-sealed-pack, .los-fund-mark, .los-table, .los-party, .los-rocky-chip, .los-return, .los-date-chip, .los-pulse-chip, .los-history, .los-history-record, .los-glance, .los-mint {
   position: absolute;
   left: 0;
@@ -3899,7 +3912,8 @@ html.story-stacked .rocky-pin {
   font-size: 0.82rem;
   letter-spacing: 0.06em;
 }
-.los-clear-file { overflow: hidden; }
+.los-clear-file { overflow: visible; }
+.los-cond-file header span { white-space: nowrap; }
 .los-uw-folder, .los-uw-stamp, .los-uw-doc, .rocky-actor {
   position: absolute;
   left: 0;
@@ -4107,8 +4121,10 @@ html.story-stacked .rocky-pin {
   align-items: center;
   justify-content: center;
 }
-.orbit-lens .wordless-scene svg { width: 88%; height: 78%; }
-.orbit-lens .orbit-scene { opacity: 1 !important; visibility: visible !important; }
+.orbit-lens .wordless-scene svg { width: 100%; height: 100%; display: block; }
+.orbit-lens .orbit-scenes { inset: 28% 6% 8%; top: 28%; }
+.orbit-lens .orbit-scenes { min-height: 7.5rem; }
+.orbit-lens .orbit-scene[aria-hidden="true"] { opacity: 0 !important; visibility: hidden !important; pointer-events: none; }
 .orbit-did-badge { top: 2%; font-size: 0.68rem; }
 .story-rail-num, .story-rail-name, .story-rail button.is-current .story-rail-name { font-size: 0.82rem; }
 .los-cond em { font-size: 0.86rem; }
@@ -4164,4 +4180,6 @@ html.story-stacked .rocky-pin {
   .flow-pulse { animation: none; left: calc(50% - 4px); }
 }
 
-.sec-route-section .story-caption { max-width: 280px; }
+.sec-route-section .story-caption { max-width: 320px; width: 300px; }
+.los-lines { z-index: 2; }
+.los-cond-file, .los-party, .los-rocky-chip { z-index: 3; }

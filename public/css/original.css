@@ -992,6 +992,13 @@
       from { stroke-dashoffset: 0; }
       to { stroke-dashoffset: -36; }
     }
+    .arch-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.2rem;
+    }
+    .arch-stack-line { display: block; }
     .acronym-lockup {
       font-family: 'BDSans', 'Space Grotesk', sans-serif;
       text-transform: uppercase;

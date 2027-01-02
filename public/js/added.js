@@ -376,24 +376,27 @@
         focus = { left: left, top: top, right: right, bottom: bottom, width: right - left, height: bottom - top };
       }
     }
-    var width = 260;
+    var width = story.id === 'docs-story' ? 300 : 260;
     box.style.width = width + 'px';
     var height = box.offsetHeight || 72;
-    var gap = 28;
+    var gap = 18;
     var blockers = [];
     stage.querySelectorAll('*').forEach(function (node) {
-      if (node === target || (target && target.contains && target.contains(node))) return;
-      if (target && node.contains && node.contains(target)) return;
+      if (node.closest && node.closest('.story-caption')) return;
+      if (node.classList && (node.classList.contains('los-scene') || node.classList.contains('paper-stage') || node.classList.contains('route-board'))) return;
       var cs = getComputedStyle(node);
       if (Number(cs.opacity) < 0.12 || cs.visibility === 'hidden' || cs.display === 'none') return;
+      var hiddenParent = node.parentElement && node.parentElement.closest && node.parentElement.closest('[hidden], .los-scene[hidden]');
+      if (hiddenParent) return;
       var r = node.getBoundingClientRect();
       if (r.width < 16 || r.height < 12) return;
-      if (r.width > stageBox.width * 0.7 && r.height > stageBox.height * 0.7) return;
+      if (r.width > stageBox.width * 0.92 && r.height > stageBox.height * 0.92) return;
       if (node.tagName === 'svg' || node.tagName === 'g' || node.tagName === 'SVG' || node.tagName === 'G') return;
       blockers.push(r);
     });
     function overlaps(x, y) {
       var cap = { left: x, right: x + width, top: y, bottom: y + height };
+      if (placeFocus && cap.left < placeFocus.right + 4 && cap.right > placeFocus.left - 4 && cap.top < placeFocus.bottom + 4 && cap.bottom > placeFocus.top - 4) return true;
       for (var i = 0; i < blockers.length; i++) {
         var b = blockers[i];
         if (cap.left < b.right - 2 && cap.right > b.left + 2 && cap.top < b.bottom - 2 && cap.bottom > b.top + 2) return true;
@@ -404,6 +407,47 @@
     if (target && target.closest) {
       var card = target.closest('.los-cond-file, .los-clear-file, .paper-card, .los-journey, #los-close-scene, #los-mile-scene, #los-cond-scene');
       if (card && card !== target) placeFocus = card.getBoundingClientRect();
+    }
+    if (story.id === 'las-story' && window.__nftiLasChoice && window.__nftiLasChoice.index >= 0) {
+      var chosenCards = Array.prototype.slice.call(document.querySelectorAll('.las-type-card')).filter(function (card) {
+        return Number(card.style.opacity || getComputedStyle(card).opacity) > 0.2 && card.getBoundingClientRect().width > 40;
+      });
+      if (chosenCards.length) {
+        var cLeft = Infinity, cTop = Infinity, cRight = -Infinity, cBottom = -Infinity;
+        chosenCards.forEach(function (card) {
+          var r = card.getBoundingClientRect();
+          cLeft = Math.min(cLeft, r.left); cTop = Math.min(cTop, r.top); cRight = Math.max(cRight, r.right); cBottom = Math.max(cBottom, r.bottom);
+        });
+        placeFocus = { left: cLeft, top: cTop, right: cRight, bottom: cBottom, width: cRight - cLeft, height: cBottom - cTop };
+        focus = placeFocus;
+      }
+    }
+    if (stage.classList && stage.classList.contains('route-board')) {
+      placeFocus = stageBox;
+      focus = document.getElementById('route-file') ? document.getElementById('route-file').getBoundingClientRect() : stageBox;
+      stage.querySelectorAll('.route-paths path').forEach(function (path) {
+        var r = path.getBoundingClientRect();
+        if (r.width > 2 || r.height > 2) blockers.push(r);
+      });
+      var routeControls = document.querySelector('.route-controls');
+      if (routeControls) blockers.push(routeControls.getBoundingClientRect());
+    }
+    if (story.id === 'los-story' && document.getElementById('los-mile-scene') && !document.getElementById('los-mile-scene').hidden) {
+      var mileScene = document.getElementById('los-mile-scene');
+      var mileUnion = null;
+      mileScene.querySelectorAll('.los-journey, .los-mint, .los-history, .los-home, .los-history-record, .los-glance, .los-mile-caption').forEach(function (node) {
+        if (Number(node.style.opacity || getComputedStyle(node).opacity) < 0.12) return;
+        var r = node.getBoundingClientRect();
+        if (r.width < 8 || r.height < 8) return;
+        if (!mileUnion) mileUnion = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+        else {
+          mileUnion.left = Math.min(mileUnion.left, r.left);
+          mileUnion.top = Math.min(mileUnion.top, r.top);
+          mileUnion.right = Math.max(mileUnion.right, r.right);
+          mileUnion.bottom = Math.max(mileUnion.bottom, r.bottom);
+        }
+      });
+      if (mileUnion) placeFocus = mileUnion;
     }
     if (story.id === 'los-story' && document.getElementById('los-cond-scene') && !document.getElementById('los-cond-scene').hidden) {
       var condScene = document.getElementById('los-cond-scene');
@@ -427,6 +471,29 @@
       { x: placeFocus.left - width - gap, y: yRight, side: 'left' },
       { x: placeFocus.left, y: placeFocus.bottom + gap, side: 'below' }
     ];
+    if (story.id === 'los-story' && document.getElementById('los-mile-scene') && !document.getElementById('los-mile-scene').hidden) {
+      candidates = [
+        { x: placeFocus.left, y: placeFocus.bottom + gap, side: 'below' },
+        { x: placeFocus.left - width - gap, y: placeFocus.top, side: 'left' },
+        { x: placeFocus.right + gap, y: placeFocus.top, side: 'right' }
+      ];
+    }
+    if (story.id === 'las-story' && window.__nftiLasChoice && window.__nftiLasChoice.index >= 0) {
+      candidates = [
+        { x: placeFocus.left + placeFocus.width / 2 - width / 2, y: placeFocus.top - height - gap, side: 'above' },
+        { x: placeFocus.right + gap, y: placeFocus.top, side: 'right' },
+        { x: placeFocus.left, y: placeFocus.bottom + gap, side: 'below' }
+      ];
+    }
+    if (stage.classList && stage.classList.contains('route-board')) {
+      var controlsBox = document.querySelector('.route-controls');
+      var belowBoard = (controlsBox ? controlsBox.getBoundingClientRect().bottom : stageBox.bottom) + 16;
+      candidates = [
+        { x: Math.max(8, stageBox.left), y: belowBoard, side: 'below' },
+        { x: stageBox.right + gap, y: stageBox.top + 24, side: 'right' },
+        { x: Math.max(8, stageBox.left - width - gap), y: stageBox.top + 24, side: 'left' }
+      ];
+    }
     var chosen = null;
     candidates.forEach(function (cand) {
       if (chosen) return;
@@ -437,9 +504,50 @@
       if (!overlaps(x, y)) chosen = { x: x, y: y, side: cand.side };
     });
     if (!chosen) {
-      var belowY = focus.bottom + gap;
-      if (belowY + height < window.innerHeight - 8 && !overlaps(focus.left, belowY)) chosen = { x: Math.max(8, focus.left), y: belowY, side: 'below' };
-      else chosen = { x: Math.max(8, Math.min(window.innerWidth - width - 8, focus.right + gap)), y: Math.max(8, focus.top), side: 'right' };
+      var tries = [
+        { x: placeFocus.left, y: placeFocus.top - height - gap, side: 'above' },
+        { x: placeFocus.right + gap, y: placeFocus.top, side: 'right' },
+        { x: placeFocus.left - width - gap, y: placeFocus.top, side: 'left' },
+        { x: placeFocus.left, y: placeFocus.bottom + gap, side: 'below' },
+        { x: placeFocus.right + gap, y: placeFocus.bottom - height, side: 'right' },
+        { x: placeFocus.left - width - gap, y: placeFocus.bottom - height, side: 'left' }
+      ];
+      tries.forEach(function (cand) {
+        if (chosen) return;
+        var x = cand.x;
+        var y = cand.y;
+        if (x < 8 || x + width > window.innerWidth - 8) return;
+        if (y < 8 || y + height > window.innerHeight - 72) return;
+        if (!overlaps(x, y)) chosen = { x: x, y: y, side: cand.side };
+      });
+    }
+    if (!chosen) {
+      var scanY = Math.max(8, Math.min(window.innerHeight - height - 80, placeFocus.bottom + gap));
+      var scanX = Math.max(8, Math.min(window.innerWidth - width - 8, placeFocus.left));
+      if (!overlaps(scanX, scanY)) chosen = { x: scanX, y: scanY, side: 'below' };
+    }
+    if (!chosen) chosen = { x: Math.max(8, Math.min(window.innerWidth - width - 8, placeFocus.right + gap)), y: Math.max(8, placeFocus.top - height - gap), side: 'above' };
+    if (overlaps(chosen.x, chosen.y)) {
+      var escape = [
+        { x: placeFocus.left - width - gap, y: placeFocus.top, side: 'left' },
+        { x: placeFocus.right + gap, y: placeFocus.top, side: 'right' },
+        { x: placeFocus.left, y: placeFocus.top - height - gap, side: 'above' },
+        { x: Math.max(8, placeFocus.left), y: placeFocus.bottom + gap, side: 'below' }
+      ];
+      escape.forEach(function (cand) {
+        if (!overlaps(chosen.x, chosen.y)) return;
+        var x = cand.x;
+        var y = Math.max(8, cand.y);
+        if (x < 8 || x + width > window.innerWidth - 8) return;
+        if (y + height > window.innerHeight - 72) return;
+        if (!overlaps(x, y)) chosen = { x: x, y: y, side: cand.side };
+      });
+    }
+    if (story.id === 'los-story' && document.getElementById('los-mile-scene') && !document.getElementById('los-mile-scene').hidden && placeFocus) {
+      var mileY = placeFocus.bottom + gap;
+      if (mileY + height < window.innerHeight - 72) {
+        chosen = { x: Math.max(8, Math.min(window.innerWidth - width - 8, placeFocus.left)), y: mileY, side: 'below' };
+      }
     }
     var x = chosen.x;
     var y = chosen.y;
@@ -456,12 +564,13 @@
     var leader = box.querySelector('.story-caption-leader');
     if (leader) {
       leader.style.width = gap + 'px';
-      if (chosen.side === 'below') {
-        leader.style.top = (-gap) + 'px';
+      if (chosen.side === 'below' || chosen.side === 'above') {
         leader.style.left = '18px';
         leader.style.right = 'auto';
         leader.style.width = '1px';
         leader.style.height = gap + 'px';
+        leader.style.top = chosen.side === 'above' ? 'auto' : (-gap) + 'px';
+        leader.style.bottom = chosen.side === 'above' ? (-gap) + 'px' : 'auto';
       } else {
         leader.style.height = '1px';
         leader.style.top = Math.max(10, Math.min(height - 10, (focus.top + focus.height / 2) - y)) + 'px';
@@ -469,7 +578,7 @@
         leader.style.right = chosen.side === 'left' ? (-gap) + 'px' : 'auto';
       }
       var endX = chosen.side === 'left' ? focus.right : chosen.side === 'right' ? focus.right : focus.left + Math.min(24, focus.width / 2);
-      var endY = chosen.side === 'below' ? focus.bottom : focus.top + focus.height / 2;
+      var endY = chosen.side === 'below' ? focus.bottom : chosen.side === 'above' ? focus.top : focus.top + focus.height / 2;
       box.dataset.leaderX = endX.toFixed(1);
       box.dataset.leaderY = endY.toFixed(1);
     }
@@ -2183,13 +2292,13 @@
         var on = paperClamp((local - 0.12 - i * 0.1) / 0.12);
         doc.style.width = '54px';
         doc.style.height = '64px';
-        paperPlace(doc, folderX + 18 + i * 58, folderY + 42, 1, on);
+        paperPlace(doc, 16 + i * 60, 48, 1, on);
       });
       var stamp = document.getElementById('los-uw-stamp');
       if (stamp) {
-        stamp.style.width = '72px';
-        stamp.style.height = '72px';
-        paperPlace(stamp, folderX + folderW - 78, folderY + folderH - 78, 1, paperClamp((local - 0.62) / 0.16));
+        stamp.style.width = '78px';
+        stamp.style.height = '78px';
+        paperPlace(stamp, folderX + (folderW - 78) / 2, Math.min(box.y + box.h - 82, folderY + folderH + 8), 1, paperClamp((local - 0.62) / 0.16));
       }
     }
     function paintCondScene(local, L, narrow, file) {
@@ -2198,7 +2307,7 @@
       if (file) file.style.opacity = '0';
       var box = sceneBox(L, narrow);
       var fileW = narrow ? Math.min(box.w, 300) : Math.min(400, box.w * 0.46);
-      var fileH = narrow ? 248 : 236;
+      var fileH = narrow ? 228 : 214;
       var fileX = box.x + (box.w - fileW) / 2;
       var fileY = box.y + (narrow ? 56 : (box.h - fileH) / 2);
       var condFile = document.getElementById('los-cond-file');
@@ -2240,14 +2349,13 @@
         paperPlace(rocky, rockyX, rockyY, 1, 1);
       }
       var partyW = narrow ? Math.min(96, (box.w - 16) / 3) : 118;
-      var partyH = narrow ? 78 : 86;
-      var partyX = narrow ? box.x : Math.min(box.x + box.w - partyW, fileX + fileW + 18);
+      var partyH = narrow ? 78 : 92;
+      var partyX = narrow ? box.x : Math.min(box.x + box.w - partyW, fileX + fileW + 22);
       var partyYs = [];
       scene.querySelectorAll('.los-party').forEach(function (party, i) {
         party.style.width = partyW + 'px';
         party.style.height = partyH + 'px';
-        var y = narrow ? fileY + fileH + 8 : fileY + 4 + i * (partyH + 8);
-        if (!narrow) y = fileY + 2 + i * 78;
+        var y = narrow ? fileY + fileH + 8 : fileY + i * (partyH + 14);
         var x = narrow ? box.x + i * (partyW + 8) : partyX;
         partyYs.push({ x: x, y: y });
         party.classList.toggle('is-active', active >= 0 && partyFor[active] === i);
@@ -2294,7 +2402,8 @@
       if (lines) {
         lines.setAttribute('viewBox', '0 0 ' + L.w + ' ' + L.h);
         lines.style.opacity = pathD ? '1' : '0';
-        lines.innerHTML = (spoke ? '<path d="' + spoke + '" style="opacity:.55"></path>' : '') + (pathD ? '<path d="' + pathD + '" pathLength="100" style="stroke-dasharray:100;stroke-dashoffset:' + ((1 - Math.min(1, travel || 0.02)) * 100).toFixed(1) + '"></path>' : '');
+        lines.style.opacity = (spoke || pathD) ? '1' : '0';
+        lines.innerHTML = (spoke ? '<path d="' + spoke + '" style="opacity:.7"></path>' : '') + (pathD ? '<path d="' + pathD + '" pathLength="100" style="stroke-dasharray:100;stroke-dashoffset:' + ((1 - Math.min(1, travel || 0.02)) * 100).toFixed(1) + '"></path>' : '');
       }
     }
     function paintClearScene(local, L, narrow) {
@@ -2312,7 +2421,8 @@
       var ring = narrow ? 132 : 200;
       var gauge = document.getElementById('los-gauge');
       var fileW = narrow ? Math.min(box.w, 300) : 332;
-      var fileH = narrow ? 292 : 286;
+      var stampSoon = local > 0.62;
+      var fileH = narrow ? (stampSoon ? 332 : 292) : (stampSoon ? 348 : 286);
       var groupW = narrow ? fileW : ring + 28 + fileW;
       var groupX = box.x + (box.w - groupW) / 2;
       var groupY = box.y + (narrow ? 0 : Math.max(0, (box.h - fileH - 52) / 2));
@@ -2392,7 +2502,7 @@
       if (closer) {
         closer.style.width = avatarW + 'px';
         closer.style.height = avatarH + 'px';
-        paperPlace(closer, rightX, topY, 1, paperClamp((local - 0.04) / 0.08));
+        paperPlace(closer, rightX, topY, 1, 1);
       }
       var table = document.getElementById('los-close-table');
       if (table) {
@@ -2401,9 +2511,9 @@
         table.style.top = (topY + avatarH * 0.62) + 'px';
         table.style.opacity = String(paperClamp(local / 0.1));
       }
-      var docW = narrow ? Math.min(118, (box.w - 24) / 3) : Math.min(148, (box.w - 16) / 3);
+      var docW = narrow ? Math.min(108, (box.w - 36) / 3) : Math.min(132, (box.w - 48) / 3);
       var docH = narrow ? 108 : 132;
-      var fanW = docW * 3 + 16;
+      var fanW = docW * 3 + 36;
       var fanX = box.x + (box.w - fanW) / 2;
       var fanY = topY + avatarH + (narrow ? 8 : 16);
       var signed = 0;
@@ -2415,13 +2525,9 @@
         if (draw > 0 && draw < 1) activeDoc = i;
         doc.style.width = docW + 'px';
         doc.style.height = docH + 'px';
-        var x = fanX + i * (docW + 8);
+        var x = fanX + i * (docW + 18);
         var y = fanY + (i === 1 ? 0 : 10);
-        var stack = paperClamp((local - 0.78) / 0.08);
-        x = paperLerp(x, box.x + box.w / 2 - docW / 2, stack);
-        y = paperLerp(y, fanY + 18, stack);
-        var hide = paperClamp((local - 0.9) / 0.06);
-        paperPlace(doc, x, y, paperLerp(1, 0.72, stack), on * (1 - hide));
+        paperPlace(doc, x, y, 1, on);
         doc.style.zIndex = String(4 + i);
         var line = doc.querySelector('.los-sign-line');
         if (line) line.style.transform = 'scaleX(' + draw.toFixed(3) + ')';
@@ -2440,44 +2546,43 @@
       var home = document.getElementById('los-close-home');
       var lien = document.getElementById('los-close-lien');
       var keys = document.getElementById('los-close-keys');
-      var homeX = box.x + box.w - (narrow ? 84 : 108);
-      var homeY = fanY + docH + 8;
+      var homeX = Math.min(box.x + box.w - (narrow ? 84 : 108), fanX + fanW + 8);
+      var homeY = Math.min(box.y + box.h - 124, fanY + docH + 16);
       if (home) {
         home.style.width = (narrow ? 84 : 108) + 'px';
         home.style.height = (narrow ? 96 : 118) + 'px';
-        paperPlace(home, homeX, Math.min(box.y + box.h - 120, homeY), 1, Math.max(later, local > 0.42 ? 1 : 0) * (1 - paperClamp((local - 0.9) / 0.06)));
+        paperPlace(home, homeX, homeY, 1, Math.max(later, local > 0.42 ? 1 : 0));
       }
       var deed = scene.querySelector('[data-sign="dot"]');
-      if (deed && local > 0.5 && local < 0.7) {
+      if (deed && local > 0.5 && local < 0.68) {
         var fly = paperClamp((local - 0.5) / 0.12);
-        paperPlace(deed, paperLerp(fanX + 2 * (docW - 14), homeX, fly), paperLerp(fanY + 10, homeY, fly), 1, 1);
+        paperPlace(deed, paperLerp(fanX + 2 * (docW + 18), homeX, fly), paperLerp(fanY + 10, homeY, fly), 1, 1);
       }
       if (lien) {
         lien.style.width = '84px';
         lien.style.height = '72px';
-        paperPlace(lien, homeX - 18, homeY + 58, 1, paperClamp((local - 0.58) / 0.08) * (1 - paperClamp((local - 0.78) / 0.08)));
+        paperPlace(lien, Math.max(box.x, homeX - 92), homeY + 28, 1, paperClamp((local - 0.58) / 0.08));
         if (local > 0.62) losBurst(lien, 'close-lien');
       }
       var keyT = paperClamp((local - 0.62) / 0.1);
       if (keys) {
-        keys.style.width = '84px';
-        keys.style.height = '78px';
-        paperPlace(keys, paperLerp(homeX - 90, leftX, keyT), homeY + 8, 1, keyT * (1 - paperClamp((local - 0.78) / 0.08)));
+        keys.style.width = '96px';
+        keys.style.height = '92px';
+        paperPlace(keys, paperLerp(homeX - 96, leftX + 8, keyT), homeY + 8, 1, keyT);
       }
       var pack = document.getElementById('los-sealed-pack');
       var fund = document.getElementById('los-close-fund');
       var packT = paperClamp((local - 0.8) / 0.12);
-      var slide = paperClamp((local - 0.9) / 0.08);
       if (pack) {
         pack.style.width = '168px';
         pack.style.height = '92px';
-        paperPlace(pack, paperLerp((L.w - 168) / 2, box.x + box.w - 280, slide), box.y + box.h / 2 - 46, 1, packT);
+        paperPlace(pack, box.x + (box.w - 168) / 2, Math.min(box.y + box.h - 100, homeY + 8), 1, packT);
         if (packT > 0.45) losBurst(pack, 'close-pack');
       }
       if (fund) {
         fund.style.width = '96px';
         fund.style.height = '86px';
-        paperPlace(fund, box.x + box.w - 96, box.y + box.h / 2 - 43, 1, slide);
+        paperPlace(fund, Math.max(box.x, homeX - 108), Math.min(box.y + box.h - 90, homeY + 86), 1, packT);
       }
     }
     function paintMileScene(local, L, narrow, file) {
@@ -2489,7 +2594,7 @@
       var stops = journey.querySelectorAll('[data-mile-stop]');
       var travel = paperClamp(local / 0.62);
       var journeyW = narrow ? Math.min(box.w, 168) : box.w;
-      var journeyH = narrow ? Math.min(box.h - 150, 280) : 124;
+      var journeyH = narrow ? Math.min(box.h - 150, 280) : 176;
       journey.style.width = journeyW + 'px';
       journey.style.height = journeyH + 'px';
       paperPlace(journey, box.x + (box.w - journeyW) / 2, box.y, 1, 1 - paperClamp((local - 0.78) / 0.08));
@@ -2500,7 +2605,7 @@
           stop.style.top = (6 + i * ((journeyH - 20) / 6)) + 'px';
         } else {
           stop.style.left = (8 + i * ((journeyW - 16) / 7)) + 'px';
-          stop.style.top = (i % 2 === 0 ? 62 : 8) + 'px';
+          stop.style.top = (i % 2 === 0 ? 108 : 8) + 'px';
           stop.style.width = Math.max(72, (journeyW / 7) - 8) + 'px';
         }
       });
@@ -2513,7 +2618,7 @@
           marker.style.top = (8 + travel * (journeyH - 24)) + 'px';
         } else {
           marker.style.left = (travel * (journeyW - 16)) + 'px';
-          marker.style.top = '10px';
+          marker.style.top = '78px';
         }
       }
       var minted = 0;
@@ -2523,11 +2628,11 @@
         token.style.width = narrow ? '72px' : '78px';
         token.style.height = '52px';
         var x = narrow ? box.x + box.w - 78 : box.x + 8 + i * ((box.w - 86) / 7);
-        var y = narrow ? box.y + 8 + i * 34 : box.y + 140;
+        var y = narrow ? box.y + 8 + i * 34 : box.y + 196;
         paperPlace(token, x, y, 1, on ? 1 : 0);
         if (on) losBurst(token, 'mint-' + i);
       });
-      var midY = box.y + (narrow ? journeyH + 12 : 210);
+      var midY = box.y + (narrow ? journeyH + 12 : 262);
       var history = document.getElementById('los-history');
       var histW = narrow ? 132 : 176;
       if (history) {
@@ -2672,7 +2777,7 @@
     var captionReserve = window.innerWidth < 901 ? 78 : 0;
     var availH = Math.max(180, pin.clientHeight - head.offsetHeight - 28 - captionReserve);
     frame.style.height = availH + 'px';
-    var scale = Math.min(availW / vb[2], availH / vb[3]) * (window.innerWidth < 901 ? 0.92 : 0.86);
+    var scale = Math.min(availW / vb[2], availH / vb[3]) * (window.innerWidth < 901 ? 0.92 : 0.98);
     svg.style.width = (vb[2] * scale).toFixed(1) + 'px';
     svg.style.height = (vb[3] * scale).toFixed(1) + 'px';
     svg.style.maxWidth = 'none';
@@ -4735,22 +4840,55 @@
         y1: y1 - dy / dist * (target.height / 2 + 6)
       };
     }
-    function placeRoutePiece(piece, dest, t) {
+    var routeSplitDrawMs = 900;
+    var routeSplitTravelMs = 1200;
+    var routeSplitGapMs = 600;
+    function routeSplitMs() {
+      return routeSplitDrawMs + routePieceOrder.length * routeSplitTravelMs + (routePieceOrder.length - 1) * routeSplitGapMs;
+    }
+    function routeSplitHoldMs() {
+      var text = 'The file splits. Personal data, documents, and the hash take separate paths.';
+      var words = text.split(/\s+/).length;
+      return Math.max(4000, 1500 + words * 200) + 2000;
+    }
+    function routeCurve(dest) {
       var p = routePoint(dest);
-      var cx = (p.x0 + p.x1) / 2;
-      var cy = Math.min(p.y0, p.y1) - 28;
+      return {
+        p: p,
+        cx: (p.x0 + p.x1) / 2,
+        cy: Math.min(p.y0, p.y1) - 28,
+        d: ''
+      };
+    }
+    function routeCurvePath(dest) {
+      var c = routeCurve(dest);
+      c.d = 'M' + c.p.x0.toFixed(1) + ' ' + c.p.y0.toFixed(1) + ' Q' + c.cx.toFixed(1) + ' ' + c.cy.toFixed(1) + ' ' + c.p.x1.toFixed(1) + ' ' + c.p.y1.toFixed(1);
+      return c;
+    }
+    function paintRoutePaths(draws) {
+      var paths = document.getElementById('route-paths');
+      if (!paths) return;
+      paths.setAttribute('viewBox', '0 0 ' + routeBoard.clientWidth + ' ' + routeBoard.clientHeight);
+      var html = '';
+      routePieceOrder.forEach(function (key) {
+        var dest = routeMap[key];
+        var draw = draws && draws[dest] != null ? draws[dest] : 0;
+        if (draw <= 0.01) return;
+        var c = routeCurvePath(dest);
+        var drawing = draw < 0.995;
+        html += '<path data-dest="' + dest + '" pathLength="100" class="' + (drawing ? 'is-drawing' : '') + '" d="' + c.d + '" style="stroke-dashoffset:' + ((1 - draw) * 100).toFixed(1) + (drawing ? '' : ';stroke-dasharray:7 6') + '"></path>';
+      });
+      paths.innerHTML = html;
+    }
+    function placeRoutePiece(piece, dest, t) {
+      var c = routeCurvePath(dest);
       var u = 1 - t;
-      var x = u * u * p.x0 + 2 * u * t * cx + t * t * p.x1;
-      var y = u * u * p.y0 + 2 * u * t * cy + t * t * p.y1;
-      piece.style.width = '108px';
-      piece.style.transform = 'translate(' + (x - 54).toFixed(1) + 'px,' + (y - 28).toFixed(1) + 'px)';
+      var x = u * u * c.p.x0 + 2 * u * t * c.cx + t * t * c.p.x1;
+      var y = u * u * c.p.y0 + 2 * u * t * c.cy + t * t * c.p.y1;
+      piece.style.width = '118px';
+      piece.style.transform = 'translate(' + (x - 59).toFixed(1) + 'px,' + (y - 32).toFixed(1) + 'px)';
       piece.style.opacity = t <= 0 ? '0' : '1';
       piece.classList.toggle('is-active', t > 0.02 && t < 0.98);
-      var paths = document.getElementById('route-paths');
-      if (paths && t > 0.02 && t < 0.98) {
-        paths.setAttribute('viewBox', '0 0 ' + routeBoard.clientWidth + ' ' + routeBoard.clientHeight);
-        paths.innerHTML = '<path d="M' + p.x0.toFixed(1) + ' ' + p.y0.toFixed(1) + ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + p.x1.toFixed(1) + ' ' + p.y1.toFixed(1) + '"></path>';
-      }
     }
     function showRouteStage(index, local) {
       var file = document.getElementById('route-file');
@@ -4783,19 +4921,35 @@
       });
       var splitCaption = '';
       if (index === 1) {
+        var elapsed = Math.max(0, Math.min(1, local)) * routeSplitMs();
+        var draws = {};
+        var drawT = paperEase(paperClamp(elapsed / routeSplitDrawMs));
+        routePieceOrder.forEach(function (key) { draws[routeMap[key]] = drawT; });
+        paintRoutePaths(draws);
         routePieceOrder.forEach(function (key, i) {
           var piece = routeBoard.querySelector('.route-piece[data-piece="' + key + '"]');
-          var start = 0.08 + i * 0.17;
-          var t = paperClamp((local - start) / 0.15);
           if (!piece) return;
-          if (t <= 0) return;
+          var depart = routeSplitDrawMs + i * (routeSplitTravelMs + routeSplitGapMs);
+          var raw = paperClamp((elapsed - depart) / routeSplitTravelMs);
+          var t = paperEase(raw);
+          if (raw <= 0) {
+            piece.style.opacity = '0';
+            return;
+          }
           placeRoutePiece(piece, routeMap[key], t);
-          if (t < 1) splitCaption = routePieceCopy[key];
+          if (raw < 1) splitCaption = routePieceCopy[key];
           var dest = routeBoard.querySelector('.route-dest[data-dest="' + routeMap[key] + '"]');
-          if (dest && t > 0.92) dest.classList.add('is-on');
-          if (t >= 0.98) piece.style.opacity = '0';
-          else if (t > 0.82) piece.style.opacity = String(1 - (t - 0.82) / 0.16);
+          if (dest && raw >= 1) dest.classList.add('is-on');
+          if (raw >= 1) piece.style.opacity = '0';
         });
+        if (!splitCaption && drawT < 1) splitCaption = 'Routes draw from the file to each destination.';
+        if (!splitCaption && local >= 1) splitCaption = 'Each piece has landed where it belongs.';
+      } else if (index >= 2) {
+        var laterDraws = {};
+        routePieceOrder.forEach(function (key, i) {
+          if (i + 2 <= index) laterDraws[routeMap[key]] = 1;
+        });
+        paintRoutePaths(laterDraws);
       }
       routePlay.fill = local;
       var routeCopy = [
@@ -4807,9 +4961,7 @@
         'The borrower keeps personal data and documents with the Web3 ID.',
         'The warehouse keeps the working record off-chain.'
       ];
-      var routeHint = index === 1
-        ? (routeBoard.querySelector('.route-piece.is-active') || document.getElementById('route-file'))
-        : (index >= 2 ? routeBoard.querySelector('.route-dest[data-dest="' + routeStageDest[index] + '"]') : document.getElementById('route-file'));
+      var routeHint = document.getElementById('route-board');
       anchorStoryCaption(routeBoard.closest('section') || routeBoard.parentNode, splitCaption || routeCopy[index] || routeStages[index], routeHint, 'route-' + index + '-' + (splitCaption || ''));
       paintRouteRail();
     }
@@ -4871,7 +5023,7 @@
       routePlay.index = index;
       routePlay.playing = true;
       var start = performance.now();
-      var duration = reduced ? 0 : 1400;
+      var duration = reduced ? 0 : (index === 1 ? routeSplitMs() : 1400);
       function frame(now) {
         if (!routePlay.playing) return;
         var local = duration <= 0 ? 1 : Math.min(1, (now - start) / duration);
@@ -4884,7 +5036,7 @@
             if (!routePlay.playing) return;
             if (index >= routeStages.length - 1) scheduleRouteReplay();
             else runRouteStage(index + 1);
-          }, index >= routeStages.length - 1 ? 0 : 2200);
+          }, index >= routeStages.length - 1 ? 0 : (index === 1 ? routeSplitHoldMs() : 2200));
         }
       }
       routePlay.raf = requestAnimationFrame(frame);
