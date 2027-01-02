@@ -216,7 +216,8 @@ body.tok-page,
   opacity: 0;
   overflow: hidden;
   color: #E4EEEA;
-  font-size: 0.48rem;
+  font-size: 0.62rem;
+  line-height: 1.25;
   letter-spacing: 0.01em;
 }
 .tok-docs li::before {
@@ -232,6 +233,7 @@ body.tok-page,
   display: block;
   margin-top: 0.28rem;
   color: #A8B8B4;
+  opacity: 0;
 }
 .tok-diligence {
   position: absolute;
@@ -3063,8 +3065,10 @@ html.story-stacked .rocky-pin {
   opacity: 0;
   visibility: hidden;
   white-space: nowrap;
-  overflow: hidden;
+  overflow: visible;
 }
+.tok-chip .pixel-overlay { inset: -2px; }
+.tok-chip.px-burst-out .pixel-overlay .px { background: #39FF7A; }
 .tok-chip-rocky { border-color: #39FF7A; color: #39FF7A; }
 .tok-chip-rocky img { width: 0.9rem; height: 0.9rem; object-fit: contain; }
 .tok-chip-hash, .tok-chip-check { border-color: #2DA8FF; color: #2DA8FF; }

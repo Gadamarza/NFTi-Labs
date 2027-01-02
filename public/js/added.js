@@ -350,7 +350,7 @@
     'las-story': { 0: 2400, 1: 1900, 2: 1700, 3: 1600, 5: 1800 },
     'los-story': { 1: 9800, 2: 2400 },
     'orbit-story': { 0: 2400, 1: 2400, 2: 2400, 3: 2400, 4: 2400, 5: 2400, 6: 2400, 7: 2400, 8: 2400, 9: 2400 },
-    'tok-story': { 4: 1700 },
+    'tok-story': { 1: 6400, 4: 1700 },
     'docs-story': { 0: 2800, 1: 2000 },
     'rocky-story': { 2: 1900, 4: 1600 }
   };
@@ -1903,23 +1903,36 @@
       servicer.classList.toggle('is-on', toServicer >= 0.5);
 
       var docs = document.getElementById('tok-docs');
-      var mintDocs = paperSpan(p, 1.18, 1.72) * (1 - paperSpan(p, 2.85, 3.05));
-      var docOn = [
-        Math.max(mintDocs, paperSpan(p, 3.2, 3.45)),
-        Math.max(mintDocs * paperSpan(p, 1.28, 1.78), paperSpan(p, 3.38, 3.62)),
-        Math.max(mintDocs * paperSpan(p, 1.38, 1.86), paperSpan(p, 3.55, 3.8)),
-        Math.max(mintDocs * paperSpan(p, 1.48, 1.94), paperSpan(p, 3.72, 3.98)),
-        paperSpan(p, 4.15, 4.4),
-        paperSpan(p, 4.35, 4.6),
-        paperSpan(p, 5.15, 5.4),
-        paperSpan(p, 5.4, 5.68)
-      ];
+      var mintLocal = index === 1 ? local : (p >= 2 ? 1 : 0);
+      var docOn = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
+        if (p >= 2) return 1;
+        if (index !== 1) return 0;
+        var start = 0.22 + i * 0.07;
+        return paperClamp((mintLocal - (start + 0.05)) / 0.025);
+      });
       docs.querySelectorAll('li').forEach(function (item, i) {
         var on = docOn[i] * (1 - titleIn);
-        item.style.maxHeight = (on * 16).toFixed(1) + 'px';
+        item.style.maxHeight = (on * 18).toFixed(1) + 'px';
         item.style.opacity = String(on);
         item.style.marginBottom = (on * 2).toFixed(1) + 'px';
       });
+      var hashEl = file.querySelector('.tok-hash');
+      var hashOn = p >= 2 ? 1 : (index === 1 ? paperClamp((local - 0.86) / 0.05) : 0);
+      if (hashEl) hashEl.style.opacity = String(hashOn * (1 - titleIn));
+      if (mint > 0.55) {
+        var face = tokenFace;
+        var fitted = 18;
+        Array.prototype.forEach.call(face.children, function (child) {
+          var style = window.getComputedStyle(child);
+          if (style.display === 'none') return;
+          fitted += child.offsetHeight + (parseFloat(style.marginTop) || 0) + (parseFloat(style.marginBottom) || 0);
+        });
+        fitted = Math.max(148, Math.min(L.h - 16, fitted + 22));
+        file.style.height = fitted + 'px';
+        L.cardH = fitted;
+      } else {
+        file.style.height = tokLayout.cardH + 'px';
+      }
       var diligenceOn = paperSpan(p, 4.2, 4.5) * (1 - paperSpan(p, 5.02, 5.18));
       var diligenceW = diligence.offsetWidth || Math.min(L.w - 8, 280);
       var diligenceX = (L.w - diligenceW) / 2;
@@ -1984,7 +1997,7 @@
       stage = Math.max(0, Math.min(7, stage));
       var show = {
         0: ['borrower', 'lender', 'id', 'w2', 'bank'],
-        1: ['rocky', 'w2', 'bank', 'appraisal', 'cd', 'note'],
+        1: ['rocky', 'w2', 'bank', 'appraisal', 'title', 'cd', 'note', 'dot', 'id', 'hash'],
         2: ['hash'],
         3: ['lender', 'w2', 'bank', 'appraisal', 'title'],
         4: ['investor', 'check', 'w2', 'bank', 'appraisal', 'id'],
@@ -1992,39 +2005,79 @@
         6: ['home', 'title', 'dot', 'note', 'lien'],
         7: ['borrower', 'id', 'check']
       };
+      var mintKeys = ['w2', 'bank', 'appraisal', 'title', 'cd', 'note', 'dot', 'id'];
       var names = show[stage] || [];
       var cardBottom = fileY + L.cardH * fileScale;
+      var cardRight = fileX + L.cardW * fileScale;
       cast.querySelectorAll('[data-cast]').forEach(function (chip) {
         var key = chip.getAttribute('data-cast');
         var slot = names.indexOf(key);
         var on = slot >= 0 ? Math.max(0, Math.min(1, (local - 0.12 - slot * 0.06) / 0.18)) : 0;
-        if (local >= 0.98) on = slot >= 0 ? 1 : 0;
+        if (local >= 0.98 && stage !== 1) on = slot >= 0 ? 1 : 0;
         var x;
         var y;
-        if (narrow) {
-          var col = slot % 3;
-          var row = Math.floor(Math.max(0, slot) / 3);
-          x = 4 + col * ((L.w - 8) / 3);
-          y = Math.min(L.h - 28, Math.max(cardBottom + 8, L.h - 62) + row * 26);
-          chip.style.width = ((L.w - 16) / 3) + 'px';
+        var chipW = narrow ? Math.min(132, (L.w - 16) / 2) : 148;
+        chip.style.width = chipW + 'px';
+        if (stage === 1 && slot >= 0) {
+          var order = key === 'hash' ? 8 : mintKeys.indexOf(key);
+          if (key === 'rocky') {
+            var active = Math.max(0, Math.min(7, Math.floor((local - 0.22) / 0.07)));
+            var sideRocky = active % 2 === 0 ? -1 : 1;
+            x = sideRocky < 0 ? Math.max(4, fileX - chipW - 18) : Math.min(L.w - chipW - 4, cardRight + 18);
+            y = Math.max(6, fileY - 30);
+            on = local > 0.04 && local < 0.96 ? 1 : Math.max(0, 1 - Math.abs(local - 0.5) * 0.2);
+            if (narrow) {
+              x = Math.max(4, (L.w - chipW) / 2);
+              y = Math.max(4, fileY - 28);
+            }
+          } else if (order >= 0) {
+            var startAt = order === 8 ? 0.8 : 0.22 + order * 0.07;
+            var travel = paperClamp((local - startAt) / 0.05);
+            var dissolve = paperClamp((local - (startAt + 0.05)) / 0.055);
+            var side = order % 2 === 0 ? -1 : 1;
+            var lane = Math.floor(order / 2);
+            var startX = side < 0 ? 6 : Math.max(6, L.w - chipW - 6);
+            var startY = Math.max(6, Math.min(L.h - 28, fileY + 10 + lane * 28));
+            var endX = side < 0 ? Math.max(6, fileX - chipW - 8) : Math.min(L.w - chipW - 6, cardRight + 8);
+            var endY = Math.max(6, fileY + 36 + lane * 8);
+            if (narrow) {
+              startX = order % 2 === 0 ? 4 : Math.max(4, L.w - chipW - 4);
+              startY = Math.min(L.h - 26, cardBottom + 8 + Math.floor(order / 2) * 24);
+              endX = (L.w - chipW) / 2;
+              endY = Math.min(L.h - 26, cardBottom + 6);
+            }
+            x = startX + (endX - startX) * travel;
+            y = startY + (endY - startY) * travel;
+            on = local >= startAt && dissolve < 1 ? 1 : 0;
+            if (dissolve > 0 && dissolve < 1 && window.NFTiDigitize && chip.dataset.burst !== String(order) + ':' + stage) {
+              chip.dataset.burst = String(order) + ':' + stage;
+              window.NFTiDigitize.burst(chip, 'out');
+            }
+            if (dissolve >= 1 || local < startAt) chip.dataset.burst = '';
+            on = on * (1 - dissolve);
+          } else {
+            x = 6;
+            y = 6;
+            on = 0;
+          }
+        } else if (narrow) {
+          var col = slot % 2;
+          var row = Math.floor(Math.max(0, slot) / 2);
+          x = 4 + col * ((L.w - 8) / 2);
+          y = Math.min(L.h - 28, cardBottom + 8 + row * 26);
+          if (y + 24 > L.h) y = Math.max(4, fileY - 28 - row * 24);
         } else {
-          var side = slot % 2 === 0 ? -1 : 1;
-          var lane = Math.floor(slot / 2);
-          x = side < 0 ? 8 : Math.max(8, L.w - 168);
-          y = Math.max(8, fileY + lane * 34);
-          if (stage === 1 && key !== 'rocky') {
-            var gather = Math.max(0, Math.min(1, (local - 0.35) / 0.45));
-            x = x + (fileX + 18 - x) * gather;
-            y = y + (fileY + 28 + slot * 8 - y) * gather;
-          }
+          var sideLane = slot % 2 === 0 ? -1 : 1;
+          var laneDesk = Math.floor(Math.max(0, slot) / 2);
+          x = sideLane < 0 ? 8 : Math.max(8, L.w - chipW - 8);
+          y = Math.max(8, fileY + laneDesk * 34);
           if (stage === 2 && key === 'hash') {
-            y = Math.min(L.h - 28, cardBottom + 42);
-            x = (L.w - 150) / 2;
+            y = Math.min(L.h - 28, cardBottom + 16);
+            x = (L.w - chipW) / 2;
           }
-          chip.style.width = '156px';
         }
         chip.style.opacity = String(on);
-        chip.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y + (1 - on) * 8).toFixed(1) + 'px)';
+        chip.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (y + (1 - Math.min(1, on)) * 8).toFixed(1) + 'px)';
         chip.style.visibility = on > 0.04 ? 'visible' : 'hidden';
       });
     }
