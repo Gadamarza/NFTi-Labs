@@ -3710,9 +3710,12 @@
       controls.addEventListener('click', function (event) {
         var action = event.target && event.target.getAttribute('data-route');
         if (action === 'play') {
-          if (routePlay.playing) pauseRoute();
-          else startRoute(false);
+          if (routePlay.playing || routeLoop.holdingFinal) {
+            routeLoop.userPaused = true;
+            pauseRoute();
+          } else startRoute(false);
         } else if (action === 'replay') {
+          routeLoop.userPaused = false;
           startRoute(true);
         }
       });
@@ -3781,15 +3784,61 @@
       routePlay.fill = local;
       paintRouteRail();
     }
+    var routeLoop = { inView: false, holdingFinal: false, holdLeft: 8000, holdStarted: 0, resetting: false, userPaused: false, started: false };
+    function routeCanRun() {
+      return !reduced && routeLoop.inView && !document.hidden && !routeLoop.userPaused;
+    }
     function pauseRoute() {
       routePlay.playing = false;
       if (routePlay.timer) clearTimeout(routePlay.timer);
       routePlay.timer = 0;
       if (routePlay.raf) cancelAnimationFrame(routePlay.raf);
       routePlay.raf = 0;
+      if (routeLoop.holdingFinal && routeLoop.holdStarted) {
+        routeLoop.holdLeft = Math.max(0, routeLoop.holdLeft - (performance.now() - routeLoop.holdStarted));
+        routeLoop.holdStarted = 0;
+      }
       paintRouteRail();
     }
+    function scheduleRouteReplay() {
+      routeLoop.holdingFinal = true;
+      routePlay.playing = false;
+      routeBoard.classList.add('is-routed');
+      routeBoard.querySelectorAll('.route-dest').forEach(function (dest) { dest.classList.add('is-on'); });
+      paintRouteRail();
+      if (!routeCanRun()) return;
+      routeLoop.holdStarted = performance.now();
+      routePlay.timer = setTimeout(replayRoute, routeLoop.holdLeft);
+    }
+    function resetRouteSmooth(done) {
+      routeLoop.resetting = true;
+      routeLoop.holdingFinal = false;
+      if (window.NFTiDigitize) window.NFTiDigitize.burst(routeBoard, 'out');
+      routeBoard.style.transition = 'opacity .5s ease';
+      routeBoard.style.opacity = '0.15';
+      window.setTimeout(function () {
+        routePlay.index = 0;
+        routePlay.fill = 0;
+        routeBoard.classList.remove('is-routed');
+        showRouteStage(0, 0);
+        if (window.NFTiDigitize) window.NFTiDigitize.burst(routeBoard, 'in');
+        routeBoard.style.opacity = '1';
+        window.setTimeout(function () {
+          routeLoop.resetting = false;
+          routeLoop.holdLeft = 8000;
+          if (done) done();
+        }, 500);
+      }, 500);
+    }
+    function replayRoute() {
+      routePlay.timer = 0;
+      if (!routeCanRun() || routeLoop.resetting) return;
+      resetRouteSmooth(function () {
+        if (routeCanRun()) startRoute(true);
+      });
+    }
     function runRouteStage(index) {
+      routeLoop.holdingFinal = false;
       routePlay.index = index;
       routePlay.playing = true;
       var start = performance.now();
@@ -3802,27 +3851,49 @@
         else {
           routePlay.raf = 0;
           routePlay.timer = setTimeout(function () {
+            routePlay.timer = 0;
             if (!routePlay.playing) return;
-            if (index >= routeStages.length - 1) {
-              routePlay.playing = false;
-              routeBoard.classList.add('is-routed');
-              paintRouteRail();
-            } else runRouteStage(index + 1);
-          }, reduced ? 200 : 2200);
+            if (index >= routeStages.length - 1) scheduleRouteReplay();
+            else runRouteStage(index + 1);
+          }, index >= routeStages.length - 1 ? 0 : 2200);
         }
       }
       routePlay.raf = requestAnimationFrame(frame);
     }
     function startRoute(fromStart) {
       pauseRoute();
+      routeLoop.userPaused = false;
       routeBoard.classList.remove('is-routed');
-      if (fromStart) routePlay.index = 0;
+      routeBoard.style.opacity = '1';
+      if (fromStart) {
+        routePlay.index = 0;
+        routeLoop.holdLeft = 8000;
+      }
       runRouteStage(routePlay.index);
     }
     function jumpRouteStage(index) {
+      routeLoop.userPaused = true;
       pauseRoute();
+      routeLoop.holdingFinal = false;
       routePlay.index = Math.max(0, Math.min(routeStages.length - 1, index));
       showRouteStage(routePlay.index, 1);
+    }
+    function syncRouteVisibility() {
+      if (reduced) return;
+      if (!routeLoop.inView || document.hidden) {
+        if (routePlay.playing || routeLoop.holdingFinal || routeLoop.resetting) pauseRoute();
+        return;
+      }
+      if (routeLoop.userPaused || routeLoop.resetting) return;
+      if (routeLoop.holdingFinal) {
+        if (!routePlay.timer) {
+          routeLoop.holdStarted = performance.now();
+          routePlay.timer = setTimeout(replayRoute, routeLoop.holdLeft);
+        }
+        return;
+      }
+      if (!routePlay.playing) startRoute(!routeLoop.started);
+      routeLoop.started = true;
     }
     mountRouteRail();
     paintRouteRail();
@@ -3832,14 +3903,18 @@
     } else if ('IntersectionObserver' in window) {
       var routeIo = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
+          var first = entry.isIntersecting && !routeLoop.started;
+          routeLoop.inView = entry.isIntersecting;
+          if (first) {
+            routeLoop.started = true;
             startRoute(true);
-            routeIo.disconnect();
-          }
+          } else syncRouteVisibility();
         });
       }, { threshold: 0.28 });
       routeIo.observe(routeBoard);
+      document.addEventListener('visibilitychange', syncRouteVisibility);
     } else {
+      routeLoop.inView = true;
       startRoute(true);
     }
     window.addEventListener('resize', function () { mountRouteRail(); paintRouteRail(); });

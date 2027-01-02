@@ -3154,6 +3154,7 @@ html.story-stacked .rocky-pin {
 .sec-source a { color: #7E908C; font-size: 0.78rem; letter-spacing: 0.02em; text-decoration: none; border-bottom: 1px solid rgba(126,144,140,.4); }
 .sec-nda { margin-top: 1rem; }
 .route-board {
+  transition: opacity .5s ease;
   position: relative;
   margin-top: 1.4rem;
   padding: 1rem;
