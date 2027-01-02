@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701020830" />
+  <link rel="stylesheet" href="/css/added.css?v=202701021520" />
   <link rel="stylesheet" href="/css/nav.css?v=202701014500" />
 </head>
 <body class="lend-page">
@@ -88,13 +88,9 @@
         <p class="added-lead">NFTi gives a lender a loan file that is verified once, worked with fewer touches, and ready for the next buyer. Rocky works the tasks and files proof with the loan.</p>
         <p class="lend-cta-row"><a class="lend-cta" href="#contact">Request a demo</a><a class="lend-cta lend-cta-ghost" href="mailto:agarza@nftilabs.com?subject=NDA%20request">Request an NDA</a></p>
       </div>
-      <div class="hero-visual lend-board" aria-label="Loan files moving from application through closing, with Rocky working tasks">
-        <div class="lend-pipe">
-          <span>Application</span><span>Processing</span><span>Underwriting</span><span>Closing</span>
-        </div>
-        <div class="lend-file-track" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="lend-rocky"><img src="/assets/rocky-logo-white.png" alt="" width="28" height="28" /><b>Rocky</b><em>Task proof filed</em></div>
-        <div class="lend-proof"><span>Tamper-evident</span><span>Hash only on XRPL</span></div>
+      <div class="hero-visual lend-board" id="lend-board" aria-label="Loan files moving from application through closing, with Rocky working tasks">
+        <div class="lend-lanes" id="lend-lanes"></div>
+        <div class="lend-legend"><span>Tamper-evident</span><span>Hash only on XRPL</span></div>
       </div>
     </div>
   </section>
@@ -108,6 +104,7 @@
         <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym">Once</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Verified-once data</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">Verified data is reused on the next loan. The public chain receives a hash only. Personal data stays off-chain.</p></article>
         <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym">Buyer</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">A buyer-ready file</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">An investor can review one tamper-evident record before buying. The history stays with the loan and the property.</p></article>
         <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym"><span class="acronym-lockup">LAS</span></div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">White-label LAS</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">LAS can carry your brand for borrower intake, while the sealed handoff to the loan officer stays the same.</p></article>
+        <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym">Liquidity</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Liquidity &amp; governance</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed"><span class="acronym-lockup">UNA</span> and <span class="acronym-lockup">UNO</span> carry the sealed, tokenized loan record to buyers, with governance built in, so a closed loan is ready for the secondary market.</p></article>
       </div>
       <div class="lend-compare">
         <article>
@@ -121,7 +118,6 @@
           <p>The file is checked, sealed, and handed on. Proof of the work stays with the loan.</p>
         </article>
       </div>
-      <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
       <p class="lend-cta-row"><a class="lend-cta" href="#contact">Request a demo</a><a class="lend-cta lend-cta-ghost" href="mailto:agarza@nftilabs.com?subject=NDA%20request">Request an NDA</a></p>
     </div>
   </section>
@@ -200,7 +196,8 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701020830"></script>
+<script src="/js/scene-kit.js?v=202701021100"></script>
+<script src="/js/added.js?v=202701021520"></script>
 <script src="/js/digitize.js?v=202701014500"></script>
 <script src="/js/nav.js?v=202701014500"></script>
 

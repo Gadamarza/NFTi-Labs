@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701020830" />
+  <link rel="stylesheet" href="/css/added.css?v=202701021520" />
   <link rel="stylesheet" href="/css/nav.css?v=202701014500" />
 </head>
 <body class="tok-page">
@@ -79,12 +79,12 @@
       </div>
 
   <section class="page-hero hero-tok">
+    <div class="tok-hero-field" id="tok-hero-field" aria-hidden="true"></div>
     <div class="page-hero-inner">
       <div>
         <div class="added-kicker">Tokenize</div>
         <h1 class="added-title">Loan files, minted as <span class="accent">tokens.</span></h1>
         <p class="added-lead">NFTi tokenizes the loan and the property documents. Sensitive data stays private and off-chain. The records are anchored on XRPL, so a buyer can review the history before a purchase.</p>
-        <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
       </div>
       <div class="hero-visual tok-hero-visual">
         <svg viewBox="0 0 520 340" role="img" aria-label="A loan file minting into a token">
@@ -141,17 +141,17 @@
             <b class="tok-seal">PRIVATE</b>
           </div>
           <div class="tok-face tok-face-token">
-            <span>LOAN TOKEN</span>
+            <header class="tok-token-head"><span>Loan token</span><b class="tok-seal">Private</b></header>
             <b class="tok-room">Data room</b>
             <ul class="tok-docs" id="tok-docs">
-              <li data-doc="0">W-2</li>
-              <li data-doc="1">Bank statement</li>
-              <li data-doc="2">Appraisal</li>
-              <li data-doc="3">Title</li>
-              <li data-doc="4">Closing Disclosure</li>
-              <li data-doc="5">Note</li>
-              <li data-doc="6">Deed of Trust</li>
-              <li data-doc="7">ID</li>
+              <li data-doc="0" data-icon="doc" data-icon-size="22"><b>W-2</b><em>Waiting</em></li>
+              <li data-doc="1" data-icon="bank" data-icon-size="22"><b>Bank statement</b><em>Waiting</em></li>
+              <li data-doc="2" data-icon="house" data-icon-size="22"><b>Appraisal</b><em>Waiting</em></li>
+              <li data-doc="3" data-icon="scroll" data-icon-size="22"><b>Title</b><em>Waiting</em></li>
+              <li data-doc="4" data-icon="doc" data-icon-size="22"><b>Closing Disclosure</b><em>Waiting</em></li>
+              <li data-doc="5" data-icon="doc" data-icon-size="22"><b>Note</b><em>Waiting</em></li>
+              <li data-doc="6" data-icon="doc" data-icon-size="22"><b>Deed of Trust</b><em>Waiting</em></li>
+              <li data-doc="7" data-icon="person" data-icon-size="22"><b>ID</b><em>Waiting</em></li>
             </ul>
             <em class="tok-hash">7c2a…e91b</em>
           </div>
@@ -184,6 +184,18 @@
           <li data-home="2">New owner</li>
         </ol>
         <i class="tok-link" id="tok-link" aria-hidden="true"></i>
+        <div class="tok-mint-scene" id="tok-mint-scene" hidden>
+          <svg class="tok-mint-lines" id="tok-mint-lines" aria-hidden="true"></svg>
+          <span class="tok-mint-rocky" id="tok-mint-rocky"><img src="/assets/rocky-logo-white.png" alt="" width="52" height="52" /><b>Rocky</b></span>
+          <i class="tok-fly-doc" data-fly="0" data-icon="doc" data-icon-size="42"><b>W-2</b></i>
+          <i class="tok-fly-doc" data-fly="1" data-icon="doc" data-icon-size="42"><b>Bank statement</b></i>
+          <i class="tok-fly-doc" data-fly="2" data-icon="doc" data-icon-size="42"><b>Appraisal</b></i>
+          <i class="tok-fly-doc" data-fly="3" data-icon="doc" data-icon-size="42"><b>Title</b></i>
+          <i class="tok-fly-doc" data-fly="4" data-icon="doc" data-icon-size="42"><b>Closing Disclosure</b></i>
+          <i class="tok-fly-doc" data-fly="5" data-icon="doc" data-icon-size="42"><b>Note</b></i>
+          <i class="tok-fly-doc" data-fly="6" data-icon="doc" data-icon-size="42"><b>Deed of Trust</b></i>
+          <i class="tok-fly-doc" data-fly="7" data-icon="doc" data-icon-size="42"><b>ID</b></i>
+        </div>
         <div class="tok-cast" id="tok-cast" aria-hidden="true">
           <span class="tok-chip" data-cast="borrower">Borrower</span>
           <span class="tok-chip" data-cast="lender">Lender</span>
@@ -299,11 +311,9 @@
             <b class="tok-seal">SEALED</b>
           </div>
           <div class="tok-face tok-face-token">
-            <span>LOAN TOKEN</span>
+            <header class="tok-token-head"><span>Loan token</span><b class="tok-seal">Tamper-evident</b></header>
             <b class="tok-room">Data room</b>
-            <i class="paper-rule" aria-hidden="true"></i>
             <em class="tok-hash">7c2a…e91b</em>
-            <b class="tok-seal">TAMPER-EVIDENT</b>
           </div>
         </article>
         <div class="docs-contrast" id="docs-contrast">
@@ -465,8 +475,9 @@
   <button class="story-play" id="story-play" type="button" aria-pressed="false">Play</button>
   <a class="story-skip" id="story-skip" href="#docs-story-after">Skip example</a>
 </div>
+<script src="/js/scene-kit.js?v=202701021100"></script>
 <script src="/js/digitize-fx.js?v=202701020618"></script>
-<script src="/js/added.js?v=202701020830"></script>
+<script src="/js/added.js?v=202701021520"></script>
 <script src="/js/digitize.js?v=202701014500"></script>
 <script src="/js/nav.js?v=202701014500"></script>
 
