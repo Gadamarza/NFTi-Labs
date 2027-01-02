@@ -820,7 +820,7 @@ body.tok-page,
   transform-origin: left center;
 }
 .is-stage-hold .paper-stage {
-  animation: story-idle 3.4s ease-in-out infinite;
+  animation: story-glow 3.4s ease-in-out infinite;
 }
 .is-stage-hold .orbit-frame {
   animation: story-glow 3.4s ease-in-out infinite;
@@ -849,7 +849,9 @@ body.tok-page,
 #los-file.is-closing::after { content: 'SIGNED'; }
 @media (prefers-reduced-motion: reduce) {
   .is-stage-hold .paper-stage,
-  .is-stage-hold .orbit-frame { animation: none; }
+  .is-stage-hold .orbit-frame,
+  #las-board.is-settled .las-type-card.is-chosen,
+  #las-board.is-settled .las-types span.is-chosen { animation: none; }
 }
 @media (min-width: 901px) {
   .paper-stage { width: min(76vw, 78rem); }
@@ -1115,7 +1117,29 @@ body.las-page {
   z-index: 7;
   white-space: nowrap;
 }
-.las-pick-doc { z-index: 5; height: 72px; }
+.las-pick-doc, .las-pick-id { z-index: 5; height: 68px; }
+.las-obj-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  color: #A8B8B4;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+#las-board.is-settled .las-type-card.is-chosen,
+#las-board.is-settled .las-types span.is-chosen {
+  animation: las-idle-glow 2.4s ease-in-out infinite;
+}
+@keyframes las-idle-glow {
+  0%, 100% { box-shadow: 0 0 0 2px #39FF7A, 0 0 14px rgba(57,255,122,.28); }
+  50% { box-shadow: 0 0 0 2px #39FF7A, 0 0 26px rgba(57,255,122,.55); }
+}
 .las-review, .las-branch {
   padding: 0.55rem 0.65rem;
   border: 1px solid rgba(57,255,122,.4);
@@ -3130,6 +3154,7 @@ html.story-stacked .rocky-pin {
 .sec-source a { color: #7E908C; font-size: 0.78rem; letter-spacing: 0.02em; text-decoration: none; border-bottom: 1px solid rgba(126,144,140,.4); }
 .sec-nda { margin-top: 1rem; }
 .route-board {
+  transition: opacity .5s ease;
   position: relative;
   margin-top: 1.4rem;
   padding: 1rem;
@@ -3221,6 +3246,13 @@ html.story-stacked .rocky-pin {
       #101413;
   }
 }
+.wordless-scene { padding: 0.45rem; }
+.wordless-scene svg { display: block; width: 100%; height: auto; }
+.wordless-scene [data-beat],
+.wl-needle, .wl-stamp, .wl-key, .wl-file, .wl-deed, .wl-token, .wl-coin, .wl-glass {
+  transform-box: fill-box;
+  transform-origin: center;
+}
 .orbit-scene.mini-scene:not(.id-scene) {
   inset: auto;
   left: 50%;
@@ -3245,4 +3277,197 @@ html.story-stacked .rocky-pin {
   .orbit-scene.mini-scene .mini-caption { font-size: 0.66rem; }
   .orbit-stage.is-scene .orbit-node-label { opacity: 0; }
   .orbit-scene.mini-scene { background: #101413; }
+}
+.los-scene { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
+.los-scene[hidden] { display: none; }
+.los-cond, .los-return, .los-party, .los-rocky-chip, .los-scene-count, .los-gauge, .los-checks-sweep, .los-clear-stamp, .los-pulse-chip, .los-date-chip, .los-avatar, .los-sign-doc, .los-home, .los-lien, .los-keys, .los-sealed-pack, .los-journey, .los-mint, .los-history, .los-history-record, .los-glance, .los-mile-caption {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+}
+.los-cond, .los-sign-doc, .los-history, .los-gauge {
+  border: 1px solid rgba(168,184,180,.35);
+  background: #161b1a;
+  padding: 0.35rem 0.45rem;
+}
+.los-cond span, .los-sign-doc span, .los-history span, .los-scene-count {
+  display: block;
+  color: #7E908C;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+}
+.los-cond b, .los-sign-doc, .los-avatar, .los-party, .los-home, .los-lien, .los-keys, .los-glance, .los-pulse-chip, .los-date-chip, .los-return, .los-mint {
+  color: #E4EEEA;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-style: normal;
+}
+.los-cond { border-color: #C4A15A; }
+.los-cond em { display: block; color: #C4A15A; font-style: normal; font-size: 0.62rem; }
+.los-cond i { display: none; color: #39FF7A; font-style: normal; font-size: 0.58rem; }
+.los-cond.is-clear { border-color: #39FF7A; box-shadow: 0 0 12px rgba(57,255,122,.22); }
+.los-cond.is-clear em, .los-cond.is-clear i { display: block; color: #39FF7A; }
+.los-scene-count { color: #39FF7A; left: 8px; top: 6px; }
+.los-rocky-chip, .los-party, .los-return, .los-avatar, .los-home, .los-lien, .los-keys, .los-pulse-chip, .los-date-chip, .los-glance, .los-mint {
+  border: 1px solid #39FF7A;
+  background: #101413;
+  padding: 0.18rem 0.34rem;
+}
+.los-rocky-chip { display: flex; align-items: center; gap: 0.28rem; }
+.los-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.los-lines path { fill: none; stroke: #39FF7A; stroke-width: 1.4; }
+.los-gauge {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(#39FF7A calc(var(--ready, 0) * 1%), rgba(168,184,180,.2) 0);
+}
+.los-gauge b, .los-gauge span { color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
+.los-checks-sweep { list-style: none; margin: 0; padding: 0.3rem 0.4rem; }
+.los-checks-sweep li { color: #7E908C; font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; }
+.los-checks-sweep li.is-on { color: #39FF7A; }
+.los-clear-stamp {
+  width: 168px;
+  text-align: center;
+  color: #39FF7A;
+  border: 2px solid #39FF7A;
+  padding: 0.4rem 0.3rem;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0 18px rgba(57,255,122,.28);
+}
+.los-sign-line {
+  display: block;
+  height: 1px;
+  margin-top: 0.45rem;
+  background: #39FF7A;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.los-journey-line { position: absolute; background: rgba(168,184,180,.28); }
+.los-journey-line b { display: block; background: #39FF7A; width: 100%; height: 100%; transform: scaleX(0); transform-origin: left center; }
+.los-journey span { position: absolute; color: #7E908C; font-family: 'JetBrains Mono', monospace; font-size: 0.52rem; white-space: nowrap; }
+.los-journey span.is-on { color: #39FF7A; }
+.los-journey-marker { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #39FF7A; box-shadow: 0 0 10px rgba(57,255,122,.7); }
+.los-mint b, .los-mint em { display: block; font-style: normal; }
+.los-glance i {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.42rem;
+  margin-left: 0.2rem;
+  border: 1px solid #39FF7A;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.los-mile-caption { margin: 0; color: #C9D3D0; font-family: 'Space Grotesk', sans-serif; font-size: 0.72rem; text-align: center; }
+@media (min-width: 901px) {
+  .los-journey-line { left: 8px; right: 8px; top: 18px; height: 2px; }
+}
+@media (max-width: 900px) {
+  .los-journey-line { left: 12px; top: 8px; bottom: 8px; width: 2px; }
+  .los-journey-line b { transform: scaleY(0); transform-origin: top center; }
+}
+.story-rail { display: none; }
+.route-controls { display: none; }
+@media (min-width: 901px) {
+  .story-rail {
+    display: block;
+    position: absolute;
+    left: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 11.4rem;
+    max-height: calc(100dvh - 8.5rem);
+    overflow: auto;
+    z-index: 22;
+    pointer-events: auto;
+  }
+  .story-rail ol {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 0.85rem;
+    position: relative;
+  }
+  .story-rail-line {
+    position: absolute;
+    left: 0.28rem;
+    top: 0.7rem;
+    bottom: 0.7rem;
+    width: 1px;
+    background: rgba(168,184,180,.28);
+  }
+  .story-rail-line b {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #39FF7A;
+    transform: scaleY(0);
+    transform-origin: top center;
+  }
+  .story-rail li { margin: 0 0 0.28rem; }
+  .story-rail button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.08rem 0.4rem;
+    width: 100%;
+    padding: 0.22rem 0.28rem 0.28rem;
+    border: 0;
+    background: transparent;
+    color: #7E908C;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .story-rail-num { font-size: 0.62rem; letter-spacing: 0.08em; }
+  .story-rail-name { font-size: 0.62rem; letter-spacing: 0.04em; line-height: 1.25; }
+  .story-rail-fill {
+    grid-column: 1 / -1;
+    display: block;
+    height: 2px;
+    background: rgba(168,184,180,.18);
+    overflow: hidden;
+  }
+  .story-rail-fill b {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: #39FF7A;
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .story-rail button.is-done { color: #7E908C; opacity: 0.72; }
+  .story-rail button.is-done .story-rail-num::before { content: "✓ "; }
+  .story-rail button.is-next { opacity: 0.48; }
+  .story-rail button.is-current { color: #39FF7A; opacity: 1; font-weight: 700; }
+  .story-rail button.is-current .story-rail-name { font-size: 0.7rem; }
+  .story-dwell { display: none; }
+  .las-pin, .los-pin, .orbit-pin, .tok-pin, .docs-pin, .rocky-pin {
+    padding-left: 12.6rem;
+    padding-right: 1rem;
+  }
+  .paper-stage { width: min(62vw, 64rem); }
+  .story-head { width: min(58vw, 46rem); }
+  .orbit-frame { width: min(58vw, 64rem); }
+  .sec-route-section .max-w-7xl { position: relative; padding-left: 12.8rem; }
+  .sec-route-section .story-rail { top: 58%; }
+  .route-board { min-height: 32rem; }
+  .route-controls {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+  }
+  .route-controls button {
+    border: 1px solid #A8B8B4;
+    background: transparent;
+    color: #E4EEEA;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    padding: 0.35rem 0.6rem;
+    cursor: pointer;
+  }
 }
