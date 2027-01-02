@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701014500" />
+  <link rel="stylesheet" href="/css/added.css?v=202701020830" />
   <link rel="stylesheet" href="/css/nav.css?v=202701014500" />
 </head>
 <body class="how-page">
@@ -84,7 +84,7 @@
     <div class="page-hero-inner">
       <div>
         <div class="added-kicker">How it works</div>
-        <h1 class="added-title">From application to post-close.</h1>
+        <h1 class="added-title">From application to <span class="accent">post-close.</span></h1>
         <p class="added-lead">LAS covers intake and processing. LOS carries origination through closing. The audit record builds on the same loan file. The public ledger receives a hash only.</p>
         <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
       </div>
@@ -142,122 +142,95 @@
         </div>
         <div class="orbit-slot" id="orbit-slot">
         <div class="orbit-scenes" id="orbit-scenes" aria-hidden="true">
-          <article class="orbit-scene" data-scene="0">
+          <article class="orbit-scene mini-scene" data-scene="0">
             <span>Access grant</span>
-            <div class="pov-stack">
-              <div class="pov-you"><i></i><b>You</b></div>
-              <div class="pov-folder" data-beat="1"><em>Your data</em><i class="pov-lock"></i></div>
-              <div class="pov-row" data-beat="2">Access granted</div>
-              <div class="pov-row" data-beat="3">Lender can view</div>
+            <div class="mini-objects">
+              <b data-beat="1">Borrower DID</b>
+              <i data-beat="2">Access key</i>
+              <em data-beat="3">Lender can view</em>
             </div>
+            <p class="mini-caption">The borrower grants access. Data stays accessible.</p>
           </article>
-          <article class="orbit-scene id-scene" data-scene="1">
-            <div class="id-card">
-              <div class="id-card-body">
-                <div class="id-band"><span>WEB3 ID</span><i class="id-chip" aria-hidden="true"></i></div>
-                <div class="id-main">
-                  <div class="id-photo" aria-hidden="true">
-                    <svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="20" cy="16" r="7.5"/><path d="M7 42c1.6-9 6.4-13.5 13-13.5S31.4 33 33 42"/></svg>
-                  </div>
-                  <div class="id-fields">
-                    <p class="id-name"><em>Name</em><b>Borrower</b></p>
-                    <p class="id-did"><em>DID</em><b>7c2a…e91b</b></p>
-                    <ul class="id-attest">
-                      <li data-beat="1"><i></i><span>Identity</span><em>Verified</em></li>
-                      <li data-beat="2"><i></i><span>Income</span><em>Verified</em></li>
-                      <li data-beat="3"><i></i><span>Employment</span><em>Verified</em></li>
-                      <li data-beat="3"><i></i><span>Assets</span><em>Verified</em></li>
-                    </ul>
-                  </div>
-                </div>
-                <p class="id-grant"><em>Access</em><b>Revocable</b></p>
-                <p class="id-hash"><em>Hash</em><b>7c2a…e91b</b></p>
-              </div>
+          <article class="orbit-scene mini-scene" data-scene="1">
+            <span>Application</span>
+            <div class="mini-objects">
+              <b data-beat="1">Intake</b>
+              <i data-beat="2">Documents</i>
+              <em data-beat="3">Web3 ID</em>
             </div>
-            <a class="pov-link" href="/products/las/">LAS sequence</a>
+            <p class="mini-caption">Structured intake, documents, and Web3 ID.</p>
           </article>
-          <article class="orbit-scene" data-scene="2">
+          <article class="orbit-scene mini-scene" data-scene="2">
             <span>Origination</span>
-            <div class="pov-stack">
-              <div class="pov-you"><i></i><b>You</b></div>
-              <div class="pov-folder" data-beat="1"><em>Received</em><b>Your file</b></div>
+            <div class="mini-objects">
+              <b data-beat="1">Lender-ready file</b>
+              <i data-beat="2">Moves into the LOS</i>
+              <em data-beat="3">Rocky picks it up</em>
             </div>
-            <a class="pov-link" href="/products/los/">LOS sequence</a>
+            <p class="mini-caption">A lender-ready application moves into the LOS.</p>
           </article>
-          <article class="orbit-scene" data-scene="3">
+          <article class="orbit-scene mini-scene" data-scene="3">
             <span>Processing</span>
-            <div class="pov-stack">
-              <div class="pov-row" data-beat="1">ID checked</div>
-              <div class="pov-row" data-beat="2">Income checked</div>
-              <div class="pov-row" data-beat="3">Home checked</div>
+            <div class="mini-objects">
+              <b data-beat="1">Borrower docs</b>
+              <i data-beat="2">To the processor</i>
+              <em data-beat="3">Rocky checks them off</em>
             </div>
-            <a class="pov-link" href="/products/las/">LAS sequence</a>
+            <p class="mini-caption">Docs move to processing. Rocky checks them off.</p>
           </article>
-          <article class="orbit-scene" data-scene="4">
+          <article class="orbit-scene mini-scene" data-scene="4">
             <span>Underwriting</span>
-            <div class="pov-stack">
-              <div class="pov-folder"><em>Your file</em></div>
-              <div class="pov-row" data-beat="1">In review</div>
-              <div class="pov-row pov-done" data-beat="2">Decision</div>
+            <div class="mini-objects">
+              <b data-beat="1">Underwriter stamp</b>
+              <i data-beat="2">Credit verified</i>
+              <em data-beat="3">Decision recorded</em>
             </div>
-            <a class="pov-link" href="/products/los/">LOS sequence</a>
+            <p class="mini-caption">The underwriter reviews and makes the call.</p>
           </article>
-          <article class="orbit-scene" data-scene="5">
+          <article class="orbit-scene mini-scene" data-scene="5">
             <span>Approval</span>
-            <div class="pov-stack">
-              <div class="pov-you"><i></i><b>You</b></div>
-              <div class="pov-folder" data-beat="1"><em>Approval</em><b>Your loan</b></div>
+            <div class="mini-objects">
+              <b data-beat="1">Conditions</b>
+              <i data-beat="2">Signed checklist</i>
+              <em data-beat="3">Approved</em>
             </div>
-            <a class="pov-link" href="/products/los/">LOS sequence</a>
+            <p class="mini-caption">A traceable, lender-approved asset.</p>
           </article>
-          <article class="orbit-scene" data-scene="6">
+          <article class="orbit-scene mini-scene" data-scene="6">
             <span>Closing</span>
-            <div class="pov-stack">
-              <div class="pov-folder"><em>Closing papers</em><i class="pov-stroke" data-beat="1"></i></div>
-              <div class="pov-row pov-done" data-beat="2">Signed</div>
+            <div class="mini-objects">
+              <b data-beat="1">Signatures</b>
+              <i data-beat="2">Deed</i>
+              <em data-beat="3">Lien attaches to the home</em>
             </div>
-            <a class="pov-link" href="/products/los/">LOS sequence</a>
+            <p class="mini-caption">Signatures, the deed, and the lien stay with the home.</p>
           </article>
-          <article class="orbit-scene" data-scene="7">
+          <article class="orbit-scene mini-scene" data-scene="7">
             <span>Funding</span>
-            <div class="pov-stack">
-              <div class="pov-folder" data-beat="1"><em>Funds</em><b>$•••</b></div>
-              <i class="pov-arrow" data-beat="2" aria-hidden="true"></i>
-              <div class="pov-row" data-beat="3">Home</div>
+            <div class="mini-objects">
+              <b data-beat="1">Lender</b>
+              <i data-beat="2">Funds transfer</i>
+              <em data-beat="3">Funder</em>
             </div>
-            <a class="pov-link" href="/products/los/">LOS sequence</a>
+            <p class="mini-caption">Disbursement on the same record.</p>
           </article>
-          <article class="orbit-scene" data-scene="8">
-            <span>Post-close</span>
-            <div class="pov-stack">
-              <div class="pov-you"><i></i><b>You</b></div>
-              <div class="pov-folder" data-beat="1"><em>Your data</em><i class="pov-lock"></i></div>
-              <div class="pov-row" data-beat="2">Servicing</div>
+          <article class="orbit-scene mini-scene" data-scene="8">
+            <span>Servicing</span>
+            <div class="mini-objects">
+              <b data-beat="1">Payment 1</b>
+              <i data-beat="2">Payment 2</i>
+              <em data-beat="3">History stays with the loan</em>
             </div>
+            <p class="mini-caption">A payment timeline stays with the loan.</p>
           </article>
-          <article class="orbit-scene id-scene" data-scene="9">
-            <div class="id-card">
-              <div class="id-card-body">
-                <div class="id-band"><span>WEB3 ID</span><i class="id-chip" aria-hidden="true"></i></div>
-                <div class="id-main">
-                  <div class="id-photo" aria-hidden="true">
-                    <svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="20" cy="16" r="7.5"/><path d="M7 42c1.6-9 6.4-13.5 13-13.5S31.4 33 33 42"/></svg>
-                  </div>
-                  <div class="id-fields">
-                    <p class="id-name"><em>Name</em><b>Borrower</b></p>
-                    <p class="id-did"><em>DID</em><b>7c2a…e91b</b></p>
-                    <ul class="id-attest">
-                      <li class="is-on"><i></i><span>Identity</span><em>Verified</em></li>
-                      <li class="is-on"><i></i><span>Income</span><em>Verified</em></li>
-                      <li class="is-on"><i></i><span>Employment</span><em>Verified</em></li>
-                      <li class="is-on"><i></i><span>Assets</span><em>Verified</em></li>
-                    </ul>
-                  </div>
-                </div>
-                <p class="id-grant" data-beat="1"><em>Access</em><b>Re-granted</b></p>
-                <p class="id-hash" data-beat="2"><em>Next</em><b>Refinance · new lender</b></p>
-              </div>
+          <article class="orbit-scene mini-scene" data-scene="9">
+            <span>Next loan</span>
+            <div class="mini-objects">
+              <b data-beat="1">Same DID</b>
+              <i data-beat="2">Investor views the record</i>
+              <em data-beat="3">History stays put</em>
             </div>
+            <p class="mini-caption">Verified data is reused. The public chain receives a hash only.</p>
           </article>
         </div>
         </div>
@@ -449,7 +422,7 @@
   <button class="story-play" id="story-play" type="button" aria-pressed="false">Play</button>
   <a class="story-skip" id="story-skip" href="#orbit-story-after">Skip example</a>
 </div>
-<script src="/js/added.js?v=202701014500"></script>
+<script src="/js/added.js?v=202701020830"></script>
 <script src="/js/digitize.js?v=202701014500"></script>
 <script src="/js/nav.js?v=202701014500"></script>
 
