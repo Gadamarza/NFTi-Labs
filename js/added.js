@@ -3248,4 +3248,106 @@
       playRoute();
     }
   }
+  (function startTokHeroWave() {
+    var field = document.getElementById('tok-hero-field');
+    var hero = document.querySelector('.hero-tok');
+    if (!field || !hero) return;
+    var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    function reducedMotion() { return !!(motionQuery && motionQuery.matches); }
+    function build() {
+      var width = hero.clientWidth || window.innerWidth;
+      var count = Math.max(8, Math.floor(width / 46));
+      if (field.childElementCount === count) return;
+      field.innerHTML = '';
+      for (var i = 0; i < count; i++) {
+        var bar = document.createElement('i');
+        bar.className = 'tok-hero-bar';
+        field.appendChild(bar);
+      }
+    }
+    function rest(bar) {
+      bar.classList.remove('is-lift');
+      bar.classList.remove('is-settle');
+      bar.style.boxShadow = 'none';
+      bar.style.borderColor = '';
+      bar.style.background = '';
+    }
+    build();
+    if (reducedMotion()) return;
+    var bars = [];
+    var index = 0;
+    var timer = 0;
+    var settleTimer = 0;
+    var waitTimer = 0;
+    var running = false;
+    var visible = true;
+    function clearTimers() {
+      if (timer) window.clearTimeout(timer);
+      if (settleTimer) window.clearTimeout(settleTimer);
+      if (waitTimer) window.clearTimeout(waitTimer);
+      timer = 0;
+      settleTimer = 0;
+      waitTimer = 0;
+    }
+    function clearLift() {
+      field.querySelectorAll('.tok-hero-bar').forEach(rest);
+    }
+    function step() {
+      if (!running || !visible || document.hidden || reducedMotion()) return;
+      bars = Array.prototype.slice.call(field.querySelectorAll('.tok-hero-bar'));
+      if (index >= bars.length) {
+        running = false;
+        clearLift();
+        waitTimer = window.setTimeout(function () {
+          waitTimer = 0;
+          startPass();
+        }, 10000);
+        return;
+      }
+      var bar = bars[index];
+      clearLift();
+      bar.classList.add('is-lift');
+      bar.style.boxShadow = '';
+      index += 1;
+      timer = window.setTimeout(function () {
+        bar.classList.remove('is-lift');
+        bar.classList.add('is-settle');
+        settleTimer = window.setTimeout(function () {
+          rest(bar);
+          settleTimer = 0;
+          step();
+        }, 500);
+      }, 720);
+    }
+    function startPass() {
+      if (!visible || document.hidden || reducedMotion()) return;
+      build();
+      bars = Array.prototype.slice.call(field.querySelectorAll('.tok-hero-bar'));
+      index = 0;
+      running = true;
+      step();
+    }
+    function pause() {
+      running = false;
+      clearTimers();
+      clearLift();
+    }
+    var io = new IntersectionObserver(function (entries) {
+      visible = entries[0] && entries[0].isIntersecting;
+      if (!visible || document.hidden) pause();
+      else if (!running && !waitTimer) startPass();
+    }, { threshold: 0.2 });
+    io.observe(hero);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) pause();
+      else if (visible) startPass();
+    });
+    window.addEventListener('resize', function () { build(); });
+    if (motionQuery && motionQuery.addEventListener) {
+      motionQuery.addEventListener('change', function () {
+        if (reducedMotion()) pause();
+        else if (visible) startPass();
+      });
+    }
+  })();
 })();
