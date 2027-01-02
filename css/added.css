@@ -930,7 +930,14 @@ body.tok-page,
     100% { transform: translateX(248px); }
   }
 }
-.added-kicker { font-family: 'JetBrains Mono', monospace; font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: #2DA8FF; }
+.added-kicker,
+.added-kicker * {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .68rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: #2DA8FF;
+}
 .added-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #fff; letter-spacing: -.03em; line-height: .95; font-size: clamp(2.2rem, 5vw, 4.4rem); margin-top: 1rem; }
 .added-lead { margin-top: 1.2rem; max-width: 40rem; color: #C9D3D0; line-height: 1.6; }
 .clip { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
@@ -1025,8 +1032,9 @@ body.las-page {
 .las-type-card.is-on em { opacity: 1; color: #E4EEEA; }
 .las-type-card.is-chosen {
   border-color: #39FF7A;
-  box-shadow: 0 0 0 1px rgba(57,255,122,.35), 0 12px 28px rgba(0,0,0,.32);
+  box-shadow: 0 0 0 2px #39FF7A, 0 0 22px rgba(57,255,122,.35);
 }
+.las-types span.is-chosen { border-color: #39FF7A; color: #39FF7A; box-shadow: 0 0 0 1px #39FF7A; }
 .las-type-card.is-chosen span,
 .las-type-card.is-chosen em { color: #39FF7A; }
 .las-review, .las-branch {
@@ -3144,8 +3152,16 @@ html.story-stacked .rocky-pin {
 .orbit-slot { overflow: visible; }
 @media (max-width: 800px) {
   .orbit-scene.mini-scene:not(.id-scene) {
-    width: min(15.2rem, calc(100% - 3.2rem));
-    margin-left: calc(min(15.2rem, calc(100% - 3.2rem)) / -2);
-    bottom: -4.4rem;
+    top: 50%;
+    bottom: auto;
+    width: min(11.6rem, calc(100% - 7.2rem));
+    margin-left: 0;
+    padding: 0.38rem 0.4rem 0.42rem;
   }
+  .orbit-scene.mini-scene .mini-objects b,
+  .orbit-scene.mini-scene .mini-objects i,
+  .orbit-scene.mini-scene .mini-objects em { font-size: 0.62rem; padding: 0.14rem 0.28rem; }
+  .orbit-scene.mini-scene .mini-caption { font-size: 0.66rem; }
+  .orbit-stage.is-scene .orbit-node-label { opacity: 0; }
+  .orbit-scene.mini-scene { background: #101413; }
 }

@@ -347,7 +347,7 @@
     return { index: index, local: local };
   }
   var stageAnimTable = {
-    'las-story': { 1: 1900, 2: 1700, 3: 1600, 5: 1800 },
+    'las-story': { 0: 2400, 1: 1900, 2: 1700, 3: 1600, 5: 1800 },
     'los-story': { 1: 9800, 2: 2400 },
     'orbit-story': { 0: 2400, 1: 2400, 2: 2400, 3: 2400, 4: 2400, 5: 2400, 6: 2400, 7: 2400, 8: 2400, 9: 2400 },
     'tok-story': { 4: 1700 },
@@ -732,8 +732,8 @@
         typeCards.forEach(function (card, i) {
           card.style.width = typeW + 'px';
           card.style.height = typeH + 'px';
-          var lit = p > 0.16 + i * 0.1;
-          var chosen = i === chosenLoan && p > 0.62;
+          var lit = p > 0.14 + i * 0.18;
+          var chosen = i === chosenLoan && p > 0.86;
           card.classList.toggle('is-on', lit);
           card.classList.toggle('is-chosen', chosen);
           var x = fanX + (fan / 3) * i;
@@ -764,7 +764,8 @@
           types.style.width = typesW + 'px';
           paperPlace(types, (L.w - typesW) / 2, typesY, 1, accountOn);
           types.querySelectorAll('span').forEach(function (item, i) {
-            item.classList.toggle('is-on', p > 0.18 + i * 0.12);
+            item.classList.toggle('is-on', p > 0.16 + i * 0.18);
+            item.classList.toggle('is-chosen', i === 0 && p > 0.86);
           });
         }
       }
@@ -1618,9 +1619,12 @@
       var shown = mine ? sceneT : (sceneIndex === index - 1 ? prevShown : 0);
       scene.style.opacity = String(shown);
       scene.style.visibility = shown > 0.02 ? 'visible' : 'hidden';
+      var mobileMini = scene.classList.contains('mini-scene') && window.innerWidth <= 800;
       scene.style.transform = scene.classList.contains('id-scene')
         ? 'translateY(calc(-50% + ' + ((1 - shown) * 12).toFixed(1) + 'px))'
-        : 'translateY(' + ((1 - shown) * 12).toFixed(1) + 'px)';
+        : mobileMini
+          ? 'translate(-50%, calc(-50% + ' + ((1 - shown) * 12).toFixed(1) + 'px))'
+          : 'translateY(' + ((1 - shown) * 12).toFixed(1) + 'px)';
       scene.style.pointerEvents = shown > 0.6 ? 'auto' : 'none';
       scene.setAttribute('aria-hidden', shown > 0.6 ? 'false' : 'true');
       if (!mine) return;
@@ -2529,7 +2533,9 @@
     function stageHoldMs(story, index) {
       var anim = reduced ? 0 : stageAnimMs(story.id, index);
       if (reduced) return Math.max(1100, stageReadingMs(story, index));
-      return Math.max(anim, stageReadingMs(story, index));
+      var hold = Math.max(anim, stageReadingMs(story, index));
+      if (index === 0) hold = Math.max(6000, hold + 1200);
+      return hold;
     }
     function setDwellProgress(story, ratio) {
       var pin = storyPin(story);
@@ -2600,6 +2606,11 @@
     function stopInPlace() {
       autoplay.gen += 1;
       clearHold();
+      if (autoplay.introTimer) {
+        autoplay.introLeft = Math.max(0, autoplay.introLeft - (performance.now() - (autoplay.introStarted || performance.now())));
+        clearTimeout(autoplay.introTimer);
+        autoplay.introTimer = 0;
+      }
     }
     function placeOverlays(story) {
       var pin = storyPin(story);
@@ -2712,6 +2723,21 @@
         }, wait);
       }
       if (player.isFrozenMid && player.isFrozenMid() && player.thaw && player.thaw(afterStage)) return;
+      var needsIntro = index === 0 && !reduced && !resumeSame;
+      if (needsIntro) {
+        var introMs = autoplay.introLeft > 0 ? autoplay.introLeft : 1200;
+        autoplay.introLeft = introMs;
+        autoplay.introStarted = performance.now();
+        player.jumpTo(0);
+        pinHoldClass(story, true);
+        autoplay.introTimer = setTimeout(function () {
+          autoplay.introTimer = 0;
+          autoplay.introLeft = 0;
+          if (gen !== autoplay.gen || !autoplay.playing) return;
+          player.playStage(index, anim, afterStage);
+        }, introMs);
+        return;
+      }
       player.playStage(index, anim, afterStage);
     }
     function startInPlace(story, fromStart) {
@@ -2986,7 +3012,7 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function (node) {
       if (!node.nodeValue || !/\b(LAS|LOS|UNA|UNO)\b/.test(node.nodeValue)) return;
-      if (node.parentNode && node.parentNode.closest && node.parentNode.closest('.acronym-lockup, script, style, textarea')) return;
+      if (node.parentNode && node.parentNode.closest && node.parentNode.closest('.acronym-lockup, .added-kicker, script, style, textarea')) return;
       var frag = document.createDocumentFragment();
       var parts = node.nodeValue.split(/\b(LAS|LOS|UNA|UNO)\b/);
       parts.forEach(function (part) {
