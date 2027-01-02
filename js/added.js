@@ -394,12 +394,31 @@
       if (node.tagName === 'svg' || node.tagName === 'g' || node.tagName === 'SVG' || node.tagName === 'G') return;
       blockers.push(r);
     });
+    var routePathPoints = [];
+    if (stage.classList && stage.classList.contains('route-board')) {
+      stage.querySelectorAll('.route-paths path').forEach(function (path) {
+        var len = 0;
+        try { len = path.getTotalLength(); } catch (err) { len = 0; }
+        if (!len) return;
+        var svg = path.ownerSVGElement;
+        var matrix = path.getScreenCTM();
+        if (!svg || !matrix) return;
+        for (var d = 0; d <= len; d += 10) {
+          var pt = path.getPointAtLength(d);
+          routePathPoints.push({ x: matrix.a * pt.x + matrix.c * pt.y + matrix.e, y: matrix.b * pt.x + matrix.d * pt.y + matrix.f });
+        }
+      });
+    }
     function overlaps(x, y) {
       var cap = { left: x, right: x + width, top: y, bottom: y + height };
       if (placeFocus && cap.left < placeFocus.right + 4 && cap.right > placeFocus.left - 4 && cap.top < placeFocus.bottom + 4 && cap.bottom > placeFocus.top - 4) return true;
       for (var i = 0; i < blockers.length; i++) {
         var b = blockers[i];
         if (cap.left < b.right - 2 && cap.right > b.left + 2 && cap.top < b.bottom - 2 && cap.bottom > b.top + 2) return true;
+      }
+      for (var p = 0; p < routePathPoints.length; p++) {
+        var pt = routePathPoints[p];
+        if (pt.x >= cap.left - 6 && pt.x <= cap.right + 6 && pt.y >= cap.top - 6 && pt.y <= cap.bottom + 6) return true;
       }
       return false;
     }
@@ -423,14 +442,20 @@
       }
     }
     if (stage.classList && stage.classList.contains('route-board')) {
-      placeFocus = stageBox;
-      focus = document.getElementById('route-file') ? document.getElementById('route-file').getBoundingClientRect() : stageBox;
-      stage.querySelectorAll('.route-paths path').forEach(function (path) {
-        var r = path.getBoundingClientRect();
+      var livePiece = Array.prototype.slice.call(stage.querySelectorAll('.route-piece')).find(function (piece) {
+        return Number(piece.style.opacity || getComputedStyle(piece).opacity) > 0.2 && piece.getBoundingClientRect().width > 12;
+      });
+      var routeFile = document.getElementById('route-file');
+      focus = (livePiece || routeFile) ? (livePiece || routeFile).getBoundingClientRect() : stageBox;
+      placeFocus = focus;
+      stage.querySelectorAll('.route-dest, .route-file, .route-piece').forEach(function (node) {
+        var r = node.getBoundingClientRect();
         if (r.width > 2 || r.height > 2) blockers.push(r);
       });
       var routeControls = document.querySelector('.route-controls');
       if (routeControls) blockers.push(routeControls.getBoundingClientRect());
+      var routeRail = document.querySelector('.sec-route-section .story-rail');
+      if (routeRail) blockers.push(routeRail.getBoundingClientRect());
     }
     if (story.id === 'los-story' && document.getElementById('los-mile-scene') && !document.getElementById('los-mile-scene').hidden) {
       var mileScene = document.getElementById('los-mile-scene');
@@ -486,12 +511,11 @@
       ];
     }
     if (stage.classList && stage.classList.contains('route-board')) {
-      var controlsBox = document.querySelector('.route-controls');
-      var belowBoard = (controlsBox ? controlsBox.getBoundingClientRect().bottom : stageBox.bottom) + 16;
       candidates = [
-        { x: Math.max(8, stageBox.left), y: belowBoard, side: 'below' },
-        { x: stageBox.right + gap, y: stageBox.top + 24, side: 'right' },
-        { x: Math.max(8, stageBox.left - width - gap), y: stageBox.top + 24, side: 'left' }
+        { x: placeFocus.left + placeFocus.width / 2 - width / 2, y: placeFocus.top - height - gap, side: 'above' },
+        { x: placeFocus.right + gap, y: placeFocus.top + placeFocus.height / 2 - height / 2, side: 'right' },
+        { x: placeFocus.left - width - gap, y: placeFocus.top + placeFocus.height / 2 - height / 2, side: 'left' },
+        { x: placeFocus.left + placeFocus.width / 2 - width / 2, y: placeFocus.bottom + gap, side: 'below' }
       ];
     }
     var chosen = null;
@@ -525,6 +549,19 @@
       var scanY = Math.max(8, Math.min(window.innerHeight - height - 80, placeFocus.bottom + gap));
       var scanX = Math.max(8, Math.min(window.innerWidth - width - 8, placeFocus.left));
       if (!overlaps(scanX, scanY)) chosen = { x: scanX, y: scanY, side: 'below' };
+    }
+    if (!chosen && stage.classList && stage.classList.contains('route-board')) {
+      for (var sy = Math.max(8, placeFocus.top - height - 40); sy <= placeFocus.bottom + 40 && !chosen; sy += 8) {
+        for (var sx = Math.max(8, placeFocus.left - width - 40); sx <= placeFocus.right + 40 && !chosen; sx += 8) {
+          if (sx + width > window.innerWidth - 8 || sy + height > window.innerHeight - 72) continue;
+          var near = Math.hypot(
+            sx + width / 2 < placeFocus.left ? placeFocus.left - (sx + width) : sx > placeFocus.right ? sx - placeFocus.right : 0,
+            sy + height / 2 < placeFocus.top ? placeFocus.top - (sy + height) : sy > placeFocus.bottom ? sy - placeFocus.bottom : 0
+          );
+          if (near > 40) continue;
+          if (!overlaps(sx, sy)) chosen = { x: sx, y: sy, side: sy + height <= placeFocus.top ? 'above' : sx >= placeFocus.right ? 'right' : sx + width <= placeFocus.left ? 'left' : 'below' };
+        }
+      }
     }
     if (!chosen) chosen = { x: Math.max(8, Math.min(window.innerWidth - width - 8, placeFocus.right + gap)), y: Math.max(8, placeFocus.top - height - gap), side: 'above' };
     if (overlaps(chosen.x, chosen.y)) {
@@ -2817,15 +2854,26 @@
     lens.style.transform = 'translate(' + (x - size / 2).toFixed(1) + 'px,' + (y - size / 2).toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
     lens.hidden = t < 0.02;
     if (connector) {
-      var dx = node.x - center.x;
-      var dy = node.y - center.y;
-      var dist = Math.max(1, Math.hypot(dx, dy));
-      var edgeX = center.x + dx / dist * inner;
-      var edgeY = center.y + dy / dist * inner;
-      connector.setAttribute('viewBox', '0 0 ' + frame.clientWidth + ' ' + frame.clientHeight);
-      connector.style.width = frame.clientWidth + 'px';
-      connector.style.height = frame.clientHeight + 'px';
-      connector.innerHTML = t > 0.2 ? '<line x1="' + node.x.toFixed(1) + '" y1="' + node.y.toFixed(1) + '" x2="' + edgeX.toFixed(1) + '" y2="' + edgeY.toFixed(1) + '"></line>' : '';
+      var connBox = connector.getBoundingClientRect();
+      var connW = Math.max(1, connBox.width);
+      var connH = Math.max(1, connBox.height);
+      var nodeScreenX = nodeBox ? nodeBox.left + nodeBox.width / 2 : frameBox.left + node.x;
+      var nodeScreenY = nodeBox ? nodeBox.top + nodeBox.height / 2 : frameBox.top + node.y;
+      var lensScreenX = frameBox.left + x;
+      var lensScreenY = frameBox.top + y;
+      var lensRadius = (size * scale) / 2;
+      var cdx = nodeScreenX - lensScreenX;
+      var cdy = nodeScreenY - lensScreenY;
+      var cdist = Math.max(1, Math.hypot(cdx, cdy));
+      var nodePad = nodeBox ? Math.max(nodeBox.width, nodeBox.height) / 2 : 8;
+      var startX = nodeScreenX - connBox.left - (cdx / cdist) * nodePad;
+      var startY = nodeScreenY - connBox.top - (cdy / cdist) * nodePad;
+      var endX = lensScreenX - connBox.left + (cdx / cdist) * lensRadius;
+      var endY = lensScreenY - connBox.top + (cdy / cdist) * lensRadius;
+      connector.style.width = '100%';
+      connector.style.height = '100%';
+      connector.setAttribute('viewBox', '0 0 ' + connW.toFixed(1) + ' ' + connH.toFixed(1));
+      connector.innerHTML = t > 0.2 ? '<line x1="' + startX.toFixed(1) + '" y1="' + startY.toFixed(1) + '" x2="' + endX.toFixed(1) + '" y2="' + endY.toFixed(1) + '"></line>' : '';
       connector.style.opacity = String(Math.max(0, (t - 0.2) / 0.8));
     }
     var story = document.getElementById('orbit-story');
@@ -3092,7 +3140,7 @@
       var home = document.getElementById('tok-home');
       var link = document.getElementById('tok-link');
       var idCard = document.getElementById('tok-id');
-      var mint = paperSpan(p, 1.05, 1.55);
+      var mint = index === 0 ? 0 : (index === 1 ? paperClamp(local / 0.12) : 1);
       var ledgerIn = paperSpan(p, 2.05, 2.45);
       var partiesIn = paperSpan(p, 3.02, 3.35);
       var toInvestor = paperSpan(p, 4.08, 4.62);

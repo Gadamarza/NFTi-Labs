@@ -158,12 +158,12 @@ h2 .accent {
   box-shadow: none;
 }
 .tok-hero-bar.is-lift {
-  z-index: 3;
+  z-index: 4;
   opacity: 1;
-  background: #141918;
+  background: #101614;
   border-color: rgba(57,255,122,.55);
-  box-shadow: 0 0 0 1px rgba(57,255,122,.35), 0 12px 22px rgba(0,0,0,.45), 0 0 16px rgba(57,255,122,.28);
-  transform: translateY(-10px) translateZ(28px) scale(1.04);
+  box-shadow: 0 0 0 1px rgba(57,255,122,.35), 0 14px 24px rgba(0,0,0,.5), 0 0 16px rgba(57,255,122,.28);
+  transform: translateY(-12px) translateZ(36px) scale(1.46);
 }
 .tok-hero-bar { transition: transform 0.7s ease, box-shadow 0.7s ease, background 0.7s ease, border-color 0.7s ease; }
 @media (prefers-reduced-motion: reduce) {
@@ -4128,7 +4128,7 @@ html.story-stacked .rocky-pin {
 .orbit-did-badge { top: 2%; font-size: 0.68rem; }
 .story-rail-num, .story-rail-name, .story-rail button.is-current .story-rail-name { font-size: 0.82rem; }
 .los-cond em { font-size: 0.86rem; }
-.orbit-connector { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: visible; }
+.orbit-connector { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none; max-height: none; z-index: 4; pointer-events: none; overflow: visible; }
 .orbit-connector line { stroke: #39FF7A; stroke-width: 2; filter: drop-shadow(0 0 4px rgba(57,255,122,.8)); }
 .story-head .story-slide p, .story-head .story-actor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .story-copy { min-height: 2.6rem; }
