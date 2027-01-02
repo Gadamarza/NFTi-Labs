@@ -2376,8 +2376,8 @@ body.rocky-page {
 .rocky-page .story-copy { min-height: 6.4rem; }
 .rocky-story {
   position: relative;
-  height: calc(100svh + 860svh);
-  height: calc(100dvh + 860dvh);
+  height: calc(100svh + 1040svh);
+  height: calc(100dvh + 1040dvh);
   background: #1C2120;
 }
 .rocky-pin {
@@ -3878,8 +3878,14 @@ html.story-stacked .rocky-pin {
 .los-cond-file, .los-clear-file {
   background: #161b1a;
   border: 1px solid rgba(168,184,180,.4);
-  padding: 0.85rem 0.95rem;
+  padding: 0.85rem 0.95rem 0.7rem;
   color: #E4EEEA;
+  overflow: visible;
+}
+.los-clear-file header {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 0.65rem;
 }
 .los-cond-file header, .los-clear-file header {
   display: flex;
@@ -3910,6 +3916,20 @@ html.story-stacked .rocky-pin {
 .los-uw-folder { border: 0; background: transparent; }
 .los-uw-doc { width: 54px; height: 64px; }
 .rocky-scene { position: absolute; inset: 0; pointer-events: none; }
+.rocky-file-panel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 168px;
+  padding: 0.7rem 0.75rem 0.8rem;
+  border: 1px solid rgba(168,184,180,.4);
+  background: #161b1a;
+  color: #E4EEEA;
+  box-sizing: border-box;
+}
+.rocky-file-panel header { display: flex; justify-content: space-between; gap: 0.4rem; color: #7E908C; font: 500 0.78rem 'JetBrains Mono', monospace; }
+.rocky-file-panel p { margin: 0.45rem 0 0; font: 500 0.9rem 'Space Grotesk', sans-serif; color: #E4EEEA; }
+.rocky-file-panel p[hidden] { display: none; }
 .rocky-actor-logo img { width: 56px; height: 56px; object-fit: contain; }
 .orbit-did-badge { top: 4%; }
 .orbit-lens .orbit-slot, .orbit-lens .orbit-scenes { inset: 22% 10% 12%; top: 22%; }
