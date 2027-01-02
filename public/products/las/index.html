@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701020628" />
+  <link rel="stylesheet" href="/css/added.css?v=202701020900" />
   <link rel="stylesheet" href="/css/nav.css?v=202701014500" />
 </head>
 <body class="las-page">
@@ -87,142 +87,6 @@
         <h1 class="added-title">Application, review, and a <span class="accent">sealed handoff.</span></h1>
         <p class="added-lead">LAS covers application capture, verification, borrower review and consent, the optional credit and AUS decision, the Web3 ID, and the sealed handoff to the loan officer.</p>
       </div>
-    </div>
-  </section>
-  <section class="las-story" id="las-story">
-    <div class="las-pin" id="las-pin">
-      <header class="story-head" id="las-head">
-        <span class="story-count" id="las-count">1/8</span>
-        <div class="story-copy">
-          <div class="story-slide" id="las-slide-now">
-            <h2>Account</h2>
-            <p>The borrower signs up, verifies identity, and chooses a loan type.</p>
-          </div>
-          <div class="story-slide" id="las-slide-next" aria-hidden="true">
-            <h2>Documents</h2>
-            <p>A checklist for that loan. Each document is safety-checked.</p>
-          </div>
-        </div>
-      </header>
-      <div class="paper-stage" id="las-board" data-step="account">
-        <article class="paper-card" id="las-account">
-          <span>ACCOUNT</span>
-          <i class="paper-rule" aria-hidden="true"></i>
-          <em>Identity verified</em>
-          <em id="las-loan-type">Purchase</em>
-          <i class="paper-rule paper-rule-short" aria-hidden="true"></i>
-        </article>
-        <div class="las-types" id="las-types">
-          <span data-type="0">Purchase</span>
-          <span data-type="1">Refinance</span>
-          <span data-type="2">Cash-out</span>
-          <span data-type="3">Second mortgage</span>
-        </div>
-        <article class="paper-card las-type-card" data-loan="0"><span>LOAN TYPE</span><i class="paper-rule" aria-hidden="true"></i><em>Purchase</em><i class="paper-rule paper-rule-short" aria-hidden="true"></i></article>
-        <article class="paper-card las-type-card" data-loan="1"><span>LOAN TYPE</span><i class="paper-rule" aria-hidden="true"></i><em>Refinance</em><i class="paper-rule paper-rule-short" aria-hidden="true"></i></article>
-        <article class="paper-card las-type-card" data-loan="2"><span>LOAN TYPE</span><i class="paper-rule" aria-hidden="true"></i><em>Cash-out</em><i class="paper-rule paper-rule-short" aria-hidden="true"></i></article>
-        <article class="paper-card las-type-card" data-loan="3"><span>LOAN TYPE</span><i class="paper-rule" aria-hidden="true"></i><em>Second mortgage</em><i class="paper-rule paper-rule-short" aria-hidden="true"></i></article>
-        <i class="las-pick-cursor" id="las-pick-cursor" aria-hidden="true"></i>
-        <p class="las-pick-caption" id="las-pick-caption">Borrower selects Purchase</p>
-        <article class="paper-card las-pick-doc" id="las-pick-doc"><span>LOAN DOCUMENT</span><i class="paper-rule" aria-hidden="true"></i><em>Purchase agreement</em></article>
-        <article class="paper-card" id="las-docs">
-          <span>DOCUMENTS</span>
-          <i class="paper-rule" aria-hidden="true"></i>
-          <em data-doc="0">Paystub · checked</em>
-          <em data-doc="1">Tax return · checked</em>
-          <em data-doc="2">Bank statement · checked</em>
-          <em data-doc="3">ID · checked</em>
-        </article>
-        <article class="paper-card" id="las-doc">
-          <span>INTAKE</span>
-          <i class="paper-rule" aria-hidden="true"></i>
-          <em data-line="borrower">Borrower ••••</em>
-          <em data-line="income">Income $•••</em>
-          <em data-line="property">Property ••••</em>
-          <em data-line="employer">Employer ••••</em>
-          <i class="paper-rule" aria-hidden="true"></i>
-          <i class="paper-rule paper-rule-short" aria-hidden="true"></i>
-          <b class="paper-scan" id="las-scan"></b>
-        </article>
-        <article class="paper-card" id="las-record">
-          <div class="paper-top"><span id="las-title">RECORD</span><b class="paper-badge" id="las-badge"><span class="badge-review">IN REVIEW</span><span class="badge-verified">VERIFIED</span></b></div>
-          <em data-field="borrower">borrower: ••••</em>
-          <em data-field="income">income: $•••</em>
-          <em data-field="property">property: ••••</em>
-          <em data-field="employer">employer: ••••</em>
-          <em data-field="credit">credit: ••••</em>
-          <em data-field="employment">employment: ••••</em>
-          <em data-field="asset">asset: ••••</em>
-          <em data-field="web3">Web3 ID</em>
-          <i class="paper-seal" id="las-seal" aria-hidden="true"></i>
-        </article>
-        <div class="las-branch" id="las-branch">
-          <span>OPTIONAL CREDIT</span>
-          <b>Borrower consent</b>
-          <em>If the borrower agrees, administrators and the bank decide which loans go to AUS.</em>
-          <i>Not automatic</i>
-        </div>
-        <article class="paper-card" data-paper="credit"><span>CREDIT</span><i class="paper-rule"></i><em>Borrower consented</em><em>AUS decision</em><i class="paper-rule paper-rule-short"></i></article>
-        <article class="id-card" id="las-id">
-          <div class="id-card-body">
-            <div class="id-band"><span>WEB3 ID</span><i class="id-chip" aria-hidden="true"></i></div>
-            <div class="id-main">
-              <div class="id-photo" aria-hidden="true">
-                <svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="20" cy="16" r="7.5"/><path d="M7 42c1.6-9 6.4-13.5 13-13.5S31.4 33 33 42"/></svg>
-              </div>
-              <div class="id-fields">
-                <p class="id-name"><em>Name</em><b>Borrower</b></p>
-                <p class="id-did"><em>DID</em><b>7c2a…e91b</b></p>
-                <ul class="id-attest">
-                  <li data-id="0"><i></i><span>Identity</span><em>Verified</em></li>
-                  <li data-id="1"><i></i><span>Income</span><em>Verified</em></li>
-                  <li data-id="2"><i></i><span>Employment</span><em>Verified</em></li>
-                  <li data-id="3"><i></i><span>Assets</span><em>Verified</em></li>
-                </ul>
-              </div>
-            </div>
-            <p class="id-grant"><em>Access</em><b>Revocable</b></p>
-            <p class="id-hash"><em>Hash</em><b>7c2a…e91b</b></p>
-          </div>
-          <div class="id-mini" aria-hidden="true">
-            <svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="16" r="7.5"/><path d="M7 42c1.6-9 6.4-13.5 13-13.5S31.4 33 33 42"/></svg>
-            <span>WEB3 ID</span>
-          </div>
-        </article>
-        <div class="id-offlist" id="las-id-off">
-          <p class="id-off-label">NOT ON THE WEB3 ID</p>
-          <p class="id-off"><b>SSN</b></p>
-          <p class="id-off"><b>Raw income figures</b></p>
-          <p class="id-off"><b>Bank statements and documents</b></p>
-          <p class="id-off"><b>PII on-chain</b></p>
-          <p class="id-off-note">These stay in the private, encrypted record.</p>
-        </div>
-        <div class="ledger-strip" id="las-ledger"><span>PUBLIC LEDGER</span><b>hash only · 7c2a…e91b</b><i class="ledger-tick" id="las-ledger-tick"></i></div>
-        <article class="paper-card" id="las-underwrite"><span>LOAN OFFICER</span><i class="paper-rule"></i><em>LOS</em><em>Notified</em><i class="paper-rule paper-rule-short"></i></article>
-        <div class="las-review" id="las-review">
-          <span>BORROWER REVIEW</span>
-          <b>Consent and e-sign</b>
-          <em>Gaps filled. Application signed.</em>
-        </div>
-        <b class="paper-chip" data-chip="borrower">Borrower ••••</b>
-        <b class="paper-chip" data-chip="income">Income $•••</b>
-        <b class="paper-chip" data-chip="property">Property ••••</b>
-        <b class="paper-chip" data-chip="employer">Employer ••••</b>
-        <b class="paper-chip" data-chip="credit">credit: ••••</b>
-        <b class="paper-chip" data-chip="employment">employment: ••••</b>
-        <b class="paper-chip" data-chip="asset">asset: ••••</b>
-        <b class="paper-hash" id="las-hash">7c2a…e91b</b>
-      </div>
-      <ol class="las-static-steps" id="las-static-steps" hidden>
-        <li>The borrower signs up, verifies identity, and chooses a loan type.</li>
-        <li>Documents for that loan are uploaded or pulled, and each one is safety-checked.</li>
-        <li>OCR fills the application, with no re-keying.</li>
-        <li>The borrower reviews the filled application, fills any gaps, then consents and e-signs.</li>
-        <li>Credit is optional and only if the borrower agrees. Administrators and the bank decide which loans go to AUS.</li>
-        <li>The Web3 ID is created and bound to the file.</li>
-        <li>The record is sealed. The public chain receives a hash only.</li>
-        <li>The sealed application is sent to the loan officer in the LOS. Rocky notifies the loan officer.</li>
-      </ol>
     </div>
   </section>
   <section class="page-body">
@@ -323,11 +187,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<div class="story-controls" id="story-controls" hidden>
-  <button class="story-play" id="story-play" type="button" aria-pressed="false">Play</button>
-  <a class="story-skip" id="story-skip" href="#las-story-after">Skip example</a>
-</div>
-<script src="/js/added.js?v=202701020628"></script>
+<script src="/js/added.js?v=202701020900"></script>
 <script src="/js/digitize.js?v=202701014500"></script>
 <script src="/js/nav.js?v=202701014500"></script>
 
