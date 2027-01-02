@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701014500" />
+  <link rel="stylesheet" href="/css/added.css?v=202701020628" />
   <link rel="stylesheet" href="/css/nav.css?v=202701014500" />
 </head>
 <body class="tok-page">
@@ -82,7 +82,7 @@
     <div class="page-hero-inner">
       <div>
         <div class="added-kicker">Tokenize</div>
-        <h1 class="added-title">Loan files, minted as tokens.</h1>
+        <h1 class="added-title">Loan files, minted as <span class="accent">tokens.</span></h1>
         <p class="added-lead">NFTi tokenizes the loan and the property documents. Sensitive data stays private and off-chain. The records are anchored on XRPL, so a buyer can review the history before a purchase.</p>
         <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
       </div>
@@ -144,14 +144,14 @@
             <span>LOAN TOKEN</span>
             <b class="tok-room">Data room</b>
             <ul class="tok-docs" id="tok-docs">
-              <li data-doc="0">Application</li>
-              <li data-doc="1">Income &amp; assets</li>
+              <li data-doc="0">W-2</li>
+              <li data-doc="1">Bank statement</li>
               <li data-doc="2">Appraisal</li>
-              <li data-doc="3">Disclosures</li>
-              <li data-doc="4">Closing docs</li>
-              <li data-doc="5">Insurance</li>
-              <li data-doc="6">Payment history</li>
-              <li data-doc="7">Servicing history</li>
+              <li data-doc="3">Title</li>
+              <li data-doc="4">Closing Disclosure</li>
+              <li data-doc="5">Note</li>
+              <li data-doc="6">Deed of Trust</li>
+              <li data-doc="7">ID</li>
             </ul>
             <em class="tok-hash">7c2a…e91b</em>
           </div>
@@ -184,6 +184,26 @@
           <li data-home="2">New owner</li>
         </ol>
         <i class="tok-link" id="tok-link" aria-hidden="true"></i>
+        <div class="tok-cast" id="tok-cast" aria-hidden="true">
+          <span class="tok-chip" data-cast="borrower">Borrower</span>
+          <span class="tok-chip" data-cast="lender">Lender</span>
+          <span class="tok-chip" data-cast="investor">Investor</span>
+          <span class="tok-chip tok-chip-home" data-cast="home">Home</span>
+          <span class="tok-chip" data-cast="w2">W-2</span>
+          <span class="tok-chip" data-cast="bank">Bank statement</span>
+          <span class="tok-chip" data-cast="appraisal">Appraisal</span>
+          <span class="tok-chip" data-cast="title">Title</span>
+          <span class="tok-chip" data-cast="cd">Closing Disclosure</span>
+          <span class="tok-chip" data-cast="note">Note</span>
+          <span class="tok-chip" data-cast="dot">Deed of Trust</span>
+          <span class="tok-chip" data-cast="id">ID</span>
+          <span class="tok-chip tok-chip-rocky" data-cast="rocky"><img src="/assets/rocky-logo-sage.png" alt="" width="18" height="18" />Rocky</span>
+          <span class="tok-chip tok-chip-hash" data-cast="hash">Hash · 7c2a…e91b</span>
+          <span class="tok-chip tok-chip-check" data-cast="check">Verified</span>
+          <span class="tok-chip" data-cast="pay">Payment history</span>
+          <span class="tok-chip" data-cast="service">Servicing history</span>
+          <span class="tok-chip tok-chip-lien" data-cast="lien">Lien stays with the home</span>
+        </div>
         <article class="id-card" id="tok-id">
           <div class="id-card-body">
             <div class="id-band"><span>WEB3 ID</span><i class="id-chip" aria-hidden="true"></i></div>
@@ -445,7 +465,8 @@
   <button class="story-play" id="story-play" type="button" aria-pressed="false">Play</button>
   <a class="story-skip" id="story-skip" href="#docs-story-after">Skip example</a>
 </div>
-<script src="/js/added.js?v=202701014500"></script>
+<script src="/js/digitize-fx.js?v=202701020618"></script>
+<script src="/js/added.js?v=202701020628"></script>
 <script src="/js/digitize.js?v=202701014500"></script>
 <script src="/js/nav.js?v=202701014500"></script>
 

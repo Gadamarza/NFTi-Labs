@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701014500" />
+  <link rel="stylesheet" href="/css/added.css?v=202701020628" />
   <link rel="stylesheet" href="/css/nav.css?v=202701014500" />
 </head>
-<body>
+<body class="lend-page">
 <div id="site">
 
   <nav class="fixed top-0 left-0 right-0 z-50 bg-charcoal/95 backdrop-blur-sm">
@@ -80,54 +80,49 @@
 
 
 
-  <section class="page-hero hero-lend">
+  <section class="page-hero hero-lend hero-grid-bg">
     <div class="page-hero-inner">
       <div>
         <div class="added-kicker">For lenders and brokers</div>
-        <h1 class="added-title">NFTi brings that efficiency to every lender.</h1>
-        <p class="added-lead">Mortgages are profitable. Bloated costs are eating the margin. The average cost to originate one mortgage is $11,615 (Q3 2026).</p>
+        <h1 class="added-title">One sealed file, from application to <span class="accent">closing.</span></h1>
+        <p class="added-lead">NFTi gives a lender a loan file that is verified once, worked with fewer touches, and ready for the next buyer. Rocky works the tasks and files proof with the loan.</p>
+        <p class="lend-cta-row"><a class="lend-cta" href="#contact">Request a demo</a><a class="lend-cta lend-cta-ghost" href="mailto:agarza@nftilabs.com?subject=NDA%20request">Request an NDA</a></p>
       </div>
-      <div class="hero-visual">
-<svg viewBox="0 0 540 340" role="img" aria-label="Abstract national lending network with flowing capital lines">
-  <path d="M78 92 C92 70, 128 62, 162 68 C188 58, 214 64, 242 60 C278 54, 312 62, 346 58 C378 54, 412 66, 438 78 C458 88, 470 108, 466 128 C478 142, 470 158, 454 166 C448 184, 430 196, 412 204 C404 222, 386 236, 364 232 C348 248, 322 246, 304 236 C286 250, 258 248, 238 236 C214 248, 186 242, 166 228 C142 236, 118 224, 104 204 C86 196, 74 174, 78 152 C66 136, 68 110, 78 92 Z" fill="rgba(126,144,140,.06)" stroke="rgba(168,184,180,.62)"/>
-  <g class="lend-flow" fill="none" stroke="#2DA8FF" stroke-width="1.2">
-    <path d="M118 128 C170 108, 214 118, 258 142"/>
-    <path d="M258 142 C318 168, 368 150, 430 124"/>
-    <path d="M146 196 C206 176, 258 190, 318 214"/>
-    <path d="M118 128 C128 164, 136 184, 146 196"/>
-    <path d="M258 142 C270 176, 292 198, 318 214"/>
-    <path d="M318 214 C360 228, 392 214, 424 188"/>
-  </g>
-  <g fill="#2DA8FF">
-    <circle class="lend-node" cx="118" cy="128" r="4"/>
-    <circle class="lend-node" cx="258" cy="142" r="5"/>
-    <circle class="lend-node" cx="430" cy="124" r="4"/>
-    <circle class="lend-node" cx="146" cy="196" r="4"/>
-    <circle class="lend-node" cx="318" cy="214" r="4"/>
-    <circle class="lend-node" cx="214" cy="108" r="3.5"/>
-    <circle class="lend-node" cx="372" cy="176" r="3.5"/>
-  </g>
-  <text x="62" y="312" fill="#7E908C" font-size="12" font-family="JetBrains Mono">NATIONAL LENDING NETWORK</text>
-</svg>
-</div>
+      <div class="hero-visual lend-board" aria-label="Loan files moving from application through closing, with Rocky working tasks">
+        <div class="lend-pipe">
+          <span>Application</span><span>Processing</span><span>Underwriting</span><span>Closing</span>
+        </div>
+        <div class="lend-file-track" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="lend-rocky"><img src="/assets/rocky-logo-sage.png" alt="" width="28" height="28" /><b>Rocky</b><em>Task proof filed</em></div>
+        <div class="lend-proof"><span>Tamper-evident</span><span>Hash only on XRPL</span></div>
+      </div>
     </div>
   </section>
-  <section class="page-body">
+  <section class="page-body lend-body">
     <div class="max-w-7xl mx-auto px-6">
-      <div class="grid md:grid-cols-3 gap-6">
-        <article class="glow-card clip reveal-step"><div class="added-kicker">Top quartile</div><p class="metric">$6,900<span>Cost to originate per loan.</span></p></article>
-        <article class="glow-card clip reveal-step"><div class="added-kicker">Average</div><p class="metric">$11,600<span>Cost to originate per loan.</span></p></article>
-        <article class="glow-card clip reveal-step"><div class="added-kicker">Bottom quartile</div><p class="metric">$16,500<span>Cost to originate per loan.</span></p></article>
+      <div class="added-kicker">Why lenders use NFTi</div>
+      <h2 class="added-title lend-h2">Open a card to see the benefit.</h2>
+      <div class="lend-cards">
+        <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym">Cycle</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Faster cycle times</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">The file moves from application to closing on one record, so the team spends less time rebuilding the same loan.</p></article>
+        <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym">Rocky</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Fewer touches with Rocky</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">Rocky requests missing items, follows up, and files proof of each task with the loan. A person still signs off where approval is required.</p></article>
+        <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym">Once</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Verified-once data</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">Verified data is reused on the next loan. The public chain receives a hash only. Personal data stays off-chain.</p></article>
+        <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym">Buyer</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">A buyer-ready file</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">An investor can review one tamper-evident record before buying. The history stays with the loan and the property.</p></article>
+        <article class="product-node"><span class="tile-arrow" aria-hidden="true"><svg viewBox="0 0 84 22" focusable="false"><path class="arrow-base" d="M2 2 V8 H70 V12" pathLength="100"></path><path class="arrow-glow" d="M2 2 V8 H70 V12" pathLength="100"></path><g class="tip-group"><polygon class="tip-base" points="66,12 74,12 70,17"></polygon><polygon class="tip-glow" points="66,12 74,12 70,17"></polygon></g></svg></span><div class="product-acronym"><span class="acronym-lockup">LAS</span></div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">White-label LAS</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">LAS can carry your brand for borrower intake, while the sealed handoff to the loan officer stays the same.</p></article>
       </div>
-      <p class="text-sage/70 text-sm mt-6">The gap shows what is possible. Business-process streamlining is lenders' #1 priority; 37% name it first.</p>
-      <div class="grid md:grid-cols-3 gap-6 mt-10">
-        <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="6" width="16" height="12"/><path d="M4 12h16"/></svg></div><h3 class="text-white text-xl mt-4">Less re-keying</h3><p class="text-sage/70 text-sm mt-2">OCR and form-field integration removes manual data entry.</p></article>
-        <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h12"/><path d="M13 8l4 4-4 4"/></svg></div><h3 class="text-white text-xl mt-4">Fewer handoffs</h3><p class="text-sage/70 text-sm mt-2">Agentic workflows unify processing, underwriting and closing. When a lender has no processor, Rocky can request documents, chase missing items, and file proof with the loan.</p></article>
-        <article class="glow-card clip reveal-step"><div class="icon-box"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/></svg></div><h3 class="text-white text-xl mt-4">Traceable file</h3><p class="text-sage/70 text-sm mt-2">The public chain holds a hash only. PII stays off-chain.</p></article>
+      <div class="lend-compare">
+        <article>
+          <span class="added-kicker">Before</span>
+          <h3>Scattered docs and calls</h3>
+          <p>Documents arrive in pieces. Follow-ups live in inboxes and phone calls. The next reviewer starts over.</p>
+        </article>
+        <article>
+          <span class="added-kicker">After</span>
+          <h3>One sealed verified file</h3>
+          <p>The file is checked, sealed, and handed on. Proof of the work stays with the loan.</p>
+        </article>
       </div>
-      <p class="text-sage/70 text-sm mt-6">We sell through broker channels that already exist, including the wholesale channel and leading wholesale lenders. Channel size is an addressable market, not an assumed capture.</p>
       <p class="status-line clip" style="border:1px solid rgba(45,168,255,.35);padding:1rem 1.15rem;margin-top:1.5rem;color:#D6E4EA;">LAS and LOS will be production-ready by January 2027. UNA and UNO are in development. PII never goes on the public chain.</p>
-      <p class="text-sage/50 text-xs mt-6">Sources: MBA Quarterly Mortgage Bankers Performance Report, Nov 17, 2026. Freddie Mac Cost to Originate Study, May 2024. Fannie Mae Mortgage Lender Sentiment Survey, Aug 2025. MBA/STRATMOR Chart of the Week, Nov 2, 2026.</p>
+      <p class="lend-cta-row"><a class="lend-cta" href="#contact">Request a demo</a><a class="lend-cta lend-cta-ghost" href="mailto:agarza@nftilabs.com?subject=NDA%20request">Request an NDA</a></p>
     </div>
   </section>
 
@@ -205,7 +200,7 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701014500"></script>
+<script src="/js/added.js?v=202701020628"></script>
 <script src="/js/digitize.js?v=202701014500"></script>
 <script src="/js/nav.js?v=202701014500"></script>
 

@@ -3851,9 +3851,11 @@ function initMbsSplitFlap() {
 function initTileArrowPixels() {
   const arrows = Array.from(document.querySelectorAll('.tile-arrow'));
   if (!arrows.length) return;
+  const fx = window.NFTiDigitize;
 
   arrows.forEach(arrow => {
-    if (!arrow.querySelector('.pixel-overlay')) {
+    if (fx) fx.mountPixels(arrow, 14, 4);
+    else if (!arrow.querySelector('.pixel-overlay')) {
       const overlay = document.createElement('span');
       overlay.className = 'pixel-overlay';
       const cols = 14;
@@ -3870,16 +3872,8 @@ function initTileArrowPixels() {
       arrow.appendChild(overlay);
     }
 
-    const pixels = Array.from(arrow.querySelectorAll('.px'));
-    const randomize = () => {
-      pixels.forEach(px => {
-        px.style.setProperty('--pl', `${Math.floor(Math.random() * 220)}ms`);
-        px.style.setProperty('--pd', `${360 + Math.floor(Math.random() * 220)}ms`);
-      });
-    };
-
     const burstOut = () => {
-      randomize();
+      if (fx) { fx.burst(arrow, 'out'); return; }
       arrow.classList.remove('px-burst-in');
       arrow.classList.remove('px-burst-out');
       void arrow.offsetWidth;
@@ -3887,7 +3881,7 @@ function initTileArrowPixels() {
       setTimeout(() => arrow.classList.remove('px-burst-out'), 1150);
     };
     const burstIn = () => {
-      randomize();
+      if (fx) { fx.burst(arrow, 'in'); return; }
       arrow.classList.remove('px-burst-out');
       arrow.classList.remove('px-burst-in');
       void arrow.offsetWidth;
@@ -4194,6 +4188,7 @@ function handleSubmit(e) {
   else if (btn) btn.hidden = false; /* static markup, revealed only while the intro plays */
 })();
 </script>
+<script src="/js/digitize-fx.js?v=202701020618"></script>
 <script src="/js/digitize.js?v=202701014500"></script>
 <script src="/js/nav.js?v=202701014500"></script>
 </body>
