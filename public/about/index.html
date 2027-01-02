@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/original.css" />
-  <link rel="stylesheet" href="/css/added.css?v=202701020830" />
+  <link rel="stylesheet" href="/css/added.css?v=202701021200" />
   <link rel="stylesheet" href="/css/nav.css?v=202701014500" />
 </head>
 <body class="about-page">
@@ -123,7 +123,32 @@
       <div class="lend-cards" style="margin-top:1.5rem;">
         <article class="product-node"><div class="product-acronym">Serve</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Who We Serve</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">We align product design to each stakeholder: verified performance and governance for investors, operational acceleration for originators, and clearer access pathways for consumers.</p></article>
         <article class="product-node"><div class="product-acronym">Build</div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Build, Integrate, Govern</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">We deploy domain-specific architecture across onboarding, origination, tokenization, compliance, and secondary market operations while preserving institutional controls.</p></article>
-        <article class="product-node"><div class="product-acronym"><span class="acronym-lockup">LAS</span></div><h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Product Continuum</h3><p class="text-gray-600 text-sm mt-3 leading-relaxed">LAS + LOS = Originator Pipeline. UNA + UNO = Liquidity &amp; Governance Engine. The stack moves a loan from application to governed liquidity with accountable control points.</p></article>
+        <article class="product-node about-continuum" id="about-continuum">
+          <div class="about-kicker">How it fits together</div>
+          <h3 class="font-grotesk font-semibold text-charcoal text-xl mt-3">Product Continuum</h3>
+          <p class="about-arch-line"><span class="acronym-lockup">LAS</span> + <span class="acronym-lockup">LOS</span> + Rocky = Originator Pipeline | <span class="acronym-lockup">UNA</span> + <span class="acronym-lockup">UNO</span> = Liquidity &amp; Governance Engine</p>
+          <div class="about-flow" aria-label="LAS, LOS, and Rocky form the Originator Pipeline, which feeds UNA and UNO as the Liquidity and Governance Engine">
+            <div class="about-flow-group">
+              <span class="about-flow-label">Originator Pipeline</span>
+              <div class="about-flow-nodes">
+                <div class="about-flow-node" data-icon="doc" data-icon-size="36"><b class="acronym-lockup">LAS</b></div>
+                <div class="about-flow-node" data-icon="folder" data-icon-size="36"><b class="acronym-lockup">LOS</b></div>
+                <div class="about-flow-node about-flow-rocky"><img src="/assets/rocky-logo-white.png" alt="" width="28" height="28" /><b>Rocky</b></div>
+              </div>
+            </div>
+            <div class="about-flow-arrow" aria-hidden="true">
+              <svg viewBox="0 0 48 16" width="48" height="16"><path d="M2 8 H38" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M32 3 L42 8 L32 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="about-flow-group">
+              <span class="about-flow-label">Liquidity &amp; Governance Engine</span>
+              <div class="about-flow-nodes">
+                <div class="about-flow-node" data-icon="shield" data-icon-size="36"><b class="acronym-lockup">UNA</b></div>
+                <div class="about-flow-node" data-icon="bank" data-icon-size="36"><b class="acronym-lockup">UNO</b></div>
+              </div>
+            </div>
+          </div>
+          <p class="text-gray-600 text-sm mt-3 leading-relaxed">The stack moves a loan from application to governed liquidity with accountable control points.</p>
+        </article>
       </div>
     </div>
   </section>
@@ -200,7 +225,8 @@
     window.location.href = 'mailto:agarza@nftilabs.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
 </script>
-<script src="/js/added.js?v=202701020830"></script>
+<script src="/js/scene-kit.js?v=202701021200"></script>
+<script src="/js/added.js?v=202701021200"></script>
 <script src="/js/digitize.js?v=202701014500"></script>
 <script src="/js/nav.js?v=202701014500"></script>
 </body>
